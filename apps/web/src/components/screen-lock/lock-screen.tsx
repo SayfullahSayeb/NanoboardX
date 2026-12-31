@@ -9,6 +9,7 @@ import {
   useState,
 } from "react";
 import { useTranslation } from "react-i18next";
+import { BackgroundLogo } from "@/components/common/logo";
 import { PIN_LENGTH, sanitizePinInput } from "@/lib/screen-lock";
 import { useScreenLockStore } from "@/store/screen-lock";
 
@@ -136,9 +137,10 @@ export function LockScreen() {
         <div className="flex size-12 items-center justify-center rounded-xl border border-border bg-background/60 text-foreground shadow-xs">
           <LockKeyhole aria-hidden="true" className="size-5" />
         </div>
-        <p className="mt-4 text-xs font-medium tracking-[0.18em] text-muted-foreground uppercase">
+        <div className="mt-4 flex items-center gap-2 font-heading text-lg font-semibold tracking-tight text-primary">
+          <BackgroundLogo aria-hidden="true" />
           NanoboardX
-        </p>
+        </div>
         <h1
           className="mt-2 text-2xl font-semibold tracking-tight text-foreground"
           id="lock-screen-title"
