@@ -172,7 +172,7 @@ describe("readBackupEnvelope", () => {
     const future = JSON.stringify({ ...sealed, version: 3 });
 
     expect(() => readBackupEnvelope(future)).toThrow(
-      /newer version of nanoboard X — update the app first/,
+      /newer version of nanoboardX — update the app first/,
     );
 
     await db.close();
@@ -374,7 +374,7 @@ describe("openBackupDocument", () => {
     await seedTestDb(target, original);
 
     await expect(openBackupDocument(future, PASSPHRASE)).rejects.toThrow(
-      /newer version of nanoboard X/,
+      /newer version of nanoboardX/,
     );
     expect(await readAllTables(target)).toEqual(
       await normalizeContents(original),

@@ -1,6 +1,6 @@
-# nanoboard X — Context
+# nanoboardX — Context
 
-nanoboard X is a minimalist, local-first space for tasks: kanban board, list,
+nanoboardX is a minimalist, local-first space for tasks: kanban board, list,
 calendar, and timeline views, an Excalidraw whiteboard, and sticky notes. There is no
 server — all data lives in the browser's IndexedDB via Dexie. This file is
 the glossary for the domain; use these terms (not synonyms) in issues, specs,
@@ -130,7 +130,7 @@ here rather than to invent new language.
   "whole-workspace backup" and "demo workspace" (adjectives). No workspace,
   auth, account, login, user, session, or role concepts exist.
 - **Sync** — explicitly out of scope. Backup is a manual snapshot, not sync.
-- **Server / cloud / backend / API** — nanoboard X is local-first; "the browser
+- **Server / cloud / backend / API** — nanoboardX is local-first; "the browser
   is the database".
 - **Encryption** — encrypted import/export is specced but **not
   implemented**; zero crypto code exists. Don't treat it as a feature.

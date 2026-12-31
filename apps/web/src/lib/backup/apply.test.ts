@@ -135,10 +135,10 @@ describe("parseBackupDocument", () => {
     );
   });
 
-  it("rejects JSON without the nanoboard X backup format identifier", () => {
-    expect(() => parseBackupDocument('{"foo": 1}')).toThrow(/nanoboard X backup/);
+  it("rejects JSON without the nanoboardX backup format identifier", () => {
+    expect(() => parseBackupDocument('{"foo": 1}')).toThrow(/nanoboardX backup/);
     expect(() => parseBackupDocument('{"format": "other-app"}')).toThrow(
-      /nanoboard X backup/,
+      /nanoboardX backup/,
     );
   });
 

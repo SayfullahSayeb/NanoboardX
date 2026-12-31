@@ -1,9 +1,9 @@
 ---
 title: Self-hosting
-description: Build Nanoboard X locally and deploy the static web app or documentation site to any static file host.
+description: Build NanoboardX locally and deploy the static web app or documentation site to any static file host.
 ---
 
-Nanoboard X has no backend server or database runtime. Both the web app (`apps/web`) and the public documentation site (`apps/site`) compile into static files that run on any static host.
+NanoboardX has no backend server or database runtime. Both the web app (`apps/web`) and the public documentation site (`apps/site`) compile into static files that run on any static host.
 
 ## Prerequisites
 
@@ -60,8 +60,8 @@ The documentation and landing site (`apps/site`) reads two optional build-time e
 
 | Variable          | Default                     | Purpose                                                                                 |
 | ----------------- | --------------------------- | --------------------------------------------------------------------------------------- |
-| `PUBLIC_SITE_URL` | `https://nanoboard.fyi`     | Sets the Astro `site` origin, canonical URLs, `robots.txt`, and sitemap entries.        |
-| `PUBLIC_APP_URL`  | `https://app.nanoboard.fyi` | Sets the target URL for **Open App** links in the landing page and docs navigation bar. |
+| `PUBLIC_SITE_URL` | `https://sayfullahsayeb.github.io/Nanoboard-X`  | Sets the Astro `site` origin, canonical URLs, `robots.txt`, and sitemap entries.        |
+| `PUBLIC_APP_URL`  | `https://sayfullahsayeb.github.io/Nanoboard-X/` | Sets the target URL for **Open App** links in the landing page and docs navigation bar. |
 
 Pass these variables when building `apps/site` so links point to your own hosted domains:
 

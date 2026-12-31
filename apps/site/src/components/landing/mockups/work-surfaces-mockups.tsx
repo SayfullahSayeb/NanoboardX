@@ -1131,7 +1131,7 @@ const WORK_SURFACE_TABS: readonly FeatureShowcaseTab[] = [
       "Drag tasks across custom columns with task keys like WR-1, colored labels, priorities, due dates, and checklists. Clear finished columns in one click with archive sweep.",
     icon: <SquareKanban className="size-4" />,
     mockupLabel:
-      "Nanoboard X Kanban board view showing To Do, In Progress, and Done columns for the Website relaunch project.",
+      "NanoboardX Kanban board view showing To Do, In Progress, and Done columns for the Website relaunch project.",
     mockup: <KanbanBoardMockup />,
   },
   {
@@ -1141,7 +1141,7 @@ const WORK_SURFACE_TABS: readonly FeatureShowcaseTab[] = [
       "Scan tasks in collapsible column groups with priorities, task keys, labels, checklist progress, and due dates.",
     icon: <List className="size-4" />,
     mockupLabel:
-      "Nanoboard X grouped List view showing tasks grouped under In Progress, In Review, and To Do columns.",
+      "NanoboardX grouped List view showing tasks grouped under In Progress, In Review, and To Do columns.",
     mockup: <ListViewMockup />,
   },
   {
@@ -1151,7 +1151,7 @@ const WORK_SURFACE_TABS: readonly FeatureShowcaseTab[] = [
       "See multi-day tasks laid out on a month grid, color-coded by column so deadlines and overlaps stand out.",
     icon: <Calendar className="size-4" />,
     mockupLabel:
-      "Nanoboard X Calendar view showing May 2026 with column-colored multi-day task span bars.",
+      "NanoboardX Calendar view showing May 2026 with column-colored multi-day task span bars.",
     mockup: <CalendarViewMockup />,
   },
   {
@@ -1161,7 +1161,7 @@ const WORK_SURFACE_TABS: readonly FeatureShowcaseTab[] = [
       "Plot dated tasks along a horizontal day grid with weekend shading and a today marker. Drag bars or edges to reschedule.",
     icon: <ChartGantt className="size-4" />,
     mockupLabel:
-      "Nanoboard X Gantt Timeline view showing horizontal column-colored bars across May 2026 with a highlighted Today column.",
+      "NanoboardX Gantt Timeline view showing horizontal column-colored bars across May 2026 with a highlighted Today column.",
     mockup: <TimelineViewMockup />,
   },
   {
@@ -1172,7 +1172,7 @@ const WORK_SURFACE_TABS: readonly FeatureShowcaseTab[] = [
     keycaps: ["/", "f"],
     icon: <Search className="size-4" />,
     mockupLabel:
-      "Nanoboard X board toolbar with expanded search input, active filter chips, and filtered task cards.",
+      "NanoboardX board toolbar with expanded search input, active filter chips, and filtered task cards.",
     mockup: <SearchFilterMockup />,
   },
 ];
@@ -1187,7 +1187,7 @@ export function WorkSurfacesShowcase({ headingId }: { headingId?: string }) {
       direction="media-right"
       canvasTone="sky"
       tabs={WORK_SURFACE_TABS}
-      tablistLabel="Nanoboard X project views"
+      tablistLabel="NanoboardX project views"
     />
   );
 }

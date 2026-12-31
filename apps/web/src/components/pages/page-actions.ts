@@ -11,7 +11,7 @@ import { i18n } from "@/lib/i18n";
 import { toast } from "@/lib/toast";
 
 export function buildPageUrl(projectId: string, pageId: string): string {
-  const path = `/project/${encodeURIComponent(projectId)}/pages/${encodeURIComponent(pageId)}`;
+  const path = `${import.meta.env.BASE_URL}project/${encodeURIComponent(projectId)}/pages/${encodeURIComponent(pageId)}`;
   return new URL(path, window.location.origin).toString();
 }
 

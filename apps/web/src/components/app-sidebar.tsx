@@ -22,7 +22,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
     <Sidebar collapsible="offcanvas" className="border-none" {...props}>
       <SidebarHeader className="p-3 pb-1.5">
         <span className="flex h-8 items-center px-2 font-heading text-primary text-lg font-semibold tracking-tight gap-2">
-          <BackgroundLogo /> Nanoboard X
+          <BackgroundLogo /> NanoboardX
         </span>
       </SidebarHeader>
       <SidebarContent className="h-full overflow-hidden gap-1 py-1">

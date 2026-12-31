@@ -12,8 +12,14 @@ import { I18nProvider } from "@/lib/i18n/provider";
 import { Toaster } from "@/components/ui/toast";
 import { routeTree } from "./routeTree.gen";
 
+// TanStack Router strips this basepath from location.pathname and prepends it
+// to every Link/navigate target. "/" in dev/test, "/Nanoboard-X" in the
+// production build (Vite's base with the trailing slash removed).
+const basepath = import.meta.env.BASE_URL.replace(/\/$/, "") || "/";
+
 const router = createRouter({
   routeTree,
+  basepath,
   defaultPreload: "intent",
   defaultPreloadStaleTime: 0,
 });

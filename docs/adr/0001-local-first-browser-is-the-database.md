@@ -4,7 +4,7 @@
 
 ## Context
 
-nanoboard X is a personal productivity app: kanban board, pages, whiteboard,
+nanoboardX is a personal productivity app: kanban board, pages, whiteboard,
 calendar, and sticky notes. The requirements are privacy (data never leaves
 the device), offline operation, zero-friction first run, and no accounts or
 sync infrastructure to build or maintain.

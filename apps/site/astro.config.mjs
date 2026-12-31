@@ -5,7 +5,9 @@ import tailwindcss from "@tailwindcss/vite";
 import fumadocs, { serializeSitemap } from "@fumadocs/astro";
 
 export default defineConfig({
-  site: process.env.PUBLIC_SITE_URL || "https://nanoboard.fyi",
+  site:
+    process.env.PUBLIC_SITE_URL ||
+    "https://sayfullahsayeb.github.io/Nanoboard-X",
   output: "static",
   integrations: [
     react(),

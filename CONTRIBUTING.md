@@ -1,4 +1,4 @@
-# Contributing to nanoboard X
+# Contributing to nanoboardX
 
 Thanks for your interest in contributing! This guide covers local setup, development commands, project conventions, and how to land a change.
 
@@ -101,4 +101,4 @@ Open an issue at [issues](https://github.com/SayfullahSayeb/Nanoboard-X/issues).
 
 ## License
 
-Nanoboard X is released under the [MIT License](./LICENSE). By contributing, you agree that your contributions will be licensed under the same terms.
+NanoboardX is released under the [MIT License](./LICENSE). By contributing, you agree that your contributions will be licensed under the same terms.

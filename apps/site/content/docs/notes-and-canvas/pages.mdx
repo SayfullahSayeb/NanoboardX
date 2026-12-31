@@ -11,7 +11,7 @@ The **Pages** view splits documents into two tabs: **All** for active pages and 
 
 Use the toolbar controls to find documents inside a project:
 
-- **Search.** Type in **Search pages** to match both page titles and document body text. Nanoboard X scans plain-text bodies in `pageContents.contentText` on demand when you enter a query.
+- **Search.** Type in **Search pages** to match both page titles and document body text. NanoboardX scans plain-text bodies in `pageContents.contentText` on demand when you enter a query.
 - **Sort.** Order the list by **Date modified**, **Date created**, or **Name** in ascending or descending order.
 - **Filter.** Narrow the list to **Favorites**, or filter by **Created date** using **Today**, **Last 7 days**, **Last 14 days**, or **Last 30 days**.
 
@@ -58,12 +58,12 @@ You can insert images by uploading a local file or by pasting an external `http`
 | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Accepted file types**   | `image/jpeg`, `image/png`, `image/webp`, and `image/gif`. SVG and HTML files are blocked.                                                                                                                                                         |
 | **Maximum file size**     | 10 MB per uploaded image.                                                                                                                                                                                                                         |
-| **Automatic compression** | JPEG, PNG, and WebP images larger than 1920 px on the longest edge are proportionally downscaled and re-encoded to WebP at 0.82 quality, or to JPEG if WebP is unavailable. Nanoboard X keeps the original if the compressed result is not smaller. |
+| **Automatic compression** | JPEG, PNG, and WebP images larger than 1920 px on the longest edge are proportionally downscaled and re-encoded to WebP at 0.82 quality, or to JPEG if WebP is unavailable. NanoboardX keeps the original if the compressed result is not smaller. |
 | **Animated GIFs**         | Stored unmodified without re-encoding.                                                                                                                                                                                                            |
 | **Orphan cleanup**        | Removed images are pruned from `pageAssets` on page load and after saving on navigation or tab close.                                                                                                                                             |
 
 <Callout type="info" title="Three storage tables keep page lists fast">
-  Nanoboard X splits each page across three IndexedDB tables: `pages` stores
+  NanoboardX splits each page across three IndexedDB tables: `pages` stores
   lightweight metadata, `pageContents` stores the TipTap JSON document and plain
   text, and `pageAssets` stores binary image blobs referenced by `assetId`.
   Opening the page list or breadcrumb switcher never loads full document bodies

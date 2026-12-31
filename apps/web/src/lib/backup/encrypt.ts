@@ -81,7 +81,7 @@ export function readBackupEnvelope(text: string): BackupEnvelope {
   }
   if (envelope.version > BACKUP_ENVELOPE_VERSION) {
     throw new Error(
-      "This backup was made by a newer version of nanoboard X — update the app first, then restore.",
+      "This backup was made by a newer version of nanoboardX — update the app first, then restore.",
     );
   }
   if (envelope.version !== BACKUP_ENVELOPE_VERSION) {

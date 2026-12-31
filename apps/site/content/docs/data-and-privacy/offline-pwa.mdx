@@ -1,13 +1,13 @@
 ---
 title: Offline and PWA
-description: Install Nanoboard X as a Progressive Web App, understand what caches immediately versus on first visit, and see how updates apply.
+description: Install NanoboardX as a Progressive Web App, understand what caches immediately versus on first visit, and see how updates apply.
 ---
 
-Nanoboard X installs as a Progressive Web App (PWA) with a service worker. After the first load, core task views and all interface languages work offline, and every change saves directly to local IndexedDB.
+NanoboardX installs as a Progressive Web App (PWA) with a service worker. After the first load, core task views and all interface languages work offline, and every change saves directly to local IndexedDB.
 
-## Install Nanoboard X as an app
+## Install NanoboardX as an app
 
-Installing opens Nanoboard X in a standalone window without browser tabs or an address bar.
+Installing opens NanoboardX in a standalone window without browser tabs or an address bar.
 
 <Tabs items={["Desktop and Android", "iOS Safari"]}>
   <Tab value="Desktop and Android">
@@ -32,9 +32,9 @@ Installing opens Nanoboard X in a standalone window without browser tabs or an a
   <Tab value="iOS Safari">
     <Steps>
       <Step>
-        ### Open Nanoboard X in Safari
+        ### Open NanoboardX in Safari
 
-        Navigate to Nanoboard X in Safari on iOS or iPadOS.
+        Navigate to NanoboardX in Safari on iOS or iPadOS.
 
       </Step>
       <Step>
@@ -52,7 +52,7 @@ Service workers and PWA installation require a secure context (HTTPS or `http://
 
 ## What works offline immediately versus on first visit
 
-Nanoboard X's service worker separates cached files into two tiers using a 400 kB per-file precache ceiling (`maximumFileSizeToCacheInBytes`). Users who never open heavy editors do not download multi-megabyte assets during install.
+NanoboardX's service worker separates cached files into two tiers using a 400 kB per-file precache ceiling (`maximumFileSizeToCacheInBytes`). Users who never open heavy editors do not download multi-megabyte assets during install.
 
 | Cache tier                  | Size rule and strategy                                                               | Included assets                                                                                                                               | When offline works                                                  |
 | --------------------------- | ------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
@@ -72,9 +72,9 @@ Nanoboard X's service worker separates cached files into two tiers using a 400 k
 
 ## How automatic updates work
 
-Nanoboard X registers its service worker with `autoUpdate` and serves `/sw.js` with `Cache-Control: no-cache`.
+NanoboardX registers its service worker with `autoUpdate` and serves `/sw.js` with `Cache-Control: no-cache`.
 
-When a new version deploys and you visit Nanoboard X online, the service worker checks for changes in the background, downloads only changed precache entries, activates automatically, and removes outdated caches (`cleanupOutdatedCaches`).
+When a new version deploys and you visit NanoboardX online, the service worker checks for changes in the background, downloads only changed precache entries, activates automatically, and removes outdated caches (`cleanupOutdatedCaches`).
 
 Service worker updates replace only cached application files. Your IndexedDB database and `localStorage` preferences stay untouched.
 
@@ -83,7 +83,7 @@ Service worker updates replace only cached application files. Your IndexedDB dat
 <Cards>
   <Card
     title="Local storage"
-    description="See where Nanoboard X stores data in your browser and how the storage status card works."
+    description="See where NanoboardX stores data in your browser and how the storage status card works."
     href="/docs/data-and-privacy/local-storage"
   />
   <Card

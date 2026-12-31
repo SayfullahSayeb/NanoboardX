@@ -542,7 +542,7 @@ const CREATIVE_SURFACE_TABS: readonly FeatureShowcaseTab[] = [
       "Sketch diagrams, wireframes, and rough flows on a per-project Excalidraw canvas. Changes save directly to IndexedDB.",
     icon: <SplinePointer className="size-4" />,
     mockupLabel:
-      "Nanoboard X per-project Excalidraw whiteboard with floating toolbar and vector architecture diagram.",
+      "NanoboardX per-project Excalidraw whiteboard with floating toolbar and vector architecture diagram.",
     mockup: <ExcalidrawWhiteboardMockup />,
   },
   {
@@ -552,7 +552,7 @@ const CREATIVE_SURFACE_TABS: readonly FeatureShowcaseTab[] = [
       "Browse every project that has a drawing from the whiteboard gallery. Lightweight thumbnails load fast without opening full scenes.",
     icon: <Layers className="size-4" />,
     mockupLabel:
-      "Nanoboard X Whiteboard gallery showing thumbnail preview cards for Website relaunch and Mobile app.",
+      "NanoboardX Whiteboard gallery showing thumbnail preview cards for Website relaunch and Mobile app.",
     mockup: <WhiteboardGalleryMockup />,
   },
   {
@@ -562,7 +562,7 @@ const CREATIVE_SURFACE_TABS: readonly FeatureShowcaseTab[] = [
       "Write project specs and docs in a TipTap editor with checklists and embedded images stored locally in IndexedDB.",
     icon: <FileText className="size-4" />,
     mockupLabel:
-      "Nanoboard X rich Page editor showing Launch checklist document with tasks and a local pageAssets image block.",
+      "NanoboardX rich Page editor showing Launch checklist document with tasks and a local pageAssets image block.",
     mockup: <RichPagesMockup />,
   },
   {
@@ -572,7 +572,7 @@ const CREATIVE_SURFACE_TABS: readonly FeatureShowcaseTab[] = [
       "Keep color-coded scratch notes outside any project, always one click away in the sidebar.",
     icon: <StickyNote className="size-4" />,
     mockupLabel:
-      "Nanoboard X global Stickies board showing color-coded scratch notes in a masonry grid.",
+      "NanoboardX global Stickies board showing color-coded scratch notes in a masonry grid.",
     mockup: <GlobalStickiesMockup />,
   },
 ];

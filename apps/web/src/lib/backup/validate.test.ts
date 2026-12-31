@@ -55,7 +55,7 @@ describe("assertSupportedBackupVersion", () => {
 
   it("rejects a newer version with an update-the-app-first message", () => {
     expect(() => assertSupportedBackupVersion({ version: 3 })).toThrow(
-      /newer version of nanoboard X — update the app first/,
+      /newer version of nanoboardX — update the app first/,
     );
   });
 });
@@ -379,7 +379,7 @@ describe("the parser gates on the full structural policy", () => {
     const document = await seededDocument();
     const text = JSON.stringify({ ...document, version: 99 });
     expect(() => parseBackupDocument(text)).toThrow(
-      /newer version of nanoboard X/,
+      /newer version of nanoboardX/,
     );
   });
 

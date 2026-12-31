@@ -1,4 +1,4 @@
-# nanoboard X
+# nanoboardX
 
 A minimalist, local-first space for your tasks: kanban board, whiteboard (Excalidraw), calendar, and sticky notes. There is no server — all data lives in the browser's IndexedDB via Dexie. pnpm + Turborepo monorepo with the local-first web app (`apps/web`) and the static marketing/docs site (`apps/site`).
 

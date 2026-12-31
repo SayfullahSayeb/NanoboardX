@@ -446,7 +446,7 @@ describe("filterAndSortPages — title and body search", () => {
       }),
       makePage({
         id: "p-nanoboard-x",
-        title: "Nanoboard X",
+        title: "NanoboardX",
         isFavorite: true,
         updatedAt: TEST_NOW + 3_000,
       }),
@@ -458,7 +458,7 @@ describe("filterAndSortPages — title and body search", () => {
 
     // Neither "Board Meeting" (archived) nor "Board Notes" (non-favorite) is in
     // the active+favorite candidate set, so searching "board" must fall back to
-    // infix matching and find "Nanoboard X".
+    // infix matching and find "NanoboardX".
     const activeFavMatches = filterAndSortPages(pages, {
       tab: "all",
       searchQuery: "board",
@@ -1708,7 +1708,7 @@ describe("buildPagesDirectoryTree", () => {
       makePage({
         id: "p-nanoboard-x",
         projectId: "proj-a",
-        title: "Nanoboard X",
+        title: "NanoboardX",
         updatedAt: TEST_NOW + 1_000,
       }),
       makePage({

@@ -1,9 +1,9 @@
 ---
 title: Core concepts
-description: Understand Nanoboard X's projects, project keys, fixed columns, derived task keys, work surfaces, and local storage.
+description: Understand NanoboardX's projects, project keys, fixed columns, derived task keys, work surfaces, and local storage.
 ---
 
-Nanoboard X organizes work around projects stored in your browser. Six concepts define how data moves across every view in the app.
+NanoboardX organizes work around projects stored in your browser. Six concepts define how data moves across every view in the app.
 
 ## Projects and project keys
 
@@ -15,7 +15,7 @@ Every project has a **project key**, stored internally as `slug`. A project key 
 - It starts with a letter.
 - It is globally unique across projects without regard to letter case.
 
-Nanoboard X suggests a key from the name when you create a project. You can change the key later in **Edit project**. Changing a project key updates all task keys in that project immediately. Deleting a project removes the project and all of its columns, tasks, labels, task resources, pages, page assets, and whiteboard in one atomic transaction.
+NanoboardX suggests a key from the name when you create a project. You can change the key later in **Edit project**. Changing a project key updates all task keys in that project immediately. Deleting a project removes the project and all of its columns, tasks, labels, task resources, pages, page assets, and whiteboard in one atomic transaction.
 
 ## Columns
 
@@ -32,7 +32,7 @@ Every project starts with five built-in **columns** in fixed order. Each column 
 Tasks in **Completed** count toward project completion percentage, appear muted on the Board without overdue warnings, and can be archived.
 
 <Callout type="info" title="Five built-in columns">
-  Nanoboard X ships with these five default columns for every project. Creating,
+  NanoboardX ships with these five default columns for every project. Creating,
   renaming, reordering, or deleting columns is not available in the interface.
 </Callout>
 
@@ -40,7 +40,7 @@ Tasks in **Completed** count toward project completion percentage, appear muted 
 
 A **task** belongs to one project and sits in one column. Each task holds a title of 3 to 256 characters, a Markdown description, and one of five priority levels: **No priority**, **Low**, **Medium**, **High**, or **Urgent**. A task can also have start and due dates, per-project colored **labels**, and manual URL **task resources**. When both dates are set, the start date cannot be later than the due date.
 
-Each task gets a sequential number within its project starting at `1`. Nanoboard X derives the human **task key** by joining the project key and the task number, such as `WR-1` or `MA-4`. Task keys are computed at read time and never stored separately. Deleting a task does not rewind the project's number counter.
+Each task gets a sequential number within its project starting at `1`. NanoboardX derives the human **task key** by joining the project key and the task number, such as `WR-1` or `MA-4`. Task keys are computed at read time and never stored separately. Deleting a task does not rewind the project's number counter.
 
 Each task's `status` value mirrors its parent column's `slug` and updates automatically when the task changes columns.
 
@@ -48,7 +48,7 @@ To clear finished work without losing history, **archive** tasks from **Complete
 
 ## Work surfaces and other spaces
 
-Nanoboard X separates task work surfaces from project documents and global views.
+NanoboardX separates task work surfaces from project documents and global views.
 
 <Tabs items={["Work surfaces", "Project spaces", "Global spaces"]}>
   <Tab value="Work surfaces">
@@ -80,19 +80,19 @@ Nanoboard X separates task work surfaces from project documents and global views
 
 ## Browser-local storage
 
-Nanoboard X has no backend, no user accounts, and no network sync. All persistent records live in one IndexedDB database named `nanoboard-x` managed through Dexie across 12 tables: `projects`, `columns`, `tasks`, `labels`, `taskLabels`, `taskResources`, `stickies`, `whiteboards`, `whiteboardPreviews`, `pages`, `pageContents`, and `pageAssets`. See [Local storage](/docs/data-and-privacy/local-storage) for storage warnings and browser retention rules.
+NanoboardX has no backend, no user accounts, and no network sync. All persistent records live in one IndexedDB database named `nanoboard-x` managed through Dexie across 12 tables: `projects`, `columns`, `tasks`, `labels`, `taskLabels`, `taskResources`, `stickies`, `whiteboards`, `whiteboardPreviews`, `pages`, `pageContents`, and `pageAssets`. See [Local storage](/docs/data-and-privacy/local-storage) for storage warnings and browser retention rules.
 
 Small preferences such as theme, language, first day of the week, last backup timestamp, and per-project board filters live in `localStorage`.
 
 <Accordions type="single">
-  <Accordion title="Does Nanoboard X have a workspace or account entity?">
-    No. Nanoboard X stores every project directly in one local IndexedDB database
+  <Accordion title="Does NanoboardX have a workspace or account entity?">
+    No. NanoboardX stores every project directly in one local IndexedDB database
     per browser profile and site origin. The term whole-workspace backup refers
     to exporting all 12 tables together, and demo workspace refers to the
     initial seeded rows.
   </Accordion>
   <Accordion title="How do I move data to another browser or device?">
-    Nanoboard X does not sync across devices. Export a [whole-workspace JSON
+    NanoboardX does not sync across devices. Export a [whole-workspace JSON
     backup](/docs/data-and-privacy/backups-and-encryption) from **Settings** or
     the sidebar **Local data** card, transfer the file to your other browser,
     and restore it there.

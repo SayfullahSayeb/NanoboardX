@@ -4,7 +4,7 @@
 
 ## Context
 
-nanoboard X ships as an installable, offline-capable PWA (vite-plugin-pwa,
+nanoboardX ships as an installable, offline-capable PWA (vite-plugin-pwa,
 `autoUpdate`). The Excalidraw subtree (~4 MB) and the lazy Pages rich-text
 editor (`page-editor-workspace` + `emoji-data`, >400 kB per chunk) are heavy
 route-only subtrees — installing them on first visit would punish first-time

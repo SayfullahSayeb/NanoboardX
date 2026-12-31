@@ -1,9 +1,9 @@
 ---
 title: Data formats
-description: Exact JSON schemas, validation rules, version compatibility, and encryption envelopes for Nanoboard X backups and task transfers.
+description: Exact JSON schemas, validation rules, version compatibility, and encryption envelopes for NanoboardX backups and task transfers.
 ---
 
-Nanoboard X writes two distinct JSON file formats: **whole-workspace backups** for full database snapshots and **per-project task transfers** for portable task interchange. Both formats support optional passphrase encryption using the same AES-256-GCM envelope.
+NanoboardX writes two distinct JSON file formats: **whole-workspace backups** for full database snapshots and **per-project task transfers** for portable task interchange. Both formats support optional passphrase encryption using the same AES-256-GCM envelope.
 
 | Format                        | Scope                            | Plain output                            | Encrypted output                        | File name                                |
 | ----------------------------- | -------------------------------- | --------------------------------------- | --------------------------------------- | ---------------------------------------- |
@@ -82,14 +82,14 @@ The `tables` object lists all 12 tables in schema order:
 | `pageContents`       | `pageId`, `projectId`, `contentJson` (TipTap AST object), `contentText` (plain text string).                                                                                                  |
 | `pageAssets`         | `id`, `pageId`, `projectId`, `name`, `mimeType`, `size`, `dataUrl`, `createdAt`.                                                                                                              |
 
-In IndexedDB, each `pageAssets` row holds a binary `Blob`. During backup export, Nanoboard X replaces `blob` with a base64 `data:<mimeType>;base64,...` string in `dataUrl`. During restore, Nanoboard X decodes `dataUrl` back into a binary `Blob`.
+In IndexedDB, each `pageAssets` row holds a binary `Blob`. During backup export, NanoboardX replaces `blob` with a base64 `data:<mimeType>;base64,...` string in `dataUrl`. During restore, NanoboardX decodes `dataUrl` back into a binary `Blob`.
 
 Before writing to IndexedDB, restore validates every row structurally:
 
 - `tasks[].priority` must be one of `no-priority`, `low`, `medium`, `high`, or `urgent`.
 - `stickies[].backgroundColor` must be one of `gray`, `peach`, `pink`, `orange`, `green`, `light-blue`, `dark-blue`, or `purple`.
 - `pageAssets[].mimeType` must be one of `image/jpeg`, `image/png`, `image/webp`, or `image/gif`, and `dataUrl` must contain valid base64 matching `mimeType`.
-- `createdAt`, `updatedAt`, and optional `archivedAt` must be finite epoch-millisecond numbers. Nanoboard X writes `startDate` and `dueDate` as `YYYY-MM-DD` strings, and restore validation checks that those fields are strings when present.
+- `createdAt`, `updatedAt`, and optional `archivedAt` must be finite epoch-millisecond numbers. NanoboardX writes `startDate` and `dueDate` as `YYYY-MM-DD` strings, and restore validation checks that those fields are strings when present.
 - Missing tables in older backups default to `[]`. Unknown table names are ignored. If a known table exists but is not an array, parsing fails.
 
 ### Encrypted backup (version 2)
@@ -117,9 +117,9 @@ Encrypted backups write minified JSON with a plaintext header and an AES-256-GCM
 }
 ```
 
-The plaintext header lets Nanoboard X verify the format, enforce the version gate, and display `appVersion` and `exportedAt` before prompting for a passphrase. Both `appVersion` and `exportedAt` are optional on hand-crafted files.
+The plaintext header lets NanoboardX verify the format, enforce the version gate, and display `appVersion` and `exportedAt` before prompting for a passphrase. Both `appVersion` and `exportedAt` are optional on hand-crafted files.
 
-To prevent header tampering, Nanoboard X binds the header as AES-GCM Additional Authenticated Data (AAD). The AAD is the UTF-8 encoding of `JSON.stringify` over `{ format, version, appVersion, exportedAt }` in that exact key order, omitting `appVersion` or `exportedAt` if absent from the envelope.
+To prevent header tampering, NanoboardX binds the header as AES-GCM Additional Authenticated Data (AAD). The AAD is the UTF-8 encoding of `JSON.stringify` over `{ format, version, appVersion, exportedAt }` in that exact key order, omitting `appVersion` or `exportedAt` if absent from the envelope.
 
 ### Backup version compatibility
 
@@ -197,7 +197,7 @@ The importer accepts three plain JSON shapes:
 2. Object wrapper: `{ "tasks": [ ... ] }`.
 3. Bare task array: `[ { "title": "..." }, ... ]`.
 
-An empty `tasks` array is rejected before planning. During planning, Nanoboard X normalizes each task and records per-task warnings:
+An empty `tasks` array is rejected before planning. During planning, NanoboardX normalizes each task and records per-task warnings:
 
 - **Title.** Missing, blank, or non-string titles default to `"Untitled task"` with a warning. Titles longer than 256 characters are truncated with a warning.
 - **Description.** HTML-like strings convert to Markdown. Plain text and Markdown strings import as text. Non-string values are ignored with a warning.

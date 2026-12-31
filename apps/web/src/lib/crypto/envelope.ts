@@ -1,5 +1,5 @@
 /**
- * Shared envelope encryption for nanoboard X's file formats. Both exporters
+ * Shared envelope encryption for nanoboardX's file formats. Both exporters
  * (whole-workspace backup v2 and the per-project task transfer) seal their
  * JSON payload object under a user passphrase with AES-256-GCM and a
  * PBKDF2-HMAC-SHA-256 key derived per file. The header — format, version,
@@ -24,7 +24,7 @@ const PBKDF2_ITERATIONS = 600_000;
  * floor blocks a crafted file from smuggling a near-zero-cost KDF past the
  * "corrupted file" gate; the ceiling blocks a file that pins the CPU for an
  * absurd stretch before the first GCM check. Ten times the seal value leaves
- * headroom for future parameter bumps. Files nanoboard X writes always land
+ * headroom for future parameter bumps. Files nanoboardX writes always land
  * inside this band.
  */
 const MIN_KDF_ITERATIONS = 100_000;
@@ -210,7 +210,7 @@ function parseEnvelopeParts(text: string): Envelope {
       : null;
   if (!record) {
     throw new Error(
-      "This doesn't look like an encrypted nanoboard X file — the envelope is missing.",
+      "This doesn't look like an encrypted nanoboardX file — the envelope is missing.",
     );
   }
 
@@ -220,7 +220,7 @@ function parseEnvelopeParts(text: string): Envelope {
     format !== TASK_TRANSFER_ENVELOPE_FORMAT
   ) {
     throw new Error(
-      "This doesn't look like an encrypted nanoboard X file — the format identifier is missing or wrong.",
+      "This doesn't look like an encrypted nanoboardX file — the format identifier is missing or wrong.",
     );
   }
 
@@ -231,7 +231,7 @@ function parseEnvelopeParts(text: string): Envelope {
     version < 1
   ) {
     throw new Error(
-      "This doesn't look like a valid encrypted nanoboard X file — no format version.",
+      "This doesn't look like a valid encrypted nanoboardX file — no format version.",
     );
   }
 
@@ -240,7 +240,7 @@ function parseEnvelopeParts(text: string): Envelope {
   const payload = record.payload;
   if (typeof payload !== "string" || payload.length === 0) {
     throw new Error(
-      "This encrypted nanoboard X file is corrupted — the payload is missing.",
+      "This encrypted nanoboardX file is corrupted — the payload is missing.",
     );
   }
 
@@ -266,7 +266,7 @@ function decodePayloadChecked(payload: string): Uint8Array {
   const bytes = base64ToBytes(payload);
   if (bytes.length < 16) {
     throw new Error(
-      "This encrypted nanoboard X file is corrupted — the payload is truncated.",
+      "This encrypted nanoboardX file is corrupted — the payload is truncated.",
     );
   }
   return bytes;
@@ -392,7 +392,7 @@ function parseEncryptionBlock(value: unknown): EncryptionBlock {
       : null;
   if (!record || record.algorithm !== "AES-256-GCM") {
     throw new Error(
-      "This encrypted nanoboard X file is corrupted — unknown encryption algorithm.",
+      "This encrypted nanoboardX file is corrupted — unknown encryption algorithm.",
     );
   }
 
@@ -411,26 +411,26 @@ function parseEncryptionBlock(value: unknown): EncryptionBlock {
     typeof kdf.salt !== "string"
   ) {
     throw new Error(
-      "This encrypted nanoboard X file is corrupted — the KDF parameters are missing or wrong.",
+      "This encrypted nanoboardX file is corrupted — the KDF parameters are missing or wrong.",
     );
   }
 
   const salt = base64ToBytes(kdf.salt);
   if (salt.length !== SALT_BYTES) {
     throw new Error(
-      "This encrypted nanoboard X file is corrupted — the KDF salt is wrong.",
+      "This encrypted nanoboardX file is corrupted — the KDF salt is wrong.",
     );
   }
 
   if (typeof record.iv !== "string") {
     throw new Error(
-      "This encrypted nanoboard X file is corrupted — the IV is missing.",
+      "This encrypted nanoboardX file is corrupted — the IV is missing.",
     );
   }
   const iv = base64ToBytes(record.iv);
   if (iv.length !== IV_BYTES) {
     throw new Error(
-      "This encrypted nanoboard X file is corrupted — the IV is wrong.",
+      "This encrypted nanoboardX file is corrupted — the IV is wrong.",
     );
   }
 
@@ -461,7 +461,7 @@ function base64ToBytes(base64: string): Uint8Array {
     binary = atob(base64);
   } catch {
     throw new Error(
-      "This encrypted nanoboard X file is corrupted — invalid base64 data.",
+      "This encrypted nanoboardX file is corrupted — invalid base64 data.",
     );
   }
   const bytes = new Uint8Array(binary.length);

@@ -51,7 +51,7 @@ describe("projectPageMeta", () => {
     const result = projectPageMeta("board", "Academic");
     expect(result).toEqual({
       meta: [
-        { title: "Board — Academic · Nanoboard X" },
+        { title: "Board — Academic · NanoboardX" },
         {
           name: "description",
           content:
@@ -61,22 +61,22 @@ describe("projectPageMeta", () => {
     });
   });
 
-  it("falls back to a bare Nanoboard X title for a missing project", () => {
+  it("falls back to a bare NanoboardX title for a missing project", () => {
     const result = projectPageMeta("board", undefined);
-    expect(result.meta[0]).toEqual({ title: "Nanoboard X" });
+    expect(result.meta[0]).toEqual({ title: "NanoboardX" });
   });
 
   it("truncates a very long project name in the title", () => {
     const result = projectPageMeta("list", "z".repeat(80));
     const title = (result.meta[0] as { title: string }).title;
-    expect(title).toBe(`List — ${"z".repeat(33)}… · Nanoboard X`);
+    expect(title).toBe(`List — ${"z".repeat(33)}… · NanoboardX`);
   });
 
   it("renders French titles after a language switch", async () => {
     await i18n.changeLanguage("fr-FR");
     const result = projectPageMeta("board", "Academic");
     expect(result.meta[0]).toEqual({
-      title: "Kanban — Academic · Nanoboard X",
+      title: "Kanban — Academic · NanoboardX",
     });
     await i18n.changeLanguage("en-US");
   });
@@ -90,20 +90,20 @@ describe("projectRouteHead", () => {
   it("builds the head from the loader's project row", () => {
     const head = projectRouteHead("calendar");
     expect(head({ loaderData: { name: "Academic" } }).meta[0]).toEqual({
-      title: "Calendar — Academic · Nanoboard X",
+      title: "Calendar — Academic · NanoboardX",
     });
   });
 
   it("falls back when the loader yields nothing", () => {
     const head = projectRouteHead("calendar");
-    expect(head({}).meta[0]).toEqual({ title: "Nanoboard X" });
+    expect(head({}).meta[0]).toEqual({ title: "NanoboardX" });
   });
 
   it("composes pages list metadata in en-US and fr-FR", async () => {
     const enResult = projectPageMeta("pages", "Academic");
     expect(enResult).toEqual({
       meta: [
-        { title: "Pages — Academic · Nanoboard X" },
+        { title: "Pages — Academic · NanoboardX" },
         {
           name: "description",
           content:
@@ -116,7 +116,7 @@ describe("projectRouteHead", () => {
     const frResult = projectPageMeta("pages", "Academic");
     expect(frResult).toEqual({
       meta: [
-        { title: "Pages — Academic · Nanoboard X" },
+        { title: "Pages — Academic · NanoboardX" },
         {
           name: "description",
           content:
@@ -131,7 +131,7 @@ describe("projectRouteHead", () => {
     const head = projectRouteHead("settings");
     expect(head({ loaderData: { name: "Academic" } })).toEqual({
       meta: [
-        { title: "Settings — Academic · Nanoboard X" },
+        { title: "Settings — Academic · NanoboardX" },
         {
           name: "description",
           content:
@@ -144,7 +144,7 @@ describe("projectRouteHead", () => {
     const frResult = projectPageMeta("settings", "Academic");
     expect(frResult).toEqual({
       meta: [
-        { title: "Paramètres — Academic · Nanoboard X" },
+        { title: "Paramètres — Academic · NanoboardX" },
         {
           name: "description",
           content:
@@ -168,28 +168,28 @@ describe("projectPageDetailMeta & projectPageDetailRouteHead", () => {
   it("includes the page title when present and truncates overlong titles", () => {
     const titled = projectPageDetailMeta("Academic", "Architecture Spec");
     expect(titled.meta[0]).toEqual({
-      title: "Architecture Spec — Academic · Nanoboard X",
+      title: "Architecture Spec — Academic · NanoboardX",
     });
 
     const overlong = projectPageDetailMeta("Academic", "a".repeat(80));
     expect(overlong.meta[0]).toEqual({
-      title: `${"a".repeat(49)}… — Academic · Nanoboard X`,
+      title: `${"a".repeat(49)}… — Academic · NanoboardX`,
     });
   });
 
   it("falls back to the Pages list title when the page title is blank or missing", () => {
     expect(projectPageDetailMeta("Academic", "").meta[0]).toEqual({
-      title: "Pages — Academic · Nanoboard X",
+      title: "Pages — Academic · NanoboardX",
     });
     expect(projectPageDetailMeta("Academic", "   ").meta[0]).toEqual({
-      title: "Pages — Academic · Nanoboard X",
+      title: "Pages — Academic · NanoboardX",
     });
     expect(projectPageDetailMeta("Academic", undefined).meta[0]).toEqual({
-      title: "Pages — Academic · Nanoboard X",
+      title: "Pages — Academic · NanoboardX",
     });
   });
 
-  it("falls back to Nanoboard X when the project is missing and reads loaderData in route head", () => {
+  it("falls back to NanoboardX when the project is missing and reads loaderData in route head", () => {
     const head = projectPageDetailRouteHead();
     expect(
       head({
@@ -198,9 +198,9 @@ describe("projectPageDetailMeta & projectPageDetailRouteHead", () => {
           page: { title: "Roadmap" },
         },
       }).meta[0],
-    ).toEqual({ title: "Roadmap — Academic · Nanoboard X" });
+    ).toEqual({ title: "Roadmap — Academic · NanoboardX" });
 
-    expect(head({}).meta[0]).toEqual({ title: "Nanoboard X" });
+    expect(head({}).meta[0]).toEqual({ title: "NanoboardX" });
   });
 });
 
@@ -221,7 +221,7 @@ describe("global pages directory SEO metadata", () => {
       ),
     ).toEqual({
       meta: [
-        { title: "Pages · Nanoboard X" },
+        { title: "Pages · NanoboardX" },
         {
           name: "description",
           content:
@@ -238,7 +238,7 @@ describe("global pages directory SEO metadata", () => {
       ),
     ).toEqual({
       meta: [
-        { title: "Pages · Nanoboard X" },
+        { title: "Pages · NanoboardX" },
         {
           name: "description",
           content:

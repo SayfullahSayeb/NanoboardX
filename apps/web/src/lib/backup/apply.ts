@@ -30,7 +30,7 @@ import { assertValidBackupDocument } from "./validate";
 
 /**
  * Parse backup file text into a document. Rejects anything that isn't a
- * nanoboard X backup — unparseable JSON, a foreign format identifier, a
+ * nanoboardX backup — unparseable JSON, a foreign format identifier, a
  * missing/shapeless tables map, a known table that isn't an array, or a row
  * failing its structural checks — before the caller ever touches the
  * database.
@@ -54,14 +54,14 @@ export function parseBackupDocument(text: string): BackupDocument {
       : null;
   if (!record || record.format !== BACKUP_FORMAT) {
     throw new Error(
-      "This doesn't look like a nanoboard X backup — the format identifier is missing or wrong.",
+      "This doesn't look like a nanoboardX backup — the format identifier is missing or wrong.",
     );
   }
 
   const version = record.version;
   if (typeof version !== "number" || !Number.isInteger(version)) {
     throw new Error(
-      "This doesn't look like a valid nanoboard X backup — no format version.",
+      "This doesn't look like a valid nanoboardX backup — no format version.",
     );
   }
 
@@ -73,7 +73,7 @@ export function parseBackupDocument(text: string): BackupDocument {
       : null;
   if (!rawTables) {
     throw new Error(
-      "This doesn't look like a valid nanoboard X backup — no data tables.",
+      "This doesn't look like a valid nanoboardX backup — no data tables.",
     );
   }
 

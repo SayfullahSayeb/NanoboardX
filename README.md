@@ -1,10 +1,10 @@
 <p align="center">
-  <img src="apps/web/public/pwa-192x192.png" alt="Nanoboard X" width="52">
+  <img src="apps/web/public/pwa-192x192.png" alt="NanoboardX" width="52">
 </p>
 
 <h4 align="center">
-  <a href="https://nanoboard.fyi">Website &amp; Docs</a> |
-  <a href="https://app.nanoboard.fyi">Open the app</a> |
+  <a href="https://github.com/SayfullahSayeb/Nanoboard-X">GitHub &amp; Docs</a> |
+  <a href="https://sayfullahsayeb.github.io/Nanoboard-X/">Open the app</a> |
   <a href="#features">Features</a> |
   <a href="#project-structure">Project structure</a> |
   <a href="#built-with">Built with</a> |
@@ -22,7 +22,7 @@
 <br />
 <p align="center">
   <a href="LICENSE">
-    <img alt="nanoboard X is released under the MIT license." src="https://img.shields.io/badge/license-MIT-blue.svg?style=flat" /></a>
+    <img alt="nanoboardX is released under the MIT license." src="https://img.shields.io/badge/license-MIT-blue.svg?style=flat" /></a>
   <a href="https://github.com/SayfullahSayeb/Nanoboard-X/actions/workflows/deploy.yml">
     <img alt="Deploy status" src="https://github.com/SayfullahSayeb/Nanoboard-X/actions/workflows/deploy.yml/badge.svg" /></a>
   <a href="#contributing">
@@ -36,7 +36,7 @@
 
 <div align="center">
   <figure>
-    <a href="https://app.nanoboard.fyi" target="_blank" rel="noopener">
+    <a href="https://sayfullahsayeb.github.io/Nanoboard-X/" target="_blank" rel="noopener">
       <img alt="nanoboard-x" src="apps/web/public/og-image.jpg" width="100%" />
     </a>
     <figcaption>
@@ -49,7 +49,7 @@
 
 ## Features
 
-nanoboard X supports:
+nanoboardX supports:
 
 - 🗂️&nbsp;Projects to organize your tasks.
 - 📋&nbsp;Kanban board with drag-and-drop task management.
@@ -65,7 +65,7 @@ nanoboard X supports:
 
 ## Project structure
 
-nanoboard X is a pnpm + Turborepo monorepo:
+nanoboardX is a pnpm + Turborepo monorepo:
 
 - `apps/web/` — the only app: React 19, Vite, TanStack Router, Tailwind CSS 4, PWA.
   - `src/routes/` — TanStack Router file-based routes.
@@ -93,4 +93,4 @@ See [CONTRIBUTING.md](./CONTRIBUTING.md) for local setup, development commands, 
 
 ## License
 
-nanoboard X is released under the [MIT license](LICENSE).
+nanoboardX is released under the [MIT license](LICENSE).

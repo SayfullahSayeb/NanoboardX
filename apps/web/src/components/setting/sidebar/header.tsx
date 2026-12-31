@@ -10,7 +10,7 @@ export function SettingsSidebarHeader() {
         <p className="truncate text-sm font-medium text-primary">
           {t("dialogTitle")}
         </p>
-        <p className="truncate text-xs text-muted-foreground">Nanoboard X</p>
+        <p className="truncate text-xs text-muted-foreground">NanoboardX</p>
       </div>
     </div>
   );

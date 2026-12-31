@@ -1,9 +1,9 @@
 ---
 title: Local storage
-description: How Nanoboard X stores data in browser IndexedDB, how the storage status card warns you, and how browser storage limits work.
+description: How NanoboardX stores data in browser IndexedDB, how the storage status card warns you, and how browser storage limits work.
 ---
 
-Nanoboard X stores all data inside your browser. There is no server, no user account, no telemetry, and no background sync.
+NanoboardX stores all data inside your browser. There is no server, no user account, no telemetry, and no background sync.
 
 ## Where your data lives
 
@@ -30,10 +30,10 @@ Small interface preferences live in `localStorage` instead of IndexedDB. Stored 
 
 At the bottom of the sidebar, the **Local data** card shows your estimated storage size and how long ago you downloaded a whole-workspace backup. Before your first backup, it reads **Not backed up yet**. Select the card at any time to open the **Export backup** dialog.
 
-Nanoboard X reads storage usage from `navigator.storage.estimate()`:
+NanoboardX reads storage usage from `navigator.storage.estimate()`:
 
-- On Chromium browsers, Nanoboard X reads `usageDetails.indexedDB` so the displayed size reflects the database alone without Progressive Web App caches.
-- On Safari and Firefox, Nanoboard X falls back to total origin usage and prefixes the value with `~` (for example, `~4.2 MB`) to show that the figure is approximate.
+- On Chromium browsers, NanoboardX reads `usageDetails.indexedDB` so the displayed size reflects the database alone without Progressive Web App caches.
+- On Safari and Firefox, NanoboardX falls back to total origin usage and prefixes the value with `~` (for example, `~4.2 MB`) to show that the figure is approximate.
 
 When local data crosses a risk threshold, the card switches to an amber warning state and changes its label to **Back up local data**:
 
@@ -49,13 +49,13 @@ Fresh and demo databases stay below 1 MB, so new setups do not trigger a warning
 
 <Callout type="warn" title="Your browser profile is the only copy">
   IndexedDB storage is isolated per browser, per user profile, and per site
-  origin (protocol, domain, and port). Opening Nanoboard X in another browser,
+  origin (protocol, domain, and port). Opening NanoboardX in another browser,
   profile, or domain starts with a separate empty database.
 </Callout>
 
 Your browser can delete local data permanently in four common situations:
 
-- **Clearing site data or cookies.** Deleting site storage for the Nanoboard X origin wipes the IndexedDB database immediately.
+- **Clearing site data or cookies.** Deleting site storage for the NanoboardX origin wipes the IndexedDB database immediately.
 - **Private or incognito windows.** Browsers discard IndexedDB data when the private session ends.
 - **Low disk space eviction.** Under storage pressure, browsers may evict origin data without asking.
 - **Changing browsers or devices.** Projects do not follow you to another browser installation or computer unless you export and restore a backup file.
@@ -70,7 +70,7 @@ Your browser can delete local data permanently in four common situations:
   />
   <Card
     title="Offline and PWA"
-    description="Install Nanoboard X as a Progressive Web App and prepare heavy views for offline use."
+    description="Install NanoboardX as a Progressive Web App and prepare heavy views for offline use."
     href="/docs/data-and-privacy/offline-pwa"
   />
 </Cards>

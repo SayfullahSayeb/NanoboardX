@@ -126,7 +126,7 @@ function RouteComponent() {
             <header className="flex items-end justify-between gap-4">
               <div className="flex flex-col gap-1.5">
                 <h1 className="sr-only">
-                  Nanoboard X — Minimalist, Local-First Space for Your Tasks:
+                  NanoboardX — Minimalist, Local-First Space for Your Tasks:
                   Kanban Board, Whiteboard, Calendar, and Sticky Notes
                 </h1>
                 <p className="text-[13px] font-medium text-muted-foreground">

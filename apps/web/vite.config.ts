@@ -9,7 +9,12 @@ import pkg from "./package.json";
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, import.meta.dirname, "");
 
+  // Production builds are served from the GitHub Pages project site:
+  // https://sayfullahsayeb.github.io/Nanoboard-X/ - dev and tests stay at "/".
+  const base = mode === "production" ? "/Nanoboard-X/" : "/";
+
   return {
+    base,
     // The backup envelope carries the app's own version (package.json),
     // inlined as a constant so the manifest itself never enters the bundle.
     define: {
@@ -73,12 +78,12 @@ export default defineConfig(({ mode }) => {
           cleanupOutdatedCaches: true,
         },
         manifest: {
-          name: "Nanoboard X",
-          short_name: "Nanoboard X",
+          name: "NanoboardX",
+          short_name: "NanoboardX",
           description: "A minimalist, local-first space for your tasks.",
-          id: "/",
-          start_url: "/",
-          scope: "/",
+          id: base,
+          start_url: base,
+          scope: base,
           display: "standalone",
           theme_color: "#ffffff",
           background_color: "#ffffff",

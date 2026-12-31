@@ -23,12 +23,12 @@ A whole-workspace backup snapshots all 12 IndexedDB tables into one JSON file. I
   <Step>
     ### Download the backup file
 
-    Select **Export backup**, or select **Save unencrypted** if you chose plain JSON. Nanoboard X downloads a minified JSON file named `nanoboard-x-backup-YYYY-MM-DDTHH-MM.json` in your local time and updates the last backup timestamp on the sidebar card.
+    Select **Export backup**, or select **Save unencrypted** if you chose plain JSON. NanoboardX downloads a minified JSON file named `nanoboard-x-backup-YYYY-MM-DDTHH-MM.json` in your local time and updates the last backup timestamp on the sidebar card.
 
   </Step>
 </Steps>
 
-Passphrase encryption requires the browser WebCrypto API (`crypto.subtle`), which works only in secure contexts such as HTTPS or `http://localhost`. On plain HTTP over a local network, encrypted export is disabled with an inline explanation, and only plain export is available. Nanoboard X never downgrades an encrypted export silently.
+Passphrase encryption requires the browser WebCrypto API (`crypto.subtle`), which works only in secure contexts such as HTTPS or `http://localhost`. On plain HTTP over a local network, encrypted export is disabled with an inline explanation, and only plain export is available. NanoboardX never downgrades an encrypted export silently.
 
 ## How passphrase encryption works
 
@@ -42,7 +42,7 @@ Plain backups use format `nanoboard-x-backup` version `1` and store all 12 table
 | **Additional Authenticated Data** | Plaintext header (`format`, `version`, and optional `appVersion` and `exportedAt`) bound in fixed key order |
 | **Passphrase rules**              | Minimum 12 characters, used verbatim including leading and trailing spaces                                  |
 
-Modifying any authenticated header field invalidates the GCM tag and fails decryption. Nanoboard X never saves, logs, or embeds your passphrase in a filename, and clears it from memory as soon as the dialog closes.
+Modifying any authenticated header field invalidates the GCM tag and fails decryption. NanoboardX never saves, logs, or embeds your passphrase in a filename, and clears it from memory as soon as the dialog closes.
 
 <Callout type="error" title="Forgotten passphrases cannot be recovered">
   If you lose the passphrase for an encrypted backup, nobody can decrypt the
@@ -68,7 +68,7 @@ Modifying any authenticated header field invalidates the GCM tag and fails decry
   <Step>
     ### Select a backup JSON file
 
-    Drop or choose a `.json` file up to 50 MB. Nanoboard X verifies the file format and version before reading the payload.
+    Drop or choose a `.json` file up to 50 MB. NanoboardX verifies the file format and version before reading the payload.
 
   </Step>
   <Step>
@@ -86,22 +86,22 @@ Modifying any authenticated header field invalidates the GCM tag and fails decry
   <Step>
     ### Save your current data first if needed
 
-    Select **Download current data first** to export your current database before replacing it. When WebCrypto is available, Nanoboard X prompts for a passphrase to save an encrypted copy. Over plain HTTP, it downloads an unencrypted copy.
+    Select **Download current data first** to export your current database before replacing it. When WebCrypto is available, NanoboardX prompts for a passphrase to save an encrypted copy. Over plain HTTP, it downloads an unencrypted copy.
 
   </Step>
   <Step>
     ### Apply the restore
 
-    Select **Restore everything**. Nanoboard X validates every row and decodes `pageAssets` back into binary blobs before writing. It clears and repopulates all 12 tables in one atomic Dexie transaction. After the write succeeds, Nanoboard X clears cached board filters and whiteboard state, then reloads the app. If any write fails, the transaction rolls back and leaves your current database intact.
+    Select **Restore everything**. NanoboardX validates every row and decodes `pageAssets` back into binary blobs before writing. It clears and repopulates all 12 tables in one atomic Dexie transaction. After the write succeeds, NanoboardX clears cached board filters and whiteboard state, then reloads the app. If any write fails, the transaction rolls back and leaves your current database intact.
 
   </Step>
 </Steps>
 
 ## Version compatibility
 
-Restore accepts plain `nanoboard-x-backup` version `1` files and encrypted version `2` files. If a file declares a version newer than `2`, Nanoboard X rejects it before prompting for a passphrase and tells you to update the app first.
+Restore accepts plain `nanoboard-x-backup` version `1` files and encrypted version `2` files. If a file declares a version newer than `2`, NanoboardX rejects it before prompting for a passphrase and tells you to update the app first.
 
-When you restore an older backup that omits newer tables, Nanoboard X treats missing tables as empty arrays and ignores unknown table names. For the full JSON schema, row validation rules, and envelope fields, see [Data formats](/docs/reference/data-formats).
+When you restore an older backup that omits newer tables, NanoboardX treats missing tables as empty arrays and ignores unknown table names. For the full JSON schema, row validation rules, and envelope fields, see [Data formats](/docs/reference/data-formats).
 
 ## Next steps
 

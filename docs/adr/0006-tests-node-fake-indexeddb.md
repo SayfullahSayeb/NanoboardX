@@ -4,7 +4,7 @@
 
 ## Context
 
-The data layer is the heart of nanoboard X and most bugs of consequence live
+The data layer is the heart of nanoboardX and most bugs of consequence live
 there. Tests must exercise the real Dexie code paths (schema, migrations,
 transactions, uniqueness) without a browser, and must not be hostage to
 Vite/plugin quirks or DOM-only APIs.
