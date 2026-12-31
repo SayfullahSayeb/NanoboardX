@@ -1,0 +1,1254 @@
+{
+  "common": {
+    "logo": "logo nanoboard",
+    "breadcrumb": "Fil d'Ariane",
+    "close": "Fermer",
+    "closeToast": "Fermer la notification",
+    "more": "Plus",
+    "error": {
+      "badRequestMessage": "La demande n'a pas pu être traitée. Veuillez réessayer.",
+      "badRequestTitle": "Mauvaise demande",
+      "componentStack": "Pile de composants",
+      "copyDetails": "Copier les détails de l'erreur",
+      "copyFailed": "Échec de la copie des détails de l'erreur",
+      "copied": "Détails de l'erreur copiés dans le presse-papiers",
+      "errorDetailsDev": "Détails de l'erreur (développement)",
+      "goHome": "Aller à l'accueil",
+      "message": "Message",
+      "notFoundMessage": "La page ou l'élément recherché est introuvable.",
+      "notFoundTitle": "Introuvable",
+      "serverErrorMessage": "Un problème est survenu de notre côté. Veuillez réessayer.",
+      "serverErrorTitle": "Erreur interne du serveur",
+      "somethingWentWrong": "Un problème est survenu",
+      "stackTrace": "Trace de la pile",
+      "tryAgain": "Réessayer",
+      "unexpected": "Une erreur inattendue a empêché cette page de s'afficher. Vous pouvez réessayer ou revenir à l'accueil.",
+      "unexpectedOccurred": "Une erreur inattendue s'est produite."
+    },
+    "notFound": {
+      "goHome": "Aller à l'accueil",
+      "message": "Désolé, la page recherchée est introuvable. Elle a peut-être été supprimée, renommée ou est temporairement indisponible.",
+      "title": "Oups ! Un problème est survenu."
+    },
+    "priority": {
+      "urgent": "Urgent",
+      "high": "Haute",
+      "medium": "Moyenne",
+      "low": "Basse",
+      "noPriority": "Sans priorité"
+    }
+  },
+  "navigation": {
+    "domainMigration": {
+      "checkItOut": "Découvrir",
+      "dismiss": "Masquer cet avis pour cette session",
+      "exportData": "Exporter les données",
+      "message": "Nanoboard a déménagé sur app.nanoboard.fyi.",
+      "regionLabel": "Avis de changement de domaine"
+    },
+    "githubLabel": "Dépôt GitHub",
+    "home": "Accueil",
+    "pages": "Pages",
+    "title": "Navigation",
+    "sidebarDescription": "Navigation latérale",
+    "projects": {
+      "add": "Ajouter un projet",
+      "archives": "Archives",
+      "delete": "Supprimer le projet",
+      "label": "Projets",
+      "moreActions": "Plus d'actions pour {{name}}",
+      "settings": "Paramètres du projet",
+      "view": "Voir le projet"
+    },
+    "settings": "Paramètres",
+    "sidebarToggle": "Afficher/masquer la barre latérale",
+    "stickies": "Post-it",
+    "storageStatus": {
+      "approximateSize": "~{{size}}",
+      "backupAction": "Exporter une sauvegarde de vos données locales",
+      "justNow": "à l'instant",
+      "lastBackup": "Sauvegardé {{time}}",
+      "neverBackedUp": "Aucune sauvegarde",
+      "title": "Données locales",
+      "warningTitle": "Sauvegarder vos données"
+    },
+    "themeSwitch": {
+      "toDark": "Passer au thème sombre (actuellement clair)",
+      "toLight": "Passer au thème clair (actuellement sombre)"
+    },
+    "whiteboard": "Tableau blanc"
+  },
+  "home": {
+    "greeting": {
+      "afternoon": "Bon après-midi",
+      "evening": "Bonsoir",
+      "morning": "Bonjour"
+    },
+    "projects": {
+      "empty": "Aucun projet pour le moment",
+      "title": "Projets"
+    },
+    "tasks_one": "{{count}} tâche",
+    "tasks_other": "{{count}} tâches",
+    "weekStrip": {
+      "overflowMore_one": "+{{count}} autre",
+      "overflowMore_other": "+{{count}} autres",
+      "overdue": "En retard",
+      "today": "Aujourd'hui"
+    }
+  },
+  "board": {
+    "search": {
+      "label": "Recherche",
+      "inputLabel": "Rechercher des tâches",
+      "placeholder": "Rechercher",
+      "clearLabel": "Effacer la recherche"
+    },
+    "taskCount_one": "{{count}} tâche",
+    "taskCount_other": "{{count}} tâches",
+    "taskCountShown": "{{shown}} sur {{total}} affichées",
+    "card": {
+      "subtaskOf": "Sous-tâche de {{key}}",
+      "subtaskProgress_one": "{{done}} sous-tâche terminée sur {{count}}",
+      "subtaskProgress_other": "{{done}} sous-tâches terminées sur {{count}}"
+    },
+    "column": {
+      "archiveLabel_one": "Archiver {{count}} tâche terminée dans {{columnName}}",
+      "archiveLabel_other": "Archiver {{count}} tâches terminées dans {{columnName}}",
+      "addTaskToColumn": "Ajouter une tâche à {{columnName}}",
+      "noTasks": "Aucune tâche",
+      "noMatchingTasks": "Aucune tâche correspondante"
+    },
+    "filter": {
+      "trigger": "Filtrer par statut, priorité, étiquettes, date d'échéance ou sous-tâches",
+      "triggerWithActive": "Filtrer par statut, priorité, étiquettes, date d'échéance ou sous-tâches, {{count}} actif(s)",
+      "tooltip": "Filtrer",
+      "backToFilters": "Retour aux filtres",
+      "matchOperator": "Opérateur de correspondance",
+      "is": "Est",
+      "isNot": "N'est pas",
+      "noValues": "Aucune valeur pour le moment",
+      "clear": "Effacer",
+      "status": "Statut",
+      "priority": "Priorité",
+      "labels": "Étiquettes",
+      "dueDate": "Date d'échéance",
+      "dueThisWeek": "Due cette semaine",
+      "dueNextWeek": "Due la semaine prochaine",
+      "noDueDate": "Sans date d'échéance",
+      "hideSubtasks": "Masquer les sous-tâches"
+    },
+    "activeFilters": {
+      "label": "Filtres actifs",
+      "searchPrefix": "Recherche :",
+      "clearSearchFor": "Effacer la recherche pour {{query}}",
+      "not": "pas",
+      "removeFilter": "Retirer le filtre {{label}} {{subject}}",
+      "hideSubtasks": "Masquer les sous-tâches",
+      "removeHideSubtasks": "Retirer le filtre masquer les sous-tâches",
+      "clearAll": "Tout effacer"
+    },
+    "moveTaskFailed": "Échec du déplacement de la tâche",
+    "parentCompletionBlocked_one": "Terminez ou retirez {{count}} sous-tâche restante avant de marquer cette tâche comme terminée.",
+    "parentCompletionBlocked_other": "Terminez ou retirez {{count}} sous-tâches restantes avant de marquer cette tâche comme terminée."
+  },
+  "list": {
+    "priority": "Priorité : {{priority}}",
+    "addTaskToColumn": "Ajouter une tâche à {{columnName}}",
+    "noTasks": "Aucune tâche",
+    "subtaskOf": "Sous-tâche de {{key}}",
+    "subtaskProgress_one": "{{done}} sous-tâche terminée sur {{count}}",
+    "subtaskProgress_other": "{{done}} sous-tâches terminées sur {{count}}",
+    "moreLabels_one": "+{{count}}",
+    "moreLabels_other": "+{{count}}"
+  },
+  "calendar": {
+    "title": "Calendrier",
+    "today": "Aujourd'hui",
+    "previousMonth": "Mois précédent",
+    "nextMonth": "Mois suivant",
+    "tasksOnDay": "Tâches le {{date}}",
+    "taskBarTitle": "{{label}} · {{range}}",
+    "taskBarLabel": "{{label}}, {{range}}",
+    "taskBarParentContext": "sous-tâche de {{parentKey}}",
+    "taskBarSubtaskProgress_one": "{{done}}/{{count}} sous-tâche",
+    "taskBarSubtaskProgress_other": "{{done}}/{{count}} sous-tâches",
+    "overflowMore_one": "+{{count}} autre",
+    "overflowMore_other": "+{{count}} autres"
+  },
+  "stickies": {
+    "title": "Post-it",
+    "addSticky": "Ajouter un post-it",
+    "all": "Tous les post-it",
+    "recent": "Post-it récent",
+    "toggleMenu": "Afficher/masquer le menu des post-it",
+    "emptyNote": "Note post-it vide",
+    "modalTitle": "Vos post-it",
+    "showAll": "Afficher tous les post-it →",
+    "search": {
+      "label": "Rechercher des post-it",
+      "placeholder": "Rechercher des post-it",
+      "clear": "Effacer la recherche"
+    },
+    "colors": {
+      "heading": "Couleurs de fond",
+      "gray": "Gris",
+      "peach": "Pêche",
+      "pink": "Rose",
+      "orange": "Orange",
+      "green": "Vert",
+      "lightBlue": "Bleu clair",
+      "darkBlue": "Bleu foncé",
+      "purple": "Violet"
+    },
+    "toolbar": {
+      "backgroundColor": "Couleur de fond",
+      "bold": "Gras",
+      "italic": "Italique",
+      "todoList": "Liste de tâches",
+      "delete": "Supprimer"
+    },
+    "card": {
+      "drag": "Glisser le post-it",
+      "close": "Fermer",
+      "placeholder": "Cliquez pour saisir du texte ici",
+      "removed": "Post-it supprimé",
+      "removeFailed": "Échec de la suppression du post-it"
+    },
+    "deleteDialog": {
+      "title": "Supprimer le post-it",
+      "description": "Voulez-vous vraiment supprimer ce post-it ?",
+      "cancel": "Annuler",
+      "delete": "Supprimer",
+      "deleting": "Suppression..."
+    },
+    "empty": {
+      "title": "Capturez vos pensées et idées avec des post-it.",
+      "description": "Créez des post-it pour vos notes rapides et tâches à faire, et gardez-les avec vous partout.",
+      "searchTitle": "Aucun de vos post-it ne correspond.",
+      "searchDescription": "Essayez un autre terme ou vérifiez que votre recherche est correcte."
+    },
+    "create": {
+      "created": "Post-it créé",
+      "emptyExists": "Un post-it sans description existe déjà",
+      "failed": "Échec de la création du post-it"
+    }
+  },
+  "timeline": {
+    "title": "Chronologie",
+    "today": "Aujourd'hui",
+    "task": "Tâche",
+    "taskBarLabel": "{{label}}, {{range}}",
+    "subtaskOf": "Sous-tâche de {{parentKey}}",
+    "subtaskProgress_one": "{{done}}/{{count}} sous-tâche terminée",
+    "subtaskProgress_other": "{{done}}/{{count}} sous-tâches terminées",
+    "scrollToTask": "Aller à {{label}} ({{range}})",
+    "undatedNote_one": "{{count}} tâche sans dates n'apparaît pas dans la chronologie.",
+    "undatedNote_other": "{{count}} tâches sans dates n'apparaissent pas dans la chronologie.",
+    "undatedNoteLink": "Voir sur le tableau",
+    "emptyTitle": "Rien de planifié pour l'instant",
+    "emptyDescription": "Les tâches avec une date de début ou d'échéance apparaîtront ici sous forme de barres.",
+    "emptyAction": "Voir le tableau",
+    "dragRescheduleFailed": "Impossible de replanifier la tâche. La barre a été rétablie."
+  },
+  "whiteboard": {
+    "header": {
+      "title": "Tableau blanc",
+      "startWhiteboard": "Ouvrir un tableau"
+    },
+    "gallery": {
+      "recentlyModified": "Modifié récemment",
+      "search": {
+        "open": "Rechercher des tableaux blancs",
+        "placeholder": "Rechercher par nom ou clé de projet...",
+        "clear": "Effacer la recherche"
+      },
+      "sort": {
+        "ariaLabel": "Trier les tableaux blancs",
+        "updatedAt": "Modifié récemment",
+        "name": "Nom",
+        "asc": "Croissant",
+        "desc": "Décroissant"
+      },
+      "noMatchesTitle": "Aucun tableau blanc correspondant",
+      "noMatchesDescription": "Essayez un autre nom ou une autre clé de projet."
+    },
+    "dialog": {
+      "title": "Ouvrir un tableau blanc",
+      "description": "Choisissez un projet pour commencer à dessiner ou reprendre un tableau existant.",
+      "searchPlaceholder": "Filtrer les projets...",
+      "emptyProjects": "Créez d'abord un projet pour utiliser un tableau blanc.",
+      "noMatches": "Aucun projet correspondant.",
+      "readyToStart": "Pas encore de tableau blanc",
+      "existing": "Tableaux blancs existants",
+      "hasDrawing": "Contient un dessin"
+    },
+    "emptyState": {
+      "title": "Rien sur le tableau blanc pour le moment.",
+      "description": "Les tableaux apparaissent ici dès que vous dessinez quelque chose dans la vue Tableau blanc d'un projet.",
+      "startWhiteboard": "Ouvrir un tableau",
+      "backToHome": "Retour à l'accueil"
+    },
+    "canvas": {
+      "welcome": "Bienvenue sur le tableau blanc",
+      "enterFullscreen": "Plein écran",
+      "exitFullscreen": "Quitter le plein écran"
+    }
+  },
+  "project": {
+    "archives": {
+      "archivedOn": "Archivée le {{date}}",
+      "archiveCompleted": "Archiver les tâches terminées",
+      "deleteTask": "Supprimer la tâche",
+      "emptyDescription": "Les tâches que vous archivez — terminées ou annulées — apparaîtront ici.",
+      "emptyTitle": "Aucune tâche archivée pour le moment",
+      "errors": {
+        "restore": "Échec de la restauration de la tâche"
+      },
+      "restoreTask": "Restaurer la tâche",
+      "restored": "Tâche restaurée"
+    },
+    "create": {
+      "appName": "NANOBOARD",
+      "blockParentCompletionHint": "Empêche de déplacer une tâche parente vers une colonne terminée tant qu'une sous-tâche reste inachevée.",
+      "blockParentCompletionLabel": "Bloquer la finalisation d'une tâche parente tant que ses sous-tâches ne sont pas terminées",
+      "cancel": "Annuler",
+      "creating": "Création",
+      "description": "Créer un nouveau projet",
+      "errors": {
+        "create": "Échec de la création du projet"
+      },
+      "keyExampleFallback": "ABC",
+      "keyHint": "Les tâches s'affichent comme {{example}}-1, {{example}}-2, …",
+      "keyLabel": "Clé",
+      "keyPlaceholder": "PRO",
+      "namePlaceholder": "Nom du projet",
+      "submit": "Créer",
+      "title": "Nouveau projet"
+    },
+    "delete": {
+      "cancel": "Annuler",
+      "deleting": "Suppression",
+      "description": "« {{name}} » et toutes ses colonnes, tâches et étiquettes seront définitivement supprimés. Cette action est irréversible.",
+      "errors": {
+        "delete": "Échec de la suppression du projet"
+      },
+      "submit": "Supprimer",
+      "title": "Supprimer le projet ?"
+    },
+    "settings": {
+      "general": {
+        "behavior": {
+          "blockParentCompletionHint": "Empêche de déplacer une tâche parente vers une colonne terminée tant qu'une sous-tâche reste inachevée.",
+          "blockParentCompletionLabel": "Bloquer la finalisation d'une tâche parente tant que ses sous-tâches ne sont pas terminées",
+          "description": "Définissez les règles de finalisation des tâches dans ce projet.",
+          "title": "Comportement des tâches"
+        },
+        "dangerZone": {
+          "deleteButton": "Supprimer le projet",
+          "deleteDescription": "Supprime définitivement ce projet ainsi que toutes ses colonnes, tâches, étiquettes, pages et son tableau blanc. Cette action est irréversible.",
+          "deleteTitle": "Supprimer le projet",
+          "description": "Actions irréversibles pour ce projet.",
+          "title": "Zone de danger"
+        },
+        "description": "Gérez les informations du projet, le comportement des tâches, le transfert de tâches et la suppression.",
+        "details": {
+          "description": "Modifiez l'icône, le nom, la clé et la description de ce projet.",
+          "descriptionLabel": "Description",
+          "descriptionPlaceholder": "De quoi parle ce projet ?",
+          "iconLabel": "Icône",
+          "keyHint": "Lettres et chiffres, 5 max, commence par une lettre. Les tâches s'affichent comme {{example}}-1.",
+          "keyLabel": "Clé",
+          "nameLabel": "Nom",
+          "namePlaceholder": "Nom du projet",
+          "reset": "Réinitialiser",
+          "save": "Enregistrer",
+          "saved": "Paramètres du projet enregistrés.",
+          "saving": "Enregistrement",
+          "title": "Détails du projet"
+        },
+        "errors": {
+          "update": "Échec de la mise à jour du projet"
+        },
+        "title": "Général",
+        "transfer": {
+          "description": "Exportez les tâches de ce projet ou importez des tâches depuis un fichier JSON.",
+          "exportButton": "Exporter les tâches",
+          "exportDescription": "Téléchargez les tâches de ce projet dans un fichier JSON, éventuellement protégé par une phrase secrète.",
+          "exportTitle": "Exporter les tâches",
+          "importButton": "Importer les tâches",
+          "importDescription": "Ajoutez des tâches depuis un export JSON dans ce projet.",
+          "importTitle": "Importer les tâches",
+          "title": "Transfert de tâches"
+        }
+      }
+    },
+    "export": {
+      "title": "Exporter les tâches",
+      "description": "Télécharger les tâches de « {{name}} » dans un seul fichier JSON.",
+      "button": "Exporter les tâches",
+      "exported": "Tâches exportées.",
+      "exportedEncrypted": "Tâches chiffrées exportées.",
+      "exportFailed": "Impossible d'exporter les tâches.",
+      "exporting": "Exportation",
+      "cancel": "Annuler",
+      "passphrase": "Phrase secrète",
+      "confirmPassphrase": "Confirmez la phrase secrète",
+      "showPassphrase": "Afficher la phrase secrète",
+      "hidePassphrase": "Masquer la phrase secrète",
+      "passphraseMismatch": "Les phrases secrètes ne correspondent pas.",
+      "passphraseTooShort": "La phrase secrète doit contenir au moins {{count}} caractères.",
+      "forgottenPassphrase": "Si vous oubliez cette phrase secrète, il n'y a aucun moyen de récupérer le fichier — il est illisible pour quiconque, y compris vous.",
+      "cryptoUnavailable": "Ce navigateur ne peut pas chiffrer les fichiers — WebCrypto est indisponible dans ce contexte (par exemple via HTTP simple sur un réseau local). Seul un export non chiffré est disponible ici.",
+      "plainWarning": "Le fichier ne sera pas chiffré — quiconque le récupère peut tout lire.",
+      "protectWithPassphrase": "Protéger avec une phrase secrète à la place",
+      "saveUnencrypted": "Enregistrer sans chiffrement",
+      "saveUnencryptedInstead": "Enregistrer sans chiffrement à la place"
+    },
+    "iconPicker": {
+      "pickTitle": "Choisir une icône",
+      "searchPlaceholder": "Rechercher des icônes"
+    },
+    "import": {
+      "back": "Retour",
+      "cancel": "Annuler",
+      "changeFile": "Changer de fichier",
+      "chooseJsonError": "Choisissez un fichier JSON.",
+      "fileTooLarge": "Ce fichier est trop volumineux (plus de 50 Mo) — un export de tâches n'est jamais aussi grand.",
+      "completeDescription": "Import terminé dans « {{name}} ».",
+      "completeTitle": "Import terminé",
+      "counts": {
+        "failed": "Échouées",
+        "imported": "Importées",
+        "ready": "Prêtes",
+        "warnings": "Avertissements"
+      },
+      "description": "Ajouter des tâches depuis un fichier JSON à « {{name}} ».",
+      "done": "Terminé",
+      "dragHint": "Un export complet, un objet de tâches ou un tableau de tâches.",
+      "dragTitle": "Glissez-déposez un fichier JSON",
+      "errors": {
+        "import": "Impossible d'importer les tâches."
+      },
+      "expectedFormat": "Format attendu",
+      "encryptedNote": "Les exports chiffrés sont détectés automatiquement — la phrase secrète vous sera demandée.",
+      "importAnother": "Importer un autre fichier",
+      "importButton_one": "Importer {{count}} tâche",
+      "importButton_other": "Importer {{count}} tâches",
+      "importFailed": "Échec de l'import.",
+      "importing": "Import en cours",
+      "readFailed": "Impossible de lire ce fichier.",
+      "reading": "Lecture",
+      "selectFile": "Sélectionner un fichier",
+      "tasksHeading": "Tâches",
+      "title": "Importer des tâches",
+      "toasts": {
+        "failed_one": "{{count}} tâche n'a pas pu être importée.",
+        "failed_other": "{{count}} tâches n'ont pas pu être importées.",
+        "imported_one": "{{count}} tâche importée.",
+        "imported_other": "{{count}} tâches importées."
+      },
+      "unlockTitle": "Déverrouiller le fichier chiffré",
+      "unlockDescription": "Ce fichier est protégé par une phrase secrète. Saisissez-la pour continuer.",
+      "unlock": "Déverrouiller",
+      "unlocking": "Déverrouillage",
+      "unlockFailed": "Phrase secrète incorrecte, ou le fichier est endommagé ou incomplet."
+    },
+    "toolbar": {
+      "archivedTasks_one": "{{count}} tâche archivée",
+      "archivedTasks_other": "{{count}} tâches archivées",
+      "archives": "Archives",
+      "backlog": "En attente",
+      "board": "Tableau",
+      "calendar": "Calendrier",
+      "fallbackProject": "Projet",
+      "list": "Liste",
+      "pages": "Pages",
+      "settings": "Paramètres",
+      "timeline": "Chronologie",
+      "whiteboard": "Tableau blanc"
+    }
+  },
+  "pages": {
+    "untitled": "Sans titre",
+    "directory": {
+      "headerTitle": "Pages",
+      "treeAriaLabel": "Répertoire des pages",
+      "openProjectPages": "Ouvrir les pages de {{project}}",
+      "createPageInProject": "Nouvelle page dans {{project}}",
+      "pageCount_one": "{{count}} page",
+      "pageCount_other": "{{count}} pages",
+      "emptyFolder": "Aucune page pour le moment",
+      "favoriteIndicator": "Favori",
+      "emptyProjectsTitle": "Aucun projet pour le moment.",
+      "emptyProjectsDescription": "Les pages vivent dans des projets. Créez un projet depuis la barre latérale pour commencer.",
+      "backToHome": "Retour à l'accueil",
+      "createDialog": {
+        "title": "Nouvelle page",
+        "description": "Créer une page dans un projet.",
+        "titleLabel": "Titre de la page",
+        "titlePlaceholder": "Sans titre",
+        "projectLabel": "Projet",
+        "projectPlaceholder": "Sélectionner un projet",
+        "cancel": "Annuler",
+        "submit": "Créer la page",
+        "creating": "Création...",
+        "created": "Page créée"
+      }
+    },
+    "list": {
+      "addPage": "Ajouter une page",
+      "emptyTitle": "Aucune page pour le moment",
+      "emptyDescription": "Créez une page pour rédiger vos spécifications, notes de réunion et documents de ce projet.",
+      "archivedEmptyTitle": "Aucune page archivée",
+      "archivedEmptyDescription": "Les pages que vous archivez apparaîtront ici en lecture seule.",
+      "noMatchesTitle": "Aucune page correspondante",
+      "noMatchesDescription": "Essayez d'ajuster votre recherche ou vos filtres.",
+      "createdOn": "Créée le {{date}}",
+      "rowActions": "Actions de la page",
+      "tabs": {
+        "ariaLabel": "Vues des pages",
+        "all": "Toutes",
+        "archived": "Archivées"
+      },
+      "search": {
+        "open": "Rechercher des pages",
+        "placeholder": "Rechercher des pages",
+        "clear": "Effacer la recherche"
+      },
+      "sort": {
+        "ariaLabel": "Trier les pages",
+        "name": "Nom",
+        "createdAt": "Date de création",
+        "updatedAt": "Date de modification",
+        "asc": "Croissant",
+        "desc": "Décroissant"
+      },
+      "filters": {
+        "button": "Filtres",
+        "searchPlaceholder": "Filtrer les options…",
+        "empty": "Aucun filtre correspondant",
+        "favorites": "Favoris",
+        "createdDate": "Date de création",
+        "ranges": {
+          "today": "Aujourd'hui",
+          "last7Days": "7 derniers jours",
+          "last14Days": "14 derniers jours",
+          "last30Days": "30 derniers jours"
+        },
+        "removeFilter": "Retirer le filtre",
+        "clearAll": "Tout effacer"
+      },
+      "errors": {
+        "create": "Échec de la création de la page"
+      }
+    },
+    "actions": {
+      "openInNewTab": "Ouvrir dans un nouvel onglet",
+      "copyLink": "Copier le lien",
+      "makeCopy": "Créer une copie",
+      "copyTitle": "{{title}} (copie)",
+      "lock": "Verrouiller",
+      "unlock": "Déverrouiller",
+      "archive": "Archiver",
+      "restore": "Restaurer",
+      "delete": "Supprimer",
+      "addFavorite": "Ajouter aux favoris",
+      "removeFavorite": "Retirer des favoris",
+      "linkCopied": "Lien de la page copié",
+      "duplicated": "Page dupliquée",
+      "locked": "Page verrouillée",
+      "unlocked": "Page déverrouillée",
+      "archived": "Page archivée",
+      "restored": "Page restaurée",
+      "deleted": "Page supprimée",
+      "errors": {
+        "copyLink": "Échec de la copie du lien",
+        "duplicate": "Échec de la duplication de la page",
+        "lock": "Échec de la mise à jour du verrouillage",
+        "favorite": "Échec de la mise à jour des favoris",
+        "archive": "Échec de l'archivage de la page",
+        "restore": "Échec de la restauration de la page",
+        "delete": "Échec de la suppression de la page"
+      }
+    },
+    "deleteDialog": {
+      "title": "Supprimer la page",
+      "description": "Supprimer définitivement « {{title}} » ? Cette action est irréversible et supprime son contenu et ses images.",
+      "cancel": "Annuler",
+      "delete": "Supprimer",
+      "deleting": "Suppression…"
+    },
+    "detail": {
+      "archivedAt": "Archivée le {{date}}",
+      "locked": "Verrouillée",
+      "unlocked": "Déverrouillée",
+      "copied": "Copié !",
+      "options": "Options de la page",
+      "copyMarkdown": "Copier en Markdown",
+      "copyMarkdownSuccess": "Markdown copié dans le presse-papiers",
+      "copyMarkdownFailed": "Échec de la copie en Markdown",
+      "export": "Exporter",
+      "display": {
+        "fullWidth": "Pleine largeur",
+        "stickyToolbar": "Barre d'outils fixe"
+      }
+    },
+    "switcher": {
+      "searchPlaceholder": "Rechercher des pages",
+      "empty": "Aucune page trouvée",
+      "ariaLabel": "Changer de page"
+    },
+    "notFound": {
+      "title": "Page introuvable",
+      "description": "Cette page n'existe pas ou n'appartient pas à ce projet.",
+      "backToPages": "Retour aux pages"
+    },
+    "editor": {
+      "titleAriaLabel": "Titre de la page",
+      "bodyAriaLabel": "Contenu de la page",
+      "placeholder": "Écrivez quelque chose…",
+      "headingPlaceholder": "Titre {{level}}",
+      "blocks": {
+        "text": "Texte",
+        "h1": "Titre 1",
+        "h2": "Titre 2",
+        "h3": "Titre 3",
+        "h4": "Titre 4",
+        "h5": "Titre 5",
+        "h6": "Titre 6",
+        "bulletList": "Liste à puces",
+        "orderedList": "Liste numérotée",
+        "taskList": "Liste de tâches",
+        "quote": "Citation",
+        "code": "Code",
+        "divider": "Séparateur"
+      },
+      "marks": {
+        "bold": "Gras",
+        "italic": "Italique",
+        "underline": "Souligné",
+        "strikethrough": "Barré",
+        "inlineCode": "Code en ligne"
+      },
+      "align": {
+        "left": "Aligner à gauche",
+        "center": "Centrer",
+        "right": "Aligner à droite"
+      },
+      "colors": {
+        "trigger": "Couleur",
+        "textColors": "Couleurs du texte",
+        "backgroundColors": "Couleurs de fond",
+        "default": "Par défaut",
+        "defaultBackground": "Fond par défaut",
+        "resetText": "Réinitialiser la couleur du texte",
+        "resetBackground": "Réinitialiser la couleur de fond",
+        "gray": "Gris",
+        "peach": "Pêche",
+        "pink": "Rose",
+        "orange": "Orange",
+        "green": "Vert",
+        "lightBlue": "Bleu clair",
+        "darkBlue": "Bleu foncé",
+        "purple": "Violet"
+      },
+      "toolbar": {
+        "ariaLabel": "Barre de mise en forme",
+        "typography": "Typographie",
+        "insertTable": "Insérer un tableau",
+        "insertImage": "Insérer une image"
+      },
+      "bubble": {
+        "ariaLabel": "Mise en forme de la sélection",
+        "nodeType": "Transformer en",
+        "multiple": "Multiple"
+      },
+      "link": {
+        "trigger": "Lien",
+        "urlLabel": "URL",
+        "urlPlaceholder": "Saisir ou coller une URL",
+        "textLabel": "Texte",
+        "textPlaceholder": "Saisir le texte à afficher",
+        "apply": "Appliquer",
+        "copy": "Copier le lien",
+        "edit": "Modifier le lien",
+        "unlink": "Retirer le lien",
+        "remove": "Supprimer le lien",
+        "invalidUrl": "Saisissez une URL http, https ou mailto valide"
+      },
+      "slash": {
+        "ariaLabel": "Insérer un bloc",
+        "colorsSection": "Couleurs",
+        "backgroundColorsSection": "Couleurs de fond",
+        "textDesc": "Commencez simplement à écrire en texte brut.",
+        "h1Desc": "Grand titre de section.",
+        "h2Desc": "Titre de section moyen.",
+        "h3Desc": "Petit titre de section.",
+        "h4Desc": "Petit titre de section.",
+        "h5Desc": "Petit titre de section.",
+        "h6Desc": "Petit titre de section.",
+        "orderedListDesc": "Créer une liste numérotée.",
+        "bulletListDesc": "Créer une liste à puces.",
+        "taskListDesc": "Créer une liste de tâches.",
+        "quoteDesc": "Insérer une citation.",
+        "codeDesc": "Insérer un extrait de code.",
+        "dividerDesc": "Séparer visuellement des blocs.",
+        "textColorDesc": "Modifier la couleur du texte.",
+        "backgroundColorDesc": "Modifier la couleur de fond."
+      },
+      "blockMenu": {
+        "handleAriaLabel": "Glisser pour réorganiser ou cliquer pour les actions du bloc",
+        "handleTooltip": "Glisser pour déplacer · Cliquer pour les options",
+        "ariaLabel": "Actions du bloc",
+        "delete": "Supprimer",
+        "duplicate": "Dupliquer"
+      },
+      "errors": {
+        "saveTitle": "Échec de l'enregistrement du titre",
+        "saveContent": "Échec de l'enregistrement du contenu"
+      }
+    },
+    "codeBlock": {
+      "auto": "Auto",
+      "plainText": "Texte brut",
+      "selectLanguage": "Choisir le langage du code",
+      "searchLanguage": "Rechercher un langage…",
+      "noLanguages": "Aucun langage correspondant",
+      "copy": "Copier le code",
+      "copied": "Copié !",
+      "copyError": "Échec de la copie du code"
+    },
+    "table": {
+      "toolbarAriaLabel": "Contrôles du tableau",
+      "slashTitle": "Tableau",
+      "slashDesc": "Insérer un tableau 3×3.",
+      "rowGroup": "Ligne",
+      "columnGroup": "Col.",
+      "addRowBefore": "Ajouter une ligne au-dessus",
+      "addRowAfter": "Ajouter une ligne en dessous",
+      "deleteRow": "Supprimer la ligne",
+      "addColumnBefore": "Ajouter une colonne avant",
+      "addColumnAfter": "Ajouter une colonne après",
+      "deleteColumn": "Supprimer la colonne",
+      "headerRow": "En-tête",
+      "toggleHeaderRow": "Activer ou désactiver la ligne d'en-tête",
+      "deleteTable": "Supprimer le tableau"
+    },
+    "image": {
+      "slashTitle": "Image",
+      "slashDesc": "Importer ou intégrer une image.",
+      "sourceTabsAriaLabel": "Source de l'image",
+      "uploadTab": "Importer",
+      "embedUrlTab": "Lien externe",
+      "removePlaceholder": "Retirer le bloc d'image",
+      "addPrompt": "Cliquez pour importer ou déposez une image",
+      "dropHere": "Déposez l'image ici",
+      "uploading": "Importation de l'image…",
+      "uploadHint": "JPEG, PNG, WebP ou GIF · 10 Mo max",
+      "urlInputLabel": "URL de l'image",
+      "urlPlaceholder": "https://exemple.com/image.png",
+      "embedButton": "Intégrer l'image",
+      "download": "Télécharger l'image",
+      "alignment": "Alignement de l'image",
+      "alignLeft": "Gauche",
+      "alignCenter": "Centré",
+      "alignRight": "Droite",
+      "fullscreen": "Afficher en plein écran",
+      "lightboxTitle": "Aperçu de l'image",
+      "closeLightbox": "Fermer l'aperçu de l'image",
+      "resizeHandle": "Glisser pour redimensionner l'image",
+      "missing": "Image indisponible",
+      "errors": {
+        "unsupportedType": "Format d'image non pris en charge. Utilisez JPEG, PNG, WebP ou GIF.",
+        "fileTooLarge": "L'image dépasse la limite de 10 Mo.",
+        "emptyFile": "Le fichier image sélectionné est vide.",
+        "uploadFailed": "Échec de l'enregistrement de l'image.",
+        "invalidUrl": "Saisissez une URL d'image http ou https valide.",
+        "downloadFailed": "Échec du téléchargement de l'image."
+      }
+    },
+    "logoPicker": {
+      "addIcon": "Icône",
+      "changeLogo": "Modifier l'icône de la page",
+      "remove": "Retirer",
+      "emojiTab": "Émojis",
+      "iconsTab": "Icônes",
+      "searchEmojis": "Rechercher un émoji…",
+      "searchIcons": "Rechercher une icône…",
+      "emptyEmojis": "Aucun émoji trouvé",
+      "emptyIcons": "Aucune icône trouvée",
+      "customColorToggle": "Couleur hexadécimale personnalisée",
+      "customColorLabel": "Couleur hexadécimale",
+      "saveError": "Échec de la mise à jour de l'icône de la page",
+      "categories": {
+        "smileys": "Émoticônes et émotions",
+        "people": "Personnes et corps",
+        "nature": "Animaux et nature",
+        "food": "Nourriture et boissons",
+        "travel": "Voyages et lieux",
+        "activities": "Activités",
+        "objects": "Objets",
+        "symbols": "Symboles",
+        "flags": "Drapeaux"
+      },
+      "inlineSuggestionAriaLabel": "Suggestions d'émojis",
+      "slashEmojiTitle": "Émoji",
+      "slashEmojiDescription": "Insérer un émoji en ligne."
+    },
+    "callout": {
+      "slashTitle": "Encadré",
+      "slashDescription": "Mettre en avant une information importante.",
+      "changeIcon": "Modifier l'icône de l'encadré",
+      "colorButton": "Couleur",
+      "colorAriaLabel": "Couleur de fond de l'encadré",
+      "resetColor": "Réinitialiser la couleur de fond"
+    },
+    "outline": {
+      "openPane": "Ouvrir le panneau du plan",
+      "previewAriaLabel": "Plan de la page",
+      "emptyTitle": "Aucun titre pour le moment",
+      "emptyDescription": "Ajoutez des titres H1 à H3 pour parcourir cette page depuis le plan."
+    },
+    "rightPane": {
+      "ariaLabel": "Panneau de navigation de la page",
+      "open": "Ouvrir le panneau de la page",
+      "close": "Fermer le panneau de la page",
+      "tabsAriaLabel": "Sections du panneau de la page",
+      "tabs": {
+        "outline": "Plan",
+        "info": "Infos",
+        "assets": "Ressources"
+      },
+      "info": {
+        "words": "Mots",
+        "characters": "Caractères",
+        "paragraphs": "Paragraphes",
+        "readTime": "Temps de lecture",
+        "readTimeSeconds": "{{count}} s",
+        "readTimeMinutes": "{{count}} min",
+        "updated": "Modifiée",
+        "created": "Créée"
+      },
+      "assets": {
+        "emptyTitle": "Aucune ressource pour le moment",
+        "emptyDescription": "Les images ajoutées à cette page apparaîtront ici.",
+        "untitledImage": "Image sans titre",
+        "jumpToImage": "Aller à {{name}}",
+        "download": "Télécharger"
+      }
+    },
+    "export": {
+      "title": "Exporter la page",
+      "description": "Téléchargez cette page au format Markdown (.md).",
+      "includeContent": "Contenu à inclure",
+      "scopeEverything": "Tout inclure",
+      "scopeNoImages": "Sans images",
+      "fileNameLabel": "Fichier",
+      "cancel": "Annuler",
+      "submit": "Exporter",
+      "exporting": "Export en cours…",
+      "success": "{{fileName}} exporté",
+      "failed": "Échec de l'export de la page"
+    }
+  },
+  "task": {
+    "drawer": {
+      "archived": "Archivée",
+      "start": "Début",
+      "noDate": "Sans date",
+      "labelsHeading": "Étiquettes",
+      "noLabels": "Aucune étiquette",
+      "copyLink": "Copier le lien vers la tâche",
+      "duplicate": "Dupliquer la tâche",
+      "duplicateHint": "Restaurez cette tâche pour la dupliquer",
+      "restore": "Restaurer la tâche",
+      "archive": "Archiver la tâche",
+      "archiveHint": "Seules les tâches d'une colonne terminée peuvent être archivées",
+      "delete": "Supprimer la tâche",
+      "close": "Fermer",
+      "descriptionSaving": "Enregistrement de la description",
+      "descriptionFailed": "Échec de l'enregistrement de la description",
+      "descriptionSaved": "Description enregistrée",
+      "retrySaving": "Réessayer l'enregistrement de la description",
+      "retry": "Réessayer",
+      "restored": "Tâche restaurée",
+      "linkCopied": "Lien copié dans le presse-papiers",
+      "errors": {
+        "duplicate": "Échec de la duplication de la tâche",
+        "restore": "Échec de la restauration de la tâche",
+        "copyLink": "Échec de la copie du lien",
+        "copyUnsupported": "La copie n'est pas prise en charge dans ce navigateur"
+      }
+    },
+    "create": {
+      "newTask": "Nouvelle tâche",
+      "fallbackSlug": "TÂCHE",
+      "description": "Créez une nouvelle tâche en renseignant un titre, une description et d'autres détails.",
+      "titlePlaceholder": "Titre de la tâche",
+      "descriptionPlaceholder": "Ajoutez une description pour votre tâche...",
+      "startDate": "Date de début",
+      "clearStartDate": "Effacer la date de début",
+      "dueDate": "Date d'échéance",
+      "clearDueDate": "Effacer la date d'échéance",
+      "labels": "Étiquettes",
+      "searchLabels": "Rechercher des étiquettes...",
+      "noLabels": "Aucune étiquette trouvée",
+      "createLabel": "Créer « {{name}} »",
+      "chooseColor": "Choisissez une couleur",
+      "createMore": "Créer plus",
+      "cancel": "Annuler",
+      "submit": "Créer la tâche",
+      "discardTitle": "Abandonner la tâche ?",
+      "discardDescription": "Les détails non enregistrés de votre tâche seront perdus.",
+      "discard": "Abandonner la tâche",
+      "errors": {
+        "createTask": "Échec de la création de la tâche",
+        "createLabel": "Échec de la création de l'étiquette"
+      }
+    },
+    "title": {
+      "placeholder": "Titre de la tâche",
+      "ariaLabel": "Titre de la tâche",
+      "error": "Échec de la mise à jour du titre"
+    },
+    "priority": {
+      "noPriority": "Sans priorité",
+      "low": "Basse",
+      "medium": "Moyenne",
+      "high": "Haute",
+      "urgent": "Urgent",
+      "error": "Échec de la mise à jour de la priorité"
+    },
+    "column": {
+      "blockedParentTooltip_one": "Terminez ou retirez d'abord {{count}} sous-tâche restante",
+      "blockedParentTooltip_other": "Terminez ou retirez d'abord {{count}} sous-tâches restantes",
+      "error": "Échec du déplacement de la tâche"
+    },
+    "dates": {
+      "clearStartDate": "Effacer la date de début",
+      "clearDueDate": "Effacer la date d'échéance",
+      "startDateError": "Échec de la mise à jour de la date de début",
+      "dueDateError": "Échec de la mise à jour de la date d'échéance"
+    },
+    "labels": {
+      "search": "Rechercher des étiquettes",
+      "none": "Aucune étiquette pour le moment",
+      "create": "Créer « {{name}} »",
+      "chooseColor": "Choisissez une couleur",
+      "rename": "Renommer {{name}}",
+      "delete": "Supprimer {{name}}",
+      "color": {
+        "gray": "Pierre",
+        "darkGray": "Ardoise",
+        "purple": "Lavande",
+        "teal": "Sauge",
+        "green": "Forêt",
+        "yellow": "Ambre",
+        "orange": "Terracotta",
+        "pink": "Rose",
+        "red": "Cramoisi"
+      },
+      "deleteDialog": {
+        "title": "Supprimer l'étiquette ?",
+        "description": "« {{name}} » sera supprimée de toutes les tâches de ce projet. Cette action est irréversible.",
+        "cancel": "Annuler",
+        "delete": "Supprimer",
+        "deleting": "Suppression",
+        "error": "Échec de la suppression de l'étiquette"
+      },
+      "errors": {
+        "update": "Échec de la mise à jour des étiquettes",
+        "create": "Échec de la création de l'étiquette",
+        "rename": "Échec du renommage de l'étiquette"
+      }
+    },
+    "archive": {
+      "title": "Archiver {{taskKey}} ?",
+      "description": "« {{title}} » sera retirée du tableau et de toutes les surfaces de travail. Vous pouvez la restaurer depuis les archives à tout moment.",
+      "cancel": "Annuler",
+      "archive": "Archiver",
+      "archiving": "Archivage",
+      "archived": "Tâche archivée",
+      "error": "Échec de l'archivage de la tâche"
+    },
+    "archiveCompleted": {
+      "title_one": "Archiver {{count}} tâche terminée ?",
+      "title_other": "Archiver {{count}} tâches terminées ?",
+      "description": "{{subject}} de {{source}} sera retirée du tableau et de toutes les surfaces de travail. Vous pouvez restaurer {{restoreTarget}} depuis les archives à tout moment.",
+      "subjectOne": "Cette tâche",
+      "subjectOther": "Ces tâches",
+      "restoreOne": "la",
+      "restoreOther": "les",
+      "completedColumns": "colonnes terminées",
+      "cancel": "Annuler",
+      "archive": "Archiver",
+      "archiving": "Archivage",
+      "noTasks": "Aucune tâche terminée à archiver",
+      "archived_one": "{{count}} tâche archivée",
+      "archived_other": "{{count}} tâches archivées",
+      "error": "Échec de l'archivage des tâches terminées"
+    },
+    "deleteDialog": {
+      "title": "Supprimer la tâche ?",
+      "description": "« {{title}} » sera définitivement supprimée. Cette action est irréversible.",
+      "subtaskNotice_one": "Cette tâche comporte {{count}} sous-tâche. Sa suppression la détachera en tâche autonome.",
+      "subtaskNotice_other": "Cette tâche comporte {{count}} sous-tâches. Sa suppression les détachera en tâches autonomes.",
+      "cancel": "Annuler",
+      "delete": "Supprimer",
+      "deleting": "Suppression",
+      "error": "Échec de la suppression de la tâche"
+    },
+    "parentPill": {
+      "addParent": "Ajouter un parent",
+      "openParent": "Ouvrir la tâche parente {{key}}",
+      "actions": "Actions de la tâche parente",
+      "changeParent": "Changer de parent",
+      "removeParent": "Retirer le parent",
+      "errors": {
+        "add": "Échec de l'attribution de la tâche parente",
+        "change": "Échec du changement de tâche parente",
+        "remove": "Échec de la suppression du parent"
+      }
+    },
+    "subtasks": {
+      "title": "Sous-tâches",
+      "progressLabel_one": "{{done}} sur {{count}} sous-tâche terminée",
+      "progressLabel_other": "{{done}} sur {{count}} sous-tâches terminées",
+      "addNew": "Ajouter une sous-tâche",
+      "addExisting": "Lier existante",
+      "quickAddPlaceholder": "Titre de la sous-tâche (Entrée pour ajouter, Échap pour fermer)",
+      "quickAddAriaLabel": "Titre de la nouvelle sous-tâche",
+      "empty": "Aucune sous-tâche pour le moment.",
+      "changeColumn": "Changer la colonne de {{title}}",
+      "rowActions": "Actions de la sous-tâche",
+      "detach": "Détacher du parent",
+      "delete": "Supprimer",
+      "picker": {
+        "searchPlaceholder": "Rechercher par clé ou titre...",
+        "emptyParent": "Aucune tâche parente éligible dans ce projet.",
+        "emptySubtask": "Aucune tâche autonome éligible dans ce projet.",
+        "noMatches": "Aucune tâche correspondante."
+      },
+      "errors": {
+        "create": "Échec de la création de la sous-tâche",
+        "attach": "Échec de la liaison de la sous-tâche",
+        "detach": "Échec du détachement de la sous-tâche",
+        "titleLength": "Le titre doit contenir entre {{min}} et {{max}} caractères."
+      }
+    },
+    "resources": {
+      "title": "Ressources",
+      "add": "Ajouter une ressource",
+      "adding": "Ajout...",
+      "empty": "Aucune ressource liée à cette tâche.",
+      "remove": "Retirer {{name}}",
+      "dialogDescription": "Ajouter un lien URL à cette tâche",
+      "url": "URL",
+      "titleOptional": "Titre (facultatif)",
+      "cancel": "Annuler",
+      "errors": {
+        "add": "Échec de l'ajout de la ressource",
+        "remove": "Échec de la suppression du lien de ressource."
+      }
+    },
+    "description": {
+      "placeholder": "Ajouter une description",
+      "ariaLabel": "Description de la tâche",
+      "heading2": "Titre 2",
+      "bulletList": "Liste à puces",
+      "taskList": "Liste de tâches",
+      "orderedList": "Liste numérotée",
+      "blockquote": "Citation",
+      "codeBlock": "Bloc de code",
+      "bold": "Gras",
+      "italic": "Italique",
+      "underline": "Souligné",
+      "strikethrough": "Barré",
+      "inlineCode": "Code en ligne",
+      "link": "Lien",
+      "linkUrl": "URL du lien",
+      "linkPlaceholder": "https://…",
+      "applyLink": "Appliquer le lien",
+      "removeLink": "Retirer le lien",
+      "text": "Texte",
+      "textHint": "Paragraphe simple",
+      "heading2Hint": "Titre de section",
+      "bulletListHint": "Liste à puces",
+      "taskListHint": "Cases à cocher",
+      "orderedListHint": "Liste numérotée",
+      "blockquoteHint": "Texte cité",
+      "codeBlockHint": "Bloc monospace",
+      "blockTypesLabel": "Types de blocs"
+    }
+  },
+  "activity": {},
+  "settings": {
+    "data": {
+      "description": "Enregistrez tout votre espace de travail dans un seul fichier JSON",
+      "restoreDescription": "Remplacez tout dans l'application par le contenu d'un fichier de sauvegarde.",
+      "export": {
+        "button": "Exporter la sauvegarde",
+        "description": "Téléchargez tout — projets, tâches, pages, tableaux blancs et post-it — en un seul fichier JSON.",
+        "exportFailed": "Impossible d'exporter la sauvegarde.",
+        "exported": "Sauvegarde non chiffrée exportée.",
+        "summary": {
+          "columns_one": "{{count}} colonne",
+          "columns_other": "{{count}} colonnes",
+          "labelAssignments_one": "{{count}} attribution d'étiquette",
+          "labelAssignments_other": "{{count}} attributions d'étiquettes",
+          "labels_one": "{{count}} étiquette",
+          "labels_other": "{{count}} étiquettes",
+          "pageAssets_one": "{{count}} ressource de page",
+          "pageAssets_other": "{{count}} ressources de page",
+          "pages_one": "{{count}} page",
+          "pages_other": "{{count}} pages",
+          "projects_one": "{{count}} projet",
+          "projects_other": "{{count}} projets",
+          "stickies_one": "{{count}} post-it",
+          "stickies_other": "{{count}} post-it",
+          "taskLinks_one": "{{count}} lien de tâche",
+          "taskLinks_other": "{{count}} liens de tâches",
+          "tasks_one": "{{count}} tâche",
+          "tasks_other": "{{count}} tâches",
+          "whiteboards_one": "{{count}} tableau blanc",
+          "whiteboards_other": "{{count}} tableaux blancs"
+        },
+        "title": "Exporter la sauvegarde",
+        "cancel": "Annuler",
+        "confirmPassphrase": "Confirmez la phrase secrète",
+        "cryptoUnavailable": "Ce navigateur ne peut pas chiffrer les fichiers — WebCrypto est indisponible dans ce contexte (par exemple via HTTP simple sur un réseau local). Seul un export non chiffré est disponible ici.",
+        "exporting": "Exportation",
+        "exportedEncrypted": "Sauvegarde chiffrée exportée.",
+        "forgottenPassphrase": "Si vous oubliez cette phrase secrète, il n'y a aucun moyen de récupérer le fichier — il est illisible pour quiconque, y compris vous.",
+        "hidePassphrase": "Masquer la phrase secrète",
+        "passphrase": "Phrase secrète",
+        "passphraseMismatch": "Les phrases secrètes ne correspondent pas.",
+        "passphraseTooShort": "La phrase secrète doit contenir au moins {{count}} caractères.",
+        "plainWarning": "Le fichier ne sera pas chiffré — quiconque le récupère peut tout lire.",
+        "protectWithPassphrase": "Protéger avec une phrase secrète à la place",
+        "saveUnencrypted": "Enregistrer sans chiffrement",
+        "saveUnencryptedInstead": "Enregistrer sans chiffrement à la place",
+        "showPassphrase": "Afficher la phrase secrète"
+      },
+      "restore": {
+        "back": "Retour",
+        "backupContains": "La sauvegarde contient",
+        "cancel": "Annuler",
+        "changeFile": "Changer de fichier",
+        "chooseJsonError": "Choisissez un fichier JSON.",
+        "fileTooLarge": "Ce fichier est trop volumineux (plus de 50 Mo) — une sauvegarde nanoboard n'est jamais aussi grande.",
+        "descriptionPick": "Remplacez tout dans l'application par un fichier de sauvegarde complet.",
+        "descriptionSummary": "La restauration remplace tout le contenu actuel de l'application par celui de la sauvegarde.",
+        "downloadCurrent": "Télécharger d'abord les données actuelles",
+        "downloadEscapeButton": "Télécharger la copie chiffrée",
+        "downloadEscapeHint": "La copie est chiffrée avec cette phrase secrète — vous en aurez besoin pour restaurer cette sauvegarde plus tard. Aucun moyen de la récupérer si vous l'oubliez.",
+        "downloadedEncrypted": "Données actuelles téléchargées en sauvegarde chiffrée.",
+        "downloadFailed": "Impossible d'exporter les données actuelles.",
+        "downloaded": "Données actuelles téléchargées en sauvegarde.",
+        "dragHint": "Un fichier exporté par « Exporter la sauvegarde » de nanoboard.",
+        "dragTitle": "Glissez-déposez un fichier JSON de sauvegarde",
+        "encryptedNote": "Les sauvegardes chiffrées sont détectées automatiquement — la phrase secrète vous sera demandée.",
+        "readFailed": "Impossible de lire ce fichier.",
+        "reading": "Lecture",
+        "restoreEverything": "Tout restaurer",
+        "restoreFailed": "Impossible de restaurer la sauvegarde.",
+        "restored": "Espace de travail restauré.",
+        "restoring": "Restauration",
+        "selectFile": "Sélectionner un fichier",
+        "tables": {
+          "columns": "Colonnes",
+          "labels": "Étiquettes",
+          "pageAssets": "Ressources de pages",
+          "pageContents": "Contenus de pages",
+          "pages": "Pages",
+          "projects": "Projets",
+          "stickies": "Post-it",
+          "taskLabels": "Attributions d'étiquettes",
+          "taskResources": "Liens de tâches",
+          "tasks": "Tâches",
+          "whiteboardPreviews": "Aperçus de tableaux blancs",
+          "whiteboards": "Tableaux blancs"
+        },
+        "title": "Restaurer depuis une sauvegarde",
+        "unlock": "Déverrouiller",
+        "unlockAppVersion": "Version de l'application",
+        "unlockDescription": "Cette sauvegarde est chiffrée. Entrez la phrase secrète pour continuer.",
+        "unlockExported": "Exportée",
+        "unlockFailed": "Phrase secrète incorrecte, ou le fichier est endommagé ou incomplet.",
+        "unlockTitle": "Déverrouiller la sauvegarde chiffrée",
+        "unlocking": "Déverrouillage",
+        "willBeDestroyed": "Sera détruit"
+      },
+      "title": "Données"
+    },
+    "dialogTitle": "Paramètres",
+    "install": {
+      "browserDescription": "Utilisez l'option d'installation de votre navigateur pour ajouter Nanoboard à votre appareil.",
+      "browserMenuToast": "Utilisez le menu de votre navigateur pour installer Nanoboard",
+      "dismissedToast": "Installation annulée",
+      "installButton": "Installer",
+      "installDescription": "Installez Nanoboard pour continuer à travailler hors ligne.",
+      "installedButton": "Installé",
+      "installedDescription": "Nanoboard est installé et disponible hors ligne.",
+      "installedToast": "Nanoboard installé",
+      "iosDescription": "Touchez Partager, puis Sur l'écran d'accueil pour installer Nanoboard.",
+      "title": "Installer l'application"
+    },
+    "language": {
+      "description": "Choisissez la langue utilisée dans l'interface utilisateur.",
+      "monday": "Lundi",
+      "saturday": "Samedi",
+      "sunday": "Dimanche",
+      "system": "Système",
+      "title": "Langue",
+      "weekStartDescription": "Choisissez le jour de début de votre semaine.",
+      "weekStartTitle": "Premier jour de la semaine"
+    },
+    "preferences": {
+      "description": "Personnalisez votre expérience comme vous travaillez",
+      "languageTime": "Langue et heure",
+      "title": "Préférences"
+    },
+    "tabs": {
+      "data": "Données",
+      "preferences": "Préférences"
+    },
+    "theme": {
+      "dark": "Sombre",
+      "description": "Sélectionnez ou personnalisez le thème de couleurs de votre interface.",
+      "light": "Clair",
+      "systemPreference": "Préférence système",
+      "title": "Thème"
+    }
+  },
+  "seo": {
+    "archivesDescription": "Tâches archivées de {{project}} — restaurez-les ou supprimez-les, 100 % stockées dans votre navigateur.",
+    "archivesTitle": "Archives — {{project}} · Nanoboard",
+    "boardDescription": "Kanban de {{project}} — tâches, colonnes et étiquettes, le tout en local.",
+    "boardTitle": "Kanban — {{project}} · Nanoboard",
+    "calendarDescription": "Calendrier des tâches planifiées de {{project}} — stocké localement dans votre navigateur.",
+    "calendarTitle": "Calendrier — {{project}} · Nanoboard",
+    "defaultDescription": "Ouvrez Nanoboard dans votre navigateur : tableau Kanban, liste, calendrier, chronologie, tableau blanc, pages et post-it stockés dans IndexedDB.",
+    "defaultTitle": "Nanoboard — Tâches, Kanban et tableau blanc en local",
+    "fallbackTitle": "Nanoboard",
+    "listDescription": "Liste des tâches de {{project}} — regroupées par colonne, 100 % en local.",
+    "listTitle": "Liste — {{project}} · Nanoboard",
+    "notFoundTitle": "Page introuvable · Nanoboard",
+    "pageDetailTitle": "{{page}} — {{project}} · Nanoboard",
+    "pagesDescription": "Pages et documents de {{project}} — notes structurées, stockées localement dans votre navigateur.",
+    "pagesDirectoryDescription": "Toutes les pages de vos projets dans un seul répertoire — parcourez, recherchez et ouvrez vos documents en local.",
+    "pagesDirectoryTitle": "Pages · Nanoboard",
+    "pagesTitle": "Pages — {{project}} · Nanoboard",
+    "projectSettingsDescription": "Paramètres du projet {{project}} — gérez les informations, le comportement des tâches, le transfert de tâches et la suppression en local.",
+    "projectSettingsTitle": "Paramètres — {{project}} · Nanoboard",
+    "projectWhiteboardDescription": "Tableau blanc de {{project}} — esquissez librement, stocké localement dans votre navigateur.",
+    "projectWhiteboardTitle": "Tableau blanc — {{project}} · Nanoboard",
+    "stickiesDescription": "Consignez et parcourez vos post-it — rapide, privé, 100 % dans votre navigateur.",
+    "stickiesTitle": "Post-it · Nanoboard",
+    "timelineDescription": "Chronologie des tâches planifiées de {{project}} — stockée localement dans votre navigateur.",
+    "timelineTitle": "Chronologie — {{project}} · Nanoboard",
+    "whiteboardDescription": "Tous les tableaux blancs de vos projets, en une seule galerie — esquissez librement, tout en local.",
+    "whiteboardTitle": "Tableau blanc · Nanoboard"
+  }
+}

@@ -1,0 +1,132 @@
+.nb-sticky-editor .tiptap {
+  min-height: 256px;
+  max-height: var(--nb-sticky-max-height, 540px);
+  overflow-y: auto;
+  outline: none;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--color-foreground);
+  padding: 1rem;
+}
+
+.nb-sticky-editor .tiptap > * + * {
+  margin-top: 0.5rem;
+}
+
+.nb-sticky-editor .tiptap p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  float: left;
+  height: 0;
+  pointer-events: none;
+  color: currentColor;
+  opacity: 0.45;
+  font-style: normal;
+}
+
+.nb-sticky-editor .tiptap ul[data-type="taskList"] {
+  list-style: none;
+  padding: 0;
+  margin: 0.25rem 0;
+}
+
+.nb-sticky-editor .tiptap ul[data-type="taskList"] li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  margin: 0.25rem 0;
+}
+
+.nb-sticky-editor .tiptap ul[data-type="taskList"] li > label {
+  margin-top: 0.15rem;
+  user-select: none;
+  flex-shrink: 0;
+}
+
+.nb-sticky-editor .tiptap ul[data-type="taskList"] li > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.nb-sticky-editor .tiptap ul[data-type="taskList"] input[type="checkbox"] {
+  appearance: none;
+  -webkit-appearance: none;
+  position: relative;
+  width: 0.8rem;
+  height: 0.8rem;
+  margin: 0.15rem 0.2rem 0 0;
+  background-color: transparent;
+  border: 1px solid var(--color-foreground);
+  border-radius: 2px;
+  outline: none;
+  cursor: pointer;
+  transform: scale(1.05);
+}
+
+.nb-sticky-editor
+  .tiptap
+  ul[data-type="taskList"]
+  input[type="checkbox"]:hover {
+  background-color: color-mix(
+    in srgb,
+    var(--color-foreground) 10%,
+    transparent
+  );
+}
+
+.nb-sticky-editor
+  .tiptap
+  ul[data-type="taskList"]
+  input[type="checkbox"]:active {
+  background-color: color-mix(
+    in srgb,
+    var(--color-foreground) 15%,
+    transparent
+  );
+}
+
+/* Checkmark drawn with a clip-path polygon and filled through an inset
+   box-shadow so it inherits the checkbox's color. */
+.nb-sticky-editor
+  .tiptap
+  ul[data-type="taskList"]
+  input[type="checkbox"]::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0.5em;
+  height: 0.5em;
+  transform: scale(0);
+  transform-origin: center;
+  transition: transform 120ms ease-in-out;
+  box-shadow: inset 1em 1em;
+  clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
+}
+
+.nb-sticky-editor
+  .tiptap
+  ul[data-type="taskList"]
+  input[type="checkbox"]:checked {
+  background-color: var(--color-primary);
+  border-color: var(--color-primary);
+  color: var(--color-primary-foreground);
+}
+
+.nb-sticky-editor
+  .tiptap
+  ul[data-type="taskList"]
+  input[type="checkbox"]:checked::before {
+  transform: scale(1) translate(-50%, -50%);
+}
+
+.nb-sticky-editor .tiptap ul[data-type="taskList"] li[data-checked="true"] > div > p {
+  color: var(--color-muted-foreground);
+  transition: color 0.2s ease;
+  text-decoration: line-through;
+}
+
+/* Static (non-editing) note views are read-only: interactive elements don't
+   respond until the note is focused and the live editor takes over. */
+.nb-sticky-static input {
+  pointer-events: none;
+}
