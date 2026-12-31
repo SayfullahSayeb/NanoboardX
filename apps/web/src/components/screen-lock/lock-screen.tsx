@@ -92,9 +92,7 @@ export function LockScreen() {
             </label>
             <Input
               ref={inputRef}
-              aria-describedby={
-                error ? "lock-screen-pin-error" : "lock-screen-pin-hint"
-              }
+              aria-describedby={error ? "lock-screen-pin-error" : undefined}
               aria-invalid={error || undefined}
               autoComplete="off"
               autoFocus
@@ -119,12 +117,6 @@ export function LockScreen() {
                 {t("lockScreen.wrongPin")}
               </p>
             )}
-            <p
-              className="text-xs text-muted-foreground"
-              id="lock-screen-pin-hint"
-            >
-              {t("lockScreen.footnote")}
-            </p>
           </form>
         </div>
       </div>

@@ -86,14 +86,13 @@
     "screenLock": {
       "label": "Screen lock",
       "lockNow": "Lock now",
-      "settings": "Screen lock settings…"
+      "settings": "Settings"
     },
     "lockScreen": {
       "title": "Enter PIN",
-      "description": "NanoboardX is locked. Enter your 4-digit PIN to continue.",
+      "description": "Enter your 4-digit PIN to unlock.",
       "pinLabel": "4-digit PIN",
-      "wrongPin": "Incorrect PIN. Try again.",
-      "footnote": "Your PIN is checked on this device and never sent anywhere."
+      "wrongPin": "Incorrect PIN. Try again."
     }
   },
   "home": {
@@ -1249,35 +1248,35 @@
     },
     "screenLock": {
       "title": "Screen lock",
-      "descriptionOn": "A 4-digit PIN is required when NanoboardX opens in a new tab.",
-      "descriptionOff": "Lock NanoboardX with a 4-digit PIN. Your data stays on this device.",
+      "descriptionOn": "Required in new tabs.",
+      "descriptionOff": "Lock with a 4-digit PIN.",
       "lockNow": "Lock now",
       "manage": "Manage",
       "setUp": "Set up",
-      "dialogTitle": "Screen lock",
-      "dialogDescriptionOff": "Create a 4-digit PIN to lock NanoboardX. You will enter it when opening the app in a new tab.",
-      "dialogDescriptionOn": "Screen lock is on. You can lock now, change your PIN, or turn the lock off.",
-      "warning": "If you forget your PIN, clear site data for this app or restore from a backup. There is no recovery server. DO NOT FORGET THE PIN.",
       "newPin": "New PIN",
       "confirmPin": "Confirm PIN",
       "currentPin": "Current PIN",
       "createPin": "Create PIN",
-      "enableLock": "Enable lock",
+      "enableLock": "Turn on",
       "cancel": "Cancel",
       "back": "Back",
       "changePin": "Change PIN",
       "turnOff": "Turn off",
-      "turnOffConfirm": "Turn off screen lock",
+      "turnOffTitle": "Turn off screen lock",
+      "dialogDescriptionSetup": "Choose a 4-digit PIN. If forgotten, it cannot be recovered.",
+      "dialogDescriptionManage": "Lock now, change your PIN, or turn it off.",
+      "dialogDescriptionChange": "Enter your current PIN, then choose a new one.",
+      "dialogDescriptionDisable": "Enter your PIN to turn off the lock.",
       "error": {
-        "incomplete": "Enter all 4 digits.",
-        "mismatch": "The PINs do not match.",
+        "incomplete": "Enter 4 digits.",
+        "mismatch": "PINs do not match.",
         "wrongPin": "Incorrect PIN.",
-        "unavailable": "Screen lock is unavailable in this browser or context.",
-        "generic": "Something went wrong. Try again."
+        "unavailable": "Not available in this browser.",
+        "generic": "Something went wrong."
       },
       "toast": {
-        "enabled": "Screen lock turned on",
-        "disabled": "Screen lock turned off",
+        "enabled": "Screen lock on",
+        "disabled": "Screen lock off",
         "pinChanged": "PIN changed"
       }
     }

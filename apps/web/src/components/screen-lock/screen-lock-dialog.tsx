@@ -1,4 +1,4 @@
-import { Loader2, ShieldAlert } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { type FormEvent, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
@@ -59,10 +59,9 @@ function PinField({
 }
 
 /**
- * Settings dialog for the local screen lock: create a PIN when the lock is
+ * Settings dialog for the local screen lock: set up a PIN when the lock is
  * off, or lock now / change PIN / turn the lock off when it is on. The PIN is
- * only ever kept as a salted PBKDF2 digest in this browser; the warning about
- * forgetting it is shown in every mode because there is no recovery server.
+ * only ever kept as a salted PBKDF2 digest in this browser.
  */
 export function ScreenLockDialog({
   open,
@@ -103,6 +102,10 @@ export function ScreenLockDialog({
   function close() {
     onOpenChange(false);
   }
+
+  // When the lock is off, go straight to the PIN setup form instead of an
+  // extra intro step.
+  const activeMode: Mode = mode === "idle" && !enabled ? "setup" : mode;
 
   function goTo(next: Mode) {
     setMode(next);
@@ -212,8 +215,23 @@ export function ScreenLockDialog({
     close();
   }
 
-  const formId = `screen-lock-${mode}-form`;
-  const title = t("screenLock.dialogTitle");
+  const formId = `screen-lock-${activeMode}-form`;
+  const title =
+    activeMode === "setup"
+      ? t("screenLock.createPin")
+      : activeMode === "change"
+        ? t("screenLock.changePin")
+        : activeMode === "disable"
+          ? t("screenLock.turnOffTitle")
+          : t("screenLock.title");
+  const description =
+    activeMode === "setup"
+      ? t("screenLock.dialogDescriptionSetup")
+      : activeMode === "change"
+        ? t("screenLock.dialogDescriptionChange")
+        : activeMode === "disable"
+          ? t("screenLock.dialogDescriptionDisable")
+          : t("screenLock.dialogDescriptionManage");
 
   return (
     <Dialog
@@ -222,17 +240,13 @@ export function ScreenLockDialog({
         if (!nextOpen) close();
       }}
     >
-      <DialogContent className="max-w-md">
+      <DialogContent className="max-w-sm">
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
-          <DialogDescription>
-            {enabled
-              ? t("screenLock.dialogDescriptionOn")
-              : t("screenLock.dialogDescriptionOff")}
-          </DialogDescription>
+          <DialogDescription>{description}</DialogDescription>
         </DialogHeader>
         <DialogPanel className="flex flex-col gap-4">
-          {mode === "setup" && (
+          {activeMode === "setup" && (
             <form className="flex flex-col gap-4" id={formId} onSubmit={handleSetup}>
               <PinField
                 autoFocus
@@ -258,7 +272,7 @@ export function ScreenLockDialog({
             </form>
           )}
 
-          {mode === "change" && (
+          {activeMode === "change" && (
             <form className="flex flex-col gap-4" id={formId} onSubmit={handleChange}>
               <PinField
                 autoFocus
@@ -294,7 +308,7 @@ export function ScreenLockDialog({
             </form>
           )}
 
-          {mode === "disable" && (
+          {activeMode === "disable" && (
             <form
               className="flex flex-col gap-4"
               id={formId}
@@ -323,26 +337,9 @@ export function ScreenLockDialog({
             </p>
           )}
 
-          <div className="flex items-start gap-2 rounded-lg border border-border bg-muted/50 p-3 text-xs text-muted-foreground">
-            <ShieldAlert
-              aria-hidden="true"
-              className="mt-0.5 size-4 shrink-0 text-destructive"
-            />
-            <p>{t("screenLock.warning")}</p>
-          </div>
         </DialogPanel>
         <DialogFooter>
-          {mode === "idle" && !enabled && (
-            <>
-              <Button onClick={close} type="button" variant="outline">
-                {t("screenLock.cancel")}
-              </Button>
-              <Button onClick={() => goTo("setup")} type="button">
-                {t("screenLock.createPin")}
-              </Button>
-            </>
-          )}
-          {mode === "idle" && enabled && (
+          {activeMode === "idle" && enabled && (
             <>
               <Button
                 onClick={() => goTo("disable")}
@@ -363,15 +360,15 @@ export function ScreenLockDialog({
               </Button>
             </>
           )}
-          {mode === "setup" && (
+          {activeMode === "setup" && (
             <>
               <Button
                 disabled={busy}
-                onClick={() => goTo("idle")}
+                onClick={close}
                 type="button"
                 variant="outline"
               >
-                {t("screenLock.back")}
+                {t("screenLock.cancel")}
               </Button>
               <Button disabled={busy} form={formId} type="submit">
                 {busy && <Loader2 className="size-4 animate-spin" />}
@@ -379,7 +376,7 @@ export function ScreenLockDialog({
               </Button>
             </>
           )}
-          {mode === "change" && (
+          {activeMode === "change" && (
             <>
               <Button
                 disabled={busy}
@@ -395,7 +392,7 @@ export function ScreenLockDialog({
               </Button>
             </>
           )}
-          {mode === "disable" && (
+          {activeMode === "disable" && (
             <>
               <Button
                 disabled={busy}
@@ -407,7 +404,7 @@ export function ScreenLockDialog({
               </Button>
               <Button disabled={busy} form={formId} type="submit" variant="destructive">
                 {busy && <Loader2 className="size-4 animate-spin" />}
-                {t("screenLock.turnOffConfirm")}
+                {t("screenLock.turnOff")}
               </Button>
             </>
           )}

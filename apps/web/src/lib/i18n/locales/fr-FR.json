@@ -86,14 +86,13 @@
     "screenLock": {
       "label": "Verrouillage de l'écran",
       "lockNow": "Verrouiller maintenant",
-      "settings": "Paramètres de verrouillage…"
+      "settings": "Paramètres"
     },
     "lockScreen": {
       "title": "Saisissez le code PIN",
-      "description": "NanoboardX est verrouillé. Saisissez votre code PIN à 4 chiffres pour continuer.",
+      "description": "Saisissez votre code PIN à 4 chiffres pour déverrouiller.",
       "pinLabel": "Code PIN à 4 chiffres",
-      "wrongPin": "Code PIN incorrect. Réessayez.",
-      "footnote": "Votre code PIN est vérifié sur cet appareil et n'est jamais envoyé."
+      "wrongPin": "Code PIN incorrect. Réessayez."
     }
   },
   "home": {
@@ -1249,35 +1248,35 @@
     },
     "screenLock": {
       "title": "Verrouillage de l'écran",
-      "descriptionOn": "Un code PIN à 4 chiffres est demandé à l'ouverture de NanoboardX dans un nouvel onglet.",
-      "descriptionOff": "Verrouillez NanoboardX avec un code PIN à 4 chiffres. Vos données restent sur cet appareil.",
+      "descriptionOn": "Demandé dans les nouveaux onglets.",
+      "descriptionOff": "Verrouiller avec un code PIN.",
       "lockNow": "Verrouiller maintenant",
       "manage": "Gérer",
       "setUp": "Configurer",
-      "dialogTitle": "Verrouillage de l'écran",
-      "dialogDescriptionOff": "Créez un code PIN à 4 chiffres pour verrouiller NanoboardX. Vous le saisirez à l'ouverture de l'application dans un nouvel onglet.",
-      "dialogDescriptionOn": "Le verrouillage est activé. Vous pouvez verrouiller maintenant, modifier votre code PIN ou désactiver le verrouillage.",
-      "warning": "Si vous oubliez votre code PIN, effacez les données du site pour cette application ou restaurez une sauvegarde. Il n'existe aucun serveur de récupération. N'OUBLIEZ PAS VOTRE CODE PIN.",
       "newPin": "Nouveau code PIN",
       "confirmPin": "Confirmer le code PIN",
       "currentPin": "Code PIN actuel",
       "createPin": "Créer un code PIN",
-      "enableLock": "Activer le verrouillage",
+      "enableLock": "Activer",
       "cancel": "Annuler",
       "back": "Retour",
       "changePin": "Modifier le code PIN",
       "turnOff": "Désactiver",
-      "turnOffConfirm": "Désactiver le verrouillage",
+      "turnOffTitle": "Désactiver le verrouillage",
+      "dialogDescriptionSetup": "Choisissez un code PIN à 4 chiffres. En cas d'oubli, il ne pourra pas être récupéré.",
+      "dialogDescriptionManage": "Verrouillez, modifiez le code PIN ou désactivez le verrouillage.",
+      "dialogDescriptionChange": "Saisissez le code actuel, puis choisissez-en un nouveau.",
+      "dialogDescriptionDisable": "Saisissez votre code PIN pour désactiver le verrouillage.",
       "error": {
-        "incomplete": "Saisissez les 4 chiffres.",
+        "incomplete": "Saisissez 4 chiffres.",
         "mismatch": "Les codes PIN ne correspondent pas.",
         "wrongPin": "Code PIN incorrect.",
-        "unavailable": "Le verrouillage de l'écran n'est pas disponible dans ce navigateur ou ce contexte.",
-        "generic": "Une erreur s'est produite. Réessayez."
+        "unavailable": "Indisponible dans ce navigateur.",
+        "generic": "Une erreur s'est produite."
       },
       "toast": {
-        "enabled": "Verrouillage de l'écran activé",
-        "disabled": "Verrouillage de l'écran désactivé",
+        "enabled": "Verrouillage activé",
+        "disabled": "Verrouillage désactivé",
         "pinChanged": "Code PIN modifié"
       }
     }
