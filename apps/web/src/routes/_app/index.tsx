@@ -3,6 +3,7 @@ import { useLiveQuery } from "dexie-react-hooks";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import Layout from "@/components/common/layout";
+import { HomeCalendarButton } from "@/components/home/home-calendar-button";
 import { SectionHeader } from "@/components/home/section-header";
 import { WeekStrip } from "@/components/home/week-strip";
 import { weekWindow } from "@/components/home/build-week";
@@ -142,6 +143,7 @@ function RouteComponent() {
                       : t("greeting.evening")}
                 </p>
               </div>
+              <HomeCalendarButton today={new Date(day)} />
             </header>
 
             <WeekStrip tasks={openTasks ?? []} day={day} />

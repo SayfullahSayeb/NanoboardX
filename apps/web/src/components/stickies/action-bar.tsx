@@ -59,8 +59,8 @@ export function StickyActionBar() {
   // Auto-hide when on the dedicated stickies page
   const isStickiesPage = location.pathname.startsWith("/stickies");
 
-  // The whiteboard's bottom-right corner belongs to Excalidraw's help button;
-  // lift the bar above it instead of parking on top.
+  // Hide the bar inside the whiteboard canvas so the bottom-right corner
+  // stays clear for Excalidraw's own controls.
   const isProjectWhiteboard =
     location.pathname.startsWith("/project/") &&
     location.pathname.endsWith("/whiteboard");
@@ -76,7 +76,7 @@ export function StickyActionBar() {
     setActivePopupStickyId(null);
   });
 
-  if (isStickiesPage) return null;
+  if (isStickiesPage || isProjectWhiteboard) return null;
 
   const handleQuickAdd = async () => {
     if (hidden) return;
@@ -96,10 +96,7 @@ export function StickyActionBar() {
     <>
       <div
         ref={containerRef}
-        className={cn(
-          "fixed z-40 flex flex-col items-end transition-[bottom] duration-300 ease-in-out bottom-3.5",
-          isProjectWhiteboard ? "right-15" : "right-4",
-        )}
+        className="fixed right-4 bottom-3.5 z-40 flex flex-col items-end transition-[bottom] duration-300 ease-in-out"
       >
         {activePopupSticky && (
           <div className="absolute right-0 bottom-14 z-50 mb-2 w-72.5 animate-in fade-in zoom-in-95 duration-200">

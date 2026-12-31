@@ -95,6 +95,7 @@
     }
   },
   "home": {
+    "calendarButton": "Open calendar",
     "greeting": {
       "afternoon": "Good afternoon",
       "evening": "Good evening",

@@ -95,6 +95,7 @@
     }
   },
   "home": {
+    "calendarButton": "Ouvrir le calendrier",
     "greeting": {
       "afternoon": "Bon après-midi",
       "evening": "Bonsoir",
