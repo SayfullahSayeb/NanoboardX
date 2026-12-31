@@ -22,7 +22,7 @@
 <br />
 <p align="center">
   <a href="LICENSE">
-    <img alt="nanoboardX is released under the MIT license." src="https://img.shields.io/badge/license-MIT-blue.svg?style=flat" /></a>
+    <img alt="NanoboardX is released under the MIT license." src="https://img.shields.io/badge/license-MIT-blue.svg?style=flat" /></a>
   <a href="https://nanoboardx.pages.dev/">
     <img alt="Live on Cloudflare Pages" src="https://img.shields.io/badge/Cloudflare%20Pages-live-F38020?style=flat&logo=cloudflare&logoColor=white" /></a>
   <a href="#contributing">
@@ -49,7 +49,7 @@
 
 ## Features
 
-nanoboardX supports:
+NanoboardX supports:
 
 - 🗂️&nbsp;Projects to organize your tasks.
 - 📋&nbsp;Kanban board with drag-and-drop task management.
@@ -65,7 +65,7 @@ nanoboardX supports:
 
 ## Project structure
 
-nanoboardX is a pnpm + Turborepo monorepo:
+NanoboardX is a pnpm + Turborepo monorepo:
 
 - `apps/web/` — the only app: React 19, Vite, TanStack Router, Tailwind CSS 4, PWA.
   - `src/routes/` — TanStack Router file-based routes.
@@ -93,4 +93,4 @@ See [CONTRIBUTING.md](./CONTRIBUTING.md) for local setup, development commands, 
 
 ## License
 
-nanoboardX is released under the [MIT license](LICENSE).
+NanoboardX is released under the [MIT license](LICENSE).
