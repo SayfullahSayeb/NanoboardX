@@ -92,7 +92,8 @@
       "title": "Saisissez le code PIN",
       "description": "Saisissez votre code PIN à 4 chiffres pour déverrouiller.",
       "pinLabel": "Code PIN à 4 chiffres",
-      "wrongPin": "Code PIN incorrect. Réessayez."
+      "wrongPin": "Code PIN incorrect. Réessayez.",
+      "footnote": "Vérifié uniquement sur cet appareil."
     }
   },
   "home": {

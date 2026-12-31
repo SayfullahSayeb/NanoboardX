@@ -92,7 +92,8 @@
       "title": "Enter PIN",
       "description": "Enter your 4-digit PIN to unlock.",
       "pinLabel": "4-digit PIN",
-      "wrongPin": "Incorrect PIN. Try again."
+      "wrongPin": "Incorrect PIN. Try again.",
+      "footnote": "Checked on this device only."
     }
   },
   "home": {
