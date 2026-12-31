@@ -178,6 +178,24 @@
     "moreLabels_one": "+{{count}}",
     "moreLabels_other": "+{{count}}"
   },
+  "table": {
+    "title": "Tâches",
+    "newTask": "Nouvelle tâche",
+    "untitled": "Tâche sans titre",
+    "nameColumn": "Nom",
+    "statusColumn": "Statut",
+    "priorityColumn": "Priorité",
+    "dueColumn": "Échéance",
+    "startColumn": "Date de début",
+    "labelsColumn": "Étiquettes",
+    "addColumn": "Ajouter une colonne",
+    "sortBy": "Trier par {{column}}",
+    "searchPlaceholder": "Rechercher des tâches…",
+    "searchAriaLabel": "Rechercher des tâches",
+    "clearSearch": "Effacer la recherche",
+    "noTasks": "Aucune tâche pour le moment",
+    "noMatches": "Aucune tâche ne correspond à votre recherche."
+  },
   "calendar": {
     "title": "Calendrier",
     "today": "Aujourd'hui",
@@ -481,6 +499,7 @@
       "list": "Liste",
       "pages": "Pages",
       "settings": "Paramètres",
+      "table": "Table",
       "timeline": "Chronologie",
       "whiteboard": "Tableau blanc"
     }
@@ -1304,6 +1323,8 @@
     "projectWhiteboardTitle": "Tableau blanc — {{project}} · NanoboardX",
     "stickiesDescription": "Consignez et parcourez vos post-it — rapide, privé, 100 % dans votre navigateur.",
     "stickiesTitle": "Post-it · NanoboardX",
+    "tableDescription": "Tableau des tâches de {{project}} — nom, statut, priorité et échéance, 100 % en local.",
+    "tableTitle": "Tableau — {{project}} · NanoboardX",
     "timelineDescription": "Chronologie des tâches planifiées de {{project}} — stockée localement dans votre navigateur.",
     "timelineTitle": "Chronologie — {{project}} · NanoboardX",
     "whiteboardDescription": "Tous les tableaux blancs de vos projets, en une seule galerie — esquissez librement, tout en local.",

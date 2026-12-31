@@ -36,6 +36,7 @@ export type ProjectSection =
   | "archives"
   | "whiteboard"
   | "timeline"
+  | "table"
   | "settings";
 
 /** Hide-content privacy mode also masks names shown in the browser tab. */
@@ -73,6 +74,11 @@ export function projectPageMeta(
     case "timeline": {
       const title = i18n.t("seo:timelineTitle", { project });
       const description = i18n.t("seo:timelineDescription", { project });
+      return pageMeta(title, description);
+    }
+    case "table": {
+      const title = i18n.t("seo:tableTitle", { project });
+      const description = i18n.t("seo:tableDescription", { project });
       return pageMeta(title, description);
     }
     case "pages": {

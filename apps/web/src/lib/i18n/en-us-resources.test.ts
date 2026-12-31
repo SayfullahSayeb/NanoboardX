@@ -15,6 +15,7 @@ const EXPECTED_NAMESPACES = [
   "seo",
   "settings",
   "stickies",
+  "table",
   "task",
   "timeline",
   "whiteboard",

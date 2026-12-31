@@ -178,6 +178,24 @@
     "moreLabels_one": "+{{count}}",
     "moreLabels_other": "+{{count}}"
   },
+  "table": {
+    "title": "Tasks",
+    "newTask": "New task",
+    "untitled": "Untitled task",
+    "nameColumn": "Name",
+    "statusColumn": "Status",
+    "priorityColumn": "Priority",
+    "dueColumn": "Due",
+    "startColumn": "Start date",
+    "labelsColumn": "Labels",
+    "addColumn": "Add column",
+    "sortBy": "Sort by {{column}}",
+    "searchPlaceholder": "Search tasks…",
+    "searchAriaLabel": "Search tasks",
+    "clearSearch": "Clear search",
+    "noTasks": "No tasks yet",
+    "noMatches": "No tasks match your search."
+  },
   "calendar": {
     "title": "Calendar",
     "today": "Today",
@@ -481,6 +499,7 @@
       "list": "List",
       "pages": "Pages",
       "settings": "Settings",
+      "table": "Table",
       "timeline": "Timeline",
       "whiteboard": "Whiteboard"
     }
@@ -1304,6 +1323,8 @@
     "projectWhiteboardTitle": "Whiteboard — {{project}} · NanoboardX",
     "stickiesDescription": "Capture and browse sticky notes — fast, private, 100% in your browser.",
     "stickiesTitle": "Stickies · NanoboardX",
+    "tableDescription": "Task table for {{project}} — name, status, priority, and due date, all local-first.",
+    "tableTitle": "Table — {{project}} · NanoboardX",
     "timelineDescription": "Timeline of scheduled tasks for {{project}} — stored locally in your browser.",
     "timelineTitle": "Timeline — {{project}} · NanoboardX",
     "whiteboardDescription": "Every project's whiteboard in one gallery — sketch freely, stored locally.",

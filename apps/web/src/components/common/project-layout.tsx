@@ -10,6 +10,7 @@ import {
   Settings,
   SplinePointer,
   SquareKanban,
+  Table2,
 } from "lucide-react";
 import { useLiveQuery } from "dexie-react-hooks";
 import type { ReactNode } from "react";
@@ -43,6 +44,7 @@ export type ProjectView =
   | "whiteboard"
   | "archives"
   | "timeline"
+  | "table"
   | "settings";
 export type ProjectLayoutView = "backlog" | "whiteboard";
 
@@ -75,12 +77,17 @@ export function ProjectLayout({
     { key: "calendar", title: t("toolbar.calendar"), icon: Calendar },
     { key: "list", title: t("toolbar.list"), icon: List },
     { key: "timeline", title: t("toolbar.timeline"), icon: ChartGantt },
+    { key: "table", title: t("toolbar.table"), icon: Table2 },
   ];
   const project = useLiveQuery(() => getProject(db, projectId), [projectId]);
   // is backlog view if activeView is board, calendar, list, or timeline
-  const isBacklogView = ["board", "calendar", "list", "timeline"].includes(
-    activeView,
-  );
+  const isBacklogView = [
+    "board",
+    "calendar",
+    "list",
+    "timeline",
+    "table",
+  ].includes(activeView);
   const isPagesView = activeView === "pages";
   const isArchivesView = activeView === "archives";
   const isSettingsView = activeView === "settings";
