@@ -23,8 +23,8 @@
 <p align="center">
   <a href="LICENSE">
     <img alt="nanoboardX is released under the MIT license." src="https://img.shields.io/badge/license-MIT-blue.svg?style=flat" /></a>
-  <a href="https://github.com/SayfullahSayeb/NanoboardX/actions/workflows/deploy.yml">
-    <img alt="Deploy status" src="https://github.com/SayfullahSayeb/NanoboardX/actions/workflows/deploy.yml/badge.svg" /></a>
+  <a href="https://nanoboardx.pages.dev/">
+    <img alt="Live on Cloudflare Pages" src="https://img.shields.io/badge/Cloudflare%20Pages-live-F38020?style=flat&logo=cloudflare&logoColor=white" /></a>
   <a href="#contributing">
     <img alt="PRs welcome!" src="https://img.shields.io/badge/PRs-welcome-brightgreen.svg?style=flat" /></a>
   <a href="#features">

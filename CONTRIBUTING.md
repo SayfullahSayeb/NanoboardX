@@ -93,7 +93,7 @@ Do not commit `.env` files; they are gitignored.
 5. Run `pnpm lint`, `pnpm test`, and `pnpm build` before pushing.
 6. Open the pull request against `main` with a clear description of the problem and solution.
 
-Every push to `main` is built and deployed automatically to Cloudflare Pages. Maintainers handle deployment secrets; contributors do not need any.
+Cloudflare Pages is connected directly to this GitHub repository, so every push to `main` builds and deploys automatically. No deployment secrets, tokens, or manual uploads are needed; contributors do not need any.
 
 ## Reporting bugs and requesting features
 

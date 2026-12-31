@@ -10,9 +10,9 @@ thing at a time, re-measure; revert what doesn't beat the baseline.
 `dist/index.html` pulls before first paint: the entry `<script>`, every
 `modulepreload` chunk, and the stylesheet. Lazy chunks (whiteboard, route
 code, locale packs) are not counted — they are governed by the PWA precache
-policy in `apps/web/vite.config.ts`. The deploy workflow
-(`.github/workflows/deploy.yml`) runs the check after the build and blocks
-on failure.
+policy in `apps/web/vite.config.ts`. The `build` script runs the check after
+Vite finishes and exits non-zero on failure, so local builds and the
+Cloudflare Pages build (which runs `pnpm --filter web build`) both enforce it.
 
 | Budget                                   | Limit  | Baseline (2026-11-11) |
 | ---------------------------------------- | ------ | --------------------- |
