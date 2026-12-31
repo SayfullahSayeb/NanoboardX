@@ -20,7 +20,7 @@ Archived tasks remain available in the project's **Archives** view, ordered newe
 ## Final-column invariant
 
 <Callout type="warn" title="Only tasks in Completed can be archived">
-  Nanoboard enforces at the database layer that a task must be in a final
+  Nanoboard X enforces at the database layer that a task must be in a final
   column, which is **Completed** with `isFinal: true`, before you can archive
   it. The **Archive task** button in the **Task drawer** stays disabled with a
   hint on any task outside **Completed**.
@@ -69,7 +69,7 @@ Move a task into **Completed** first, then archive it individually or sweep the 
 Open **Archives** from the project breadcrumb menu or the project **...** menu in the sidebar. Each row displays the task key, title, archived date, **Restore task**, and **Delete task**.
 
 - **Inspect read-only.** Select any archived row to open it in the **Task drawer**. Archived tasks open in read-only mode, so editing metadata, descriptions, resources, and duplicating are disabled until you restore the task.
-- **Restore in place.** Select **Restore task** on a row or inside the **Task drawer**. Nanoboard clears `archivedAt` and returns the task to its original column, position, and task key, such as `WR-1`, with its labels and task resources intact.
+- **Restore in place.** Select **Restore task** on a row or inside the **Task drawer**. Nanoboard X clears `archivedAt` and returns the task to its original column, position, and task key, such as `WR-1`, with its labels and task resources intact.
 - **Delete permanently.** Select **Delete task** on a row or inside the **Task drawer**, then confirm in the dialog. Permanent deletion removes the task, its label assignments, and its task resources. The project's task number counter never rewinds.
 
 ## Related guides

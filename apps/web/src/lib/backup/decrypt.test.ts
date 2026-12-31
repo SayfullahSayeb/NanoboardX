@@ -124,7 +124,7 @@ describe("isBackupEnvelope", () => {
 
   it("rejects an encrypted task transfer — it is not a backup", () => {
     const text = JSON.stringify({
-      format: "nanoboard-task-transfer",
+      format: "nanoboard-x-task-transfer",
       version: 1,
       encryption: {
         algorithm: "AES-256-GCM",
@@ -152,7 +152,7 @@ describe("readBackupEnvelope", () => {
     const text = await sealBackupDocument(document, PASSPHRASE);
 
     const envelope = readBackupEnvelope(text);
-    expect(envelope.format).toBe("nanoboard-backup");
+    expect(envelope.format).toBe("nanoboard-x-backup");
     expect(envelope.version).toBe(2);
     expect(envelope.appVersion).toBe(__APP_VERSION__);
     expect(envelope.exportedAt).toBe(document.exportedAt);
@@ -172,7 +172,7 @@ describe("readBackupEnvelope", () => {
     const future = JSON.stringify({ ...sealed, version: 3 });
 
     expect(() => readBackupEnvelope(future)).toThrow(
-      /newer version of nanoboard — update the app first/,
+      /newer version of nanoboard X — update the app first/,
     );
 
     await db.close();
@@ -188,7 +188,7 @@ describe("readBackupEnvelope", () => {
     ) as Record<string, unknown>;
     const wrongFormat = JSON.stringify({
       ...sealed,
-      format: "nanoboard-task-transfer",
+      format: "nanoboard-x-task-transfer",
     });
 
     expect(() => readBackupEnvelope(wrongFormat)).toThrow(/format/i);
@@ -374,7 +374,7 @@ describe("openBackupDocument", () => {
     await seedTestDb(target, original);
 
     await expect(openBackupDocument(future, PASSPHRASE)).rejects.toThrow(
-      /newer version of nanoboard/,
+      /newer version of nanoboard X/,
     );
     expect(await readAllTables(target)).toEqual(
       await normalizeContents(original),

@@ -7,7 +7,7 @@ import {
   type StorageLike,
 } from "../storage/project-storage";
 import { suggestProjectKey } from "../task-key";
-import type { NanoboardDB } from "./db";
+import type { NanoboardXDB } from "./db";
 import { clearWhiteboardCache } from "./whiteboards";
 import {
   DEFAULT_COLUMNS,
@@ -618,12 +618,12 @@ export interface ResetToSeedOptions {
 
 /**
  * Dev-only reset: clears every table and restores demo content. Wired to
- * `window.resetNanoboardToSeed` in main.tsx (dev builds only) — the populate
+ * `window.resetNanoboardXToSeed` in main.tsx (dev builds only) — the populate
  * seeding fires once per database, so this is how an existing dev database
  * gets the demo content back.
  */
 export async function resetToSeed(
-  database: NanoboardDB,
+  database: NanoboardXDB,
   options?: ResetToSeedOptions,
 ): Promise<void> {
   await database.transaction(

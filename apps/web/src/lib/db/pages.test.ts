@@ -1,7 +1,7 @@
 import "fake-indexeddb/auto";
 import Dexie, { liveQuery } from "dexie";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { NanoboardDB } from "./db";
+import { NanoboardXDB } from "./db";
 import {
   createProject,
   deleteProject,
@@ -72,7 +72,7 @@ describe("Dexie v8 Pages schema on fake-indexeddb", () => {
   });
 
   it("upgrades an existing v7 database cleanly with existing rows intact and empty page stores", async () => {
-    const dbName = "nanoboard-v7-upgrade-test";
+    const dbName = "nanoboard-x-v7-upgrade-test";
     const legacy = new Dexie(dbName);
     legacy.version(7).stores({
       projects: "&id, slug, position",
@@ -98,7 +98,7 @@ describe("Dexie v8 Pages schema on fake-indexeddb", () => {
     );
     legacy.close();
 
-    const upgraded = new NanoboardDB(dbName);
+    const upgraded = new NanoboardXDB(dbName);
     await upgraded.open();
 
     expect(upgraded.verno).toBeGreaterThanOrEqual(8);

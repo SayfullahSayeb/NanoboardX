@@ -22,7 +22,7 @@ export type AppLocale = (typeof SUPPORTED_LOCALES)[number];
 export type LocalePreference = "system" | AppLocale;
 
 /** zustand persist storage key for the locale store envelope. */
-export const LOCALE_STORAGE_KEY = "nanoboard-locale";
+export const LOCALE_STORAGE_KEY = "nanoboard-x-locale";
 
 /** Allow-list check for explicit supported locales. */
 export function isAppLocale(value: unknown): value is AppLocale {

@@ -2,7 +2,7 @@ import { useSyncExternalStore } from "react";
 
 export type WeekStartsOnPreference = 0 | 1 | 6;
 
-const STORAGE_KEY = "nanoboard:week-starts-on";
+const STORAGE_KEY = "nanoboard-x:week-starts-on";
 
 /**
  * The value is shared through a module-level store rather than per-component

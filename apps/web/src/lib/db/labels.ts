@@ -1,6 +1,6 @@
 import { createId } from "@paralleldrive/cuid2";
 import { LABEL_COLORS } from "../label-color";
-import type { NanoboardDB } from "./db";
+import type { NanoboardXDB } from "./db";
 import { isTaskArchived } from "./archive";
 import type { Label } from "./schema";
 
@@ -25,7 +25,7 @@ function assertValidLabelColor(color: string): void {
   }
 }
 
-async function requireLabel(database: NanoboardDB, id: string): Promise<Label> {
+async function requireLabel(database: NanoboardXDB, id: string): Promise<Label> {
   const label = await database.labels.get(id);
   if (!label) {
     throw new Error("Label not found.");
@@ -38,7 +38,7 @@ async function requireLabel(database: NanoboardDB, id: string): Promise<Label> {
  * uniqueness is checked explicitly inside the write transaction.
  */
 async function assertUniqueLabelName(
-  database: NanoboardDB,
+  database: NanoboardXDB,
   projectId: string,
   name: string,
   exceptId?: string,
@@ -58,14 +58,14 @@ async function assertUniqueLabelName(
 }
 
 export function getProjectLabels(
-  database: NanoboardDB,
+  database: NanoboardXDB,
   projectId: string,
 ): Promise<Label[]> {
   return database.labels.where("projectId").equals(projectId).toArray();
 }
 
 export async function getTaskLabels(
-  database: NanoboardDB,
+  database: NanoboardXDB,
   taskId: string,
 ): Promise<Label[]> {
   const joins = await database.taskLabels
@@ -91,7 +91,7 @@ export interface GetProjectTaskLabelsOptions {
  * labels are absent from the map.
  */
 export async function getProjectTaskLabels(
-  database: NanoboardDB,
+  database: NanoboardXDB,
   projectId: string,
   options?: GetProjectTaskLabelsOptions,
 ): Promise<Map<string, Label[]>> {
@@ -123,14 +123,14 @@ export async function getProjectTaskLabels(
 }
 
 async function resolveLabels(
-  database: NanoboardDB,
+  database: NanoboardXDB,
   labelIds: string[],
 ): Promise<Label[]> {
   return [...(await resolveLabelMap(database, labelIds)).values()];
 }
 
 async function resolveLabelMap(
-  database: NanoboardDB,
+  database: NanoboardXDB,
   labelIds: string[],
 ): Promise<Map<string, Label>> {
   if (labelIds.length === 0) return new Map();
@@ -143,7 +143,7 @@ async function resolveLabelMap(
 }
 
 export async function createLabel(
-  database: NanoboardDB,
+  database: NanoboardXDB,
   projectId: string,
   name: string,
   color: string,
@@ -178,7 +178,7 @@ export async function createLabel(
 }
 
 export async function renameLabel(
-  database: NanoboardDB,
+  database: NanoboardXDB,
   id: string,
   name: string,
 ): Promise<void> {
@@ -195,7 +195,7 @@ export async function renameLabel(
 }
 
 export async function updateLabelColor(
-  database: NanoboardDB,
+  database: NanoboardXDB,
   id: string,
   color: string,
 ): Promise<void> {
@@ -209,7 +209,7 @@ export async function updateLabelColor(
  * Throws on missing label.
  */
 export async function deleteLabel(
-  database: NanoboardDB,
+  database: NanoboardXDB,
   id: string,
 ): Promise<void> {
   await database.transaction(
@@ -229,7 +229,7 @@ export async function deleteLabel(
  * re-attaching an existing pair is a store-level no-op via the compound key.
  */
 export async function attachLabel(
-  database: NanoboardDB,
+  database: NanoboardXDB,
   taskId: string,
   labelId: string,
 ): Promise<void> {
@@ -257,7 +257,7 @@ export async function attachLabel(
 
 /** Detaching a missing pair is a no-op, never an error. */
 export async function detachLabel(
-  database: NanoboardDB,
+  database: NanoboardXDB,
   taskId: string,
   labelId: string,
 ): Promise<void> {

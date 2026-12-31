@@ -24,7 +24,7 @@ import {
   updateTaskStartDate,
   updateTaskTitle,
 } from "./tasks";
-import { NanoboardDB } from "./db";
+import { NanoboardXDB } from "./db";
 import {
   buildTestContents,
   createTestDb,
@@ -91,7 +91,7 @@ function buildOpenTasksContents(): TestDbContents {
 }
 
 describe("getOpenTasks", () => {
-  let db: NanoboardDB;
+  let db: NanoboardXDB;
 
   beforeEach(async () => {
     db = createTestDb();
@@ -165,7 +165,7 @@ function buildShiftContents(): TestDbContents {
 }
 
 describe("rescheduleTask", () => {
-  let db: NanoboardDB;
+  let db: NanoboardXDB;
 
   beforeEach(async () => {
     db = createTestDb();
@@ -350,7 +350,7 @@ describe("rescheduleTask", () => {
 });
 
 describe("updateTaskStartDate & updateTaskDueDate", () => {
-  let db: NanoboardDB;
+  let db: NanoboardXDB;
 
   beforeEach(async () => {
     db = createTestDb();
@@ -383,7 +383,7 @@ describe("updateTaskStartDate & updateTaskDueDate", () => {
 });
 
 describe("task CRUD, moving, reordering, duplicating, and deleting", () => {
-  let db: NanoboardDB;
+  let db: NanoboardXDB;
 
   beforeEach(async () => {
     db = createTestDb();
@@ -542,7 +542,7 @@ describe("task CRUD, moving, reordering, duplicating, and deleting", () => {
 });
 
 describe("subtasks & parent-child invariants", () => {
-  let db: NanoboardDB;
+  let db: NanoboardXDB;
 
   beforeEach(async () => {
     db = createTestDb();
@@ -1369,7 +1369,7 @@ describe("subtasks & parent-child invariants", () => {
 });
 
 describe("parent completion blocking", () => {
-  let db: NanoboardDB;
+  let db: NanoboardXDB;
 
   beforeEach(async () => {
     db = createTestDb();

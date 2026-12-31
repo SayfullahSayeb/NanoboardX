@@ -1,5 +1,5 @@
 import { createId } from "@paralleldrive/cuid2";
-import type { NanoboardDB } from "./db";
+import type { NanoboardXDB } from "./db";
 import type { TaskResource } from "./schema";
 
 export const RESOURCE_TITLE_MAX = 200;
@@ -35,7 +35,7 @@ function normalizeResourceTitle(raw: string | undefined): string | null {
 }
 
 export async function getTaskResources(
-  database: NanoboardDB,
+  database: NanoboardXDB,
   taskId: string,
 ): Promise<TaskResource[]> {
   const rows = await database.taskResources
@@ -47,7 +47,7 @@ export async function getTaskResources(
 }
 
 export async function createTaskResource(
-  database: NanoboardDB,
+  database: NanoboardXDB,
   taskId: string,
   input: { url: string; title?: string },
 ): Promise<string> {
@@ -82,7 +82,7 @@ export async function createTaskResource(
 }
 
 export async function deleteTaskResource(
-  database: NanoboardDB,
+  database: NanoboardXDB,
   taskId: string,
   id: string,
 ): Promise<void> {

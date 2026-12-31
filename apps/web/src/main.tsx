@@ -39,12 +39,12 @@ i18n.on("languageChanged", () => {
 });
 
 // Dev-only escape hatch: wipe and reseed the demo content from the console
-// with `await resetNanoboardToSeed()`. The populate seeding fires only on
+// with `await resetNanoboardXToSeed()`. The populate seeding fires only on
 // database creation, so this is how an existing dev database gets the demo
 // content back. Never present in production builds.
 if (import.meta.env.DEV) {
   const devWindow = window as unknown as Record<string, unknown>;
-  devWindow.resetNanoboardToSeed = () => resetToSeed(db);
+  devWindow.resetNanoboardXToSeed = () => resetToSeed(db);
 }
 
 function App() {

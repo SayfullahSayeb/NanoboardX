@@ -7,12 +7,12 @@ function pad(value: number): string {
 }
 
 /**
- * `nanoboard-backup-<yyyy-mm-dd>T<hh-mm>.json` — date and time, local,
+ * `nanoboard-x-backup-<yyyy-mm-dd>T<hh-mm>.json` — date and time, local,
  * zero-padded, no colons — so repeated backups never overwrite each other.
  */
 export function backupFileName(exportedAt: string): string {
   const at = new Date(exportedAt);
-  return `nanoboard-backup-${at.getFullYear()}-${pad(at.getMonth() + 1)}-${pad(
+  return `nanoboard-x-backup-${at.getFullYear()}-${pad(at.getMonth() + 1)}-${pad(
     at.getDate(),
   )}T${pad(at.getHours())}-${pad(at.getMinutes())}.json`;
 }

@@ -73,8 +73,8 @@ export default defineConfig(({ mode }) => {
           cleanupOutdatedCaches: true,
         },
         manifest: {
-          name: "Nanoboard",
-          short_name: "Nanoboard",
+          name: "Nanoboard X",
+          short_name: "Nanoboard X",
           description: "A minimalist, local-first space for your tasks.",
           id: "/",
           start_url: "/",

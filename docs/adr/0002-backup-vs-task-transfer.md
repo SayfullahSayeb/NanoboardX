@@ -14,7 +14,7 @@ contract, or lose fidelity (IDs, positions, whiteboard scenes) for backups.
 Two deliberately separate formats:
 
 - **Backup** — whole-workspace snapshot. Self-describing envelope
-  (`format: "nanoboard-backup"`, `BACKUP_FORMAT_VERSION = 1`), raw rows
+  (`format: "nanoboard-x-backup"`, `BACKUP_FORMAT_VERSION = 1`), raw rows
   verbatim (IDs, positions, per-project numbers, branded strings, scene
   triples), `tables` map in schema order. Compatibility policy: accept every
   version ≤ current; missing tables restored as empty, unknown tables

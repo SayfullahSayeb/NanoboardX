@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import type { NanoboardDB } from "./db";
+import type { NanoboardXDB } from "./db";
 import {
   createTaskResource,
   deleteTaskResource,
@@ -9,7 +9,7 @@ import {
 import { buildTestContents, createTestDb, seedTestDb } from "./test-db";
 
 describe("task resources persistence on fake-indexeddb", () => {
-  let db: NanoboardDB;
+  let db: NanoboardXDB;
 
   beforeEach(async () => {
     db = createTestDb();

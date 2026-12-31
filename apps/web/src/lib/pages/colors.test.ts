@@ -10,7 +10,7 @@ import {
 } from "./colors";
 
 describe("pages semantic color palette", () => {
-  it("exposes the 8 Plane semantic color keys matching nanoboard sticky palette", () => {
+  it("exposes the 8 Plane semantic color keys matching nanoboard X sticky palette", () => {
     expect(PAGE_COLOR_KEYS).toEqual([
       "gray",
       "peach",

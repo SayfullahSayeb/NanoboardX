@@ -1,5 +1,5 @@
 import { blobToDataUrl } from "@/lib/data-url";
-import type { NanoboardDB } from "@/lib/db/db";
+import type { NanoboardXDB } from "@/lib/db/db";
 import type { PageAsset } from "@/lib/db/schema";
 import {
   BACKUP_FORMAT,
@@ -19,7 +19,7 @@ import {
  * *after* the transaction closes so non-IDB async ticks (`Blob.arrayBuffer()`)
  * never trigger IndexedDB transaction auto-commit.
  */
-async function readBackupTables(db: NanoboardDB): Promise<BackupTables> {
+async function readBackupTables(db: NanoboardXDB): Promise<BackupTables> {
   const tables = {} as BackupTables;
   let rawPageAssets: PageAsset[] = [];
 
@@ -59,7 +59,7 @@ async function readBackupTables(db: NanoboardDB): Promise<BackupTables> {
  * come from the returned document itself.
  */
 export async function createBackupDocument(
-  db: NanoboardDB,
+  db: NanoboardXDB,
 ): Promise<BackupDocument> {
   return {
     format: BACKUP_FORMAT,

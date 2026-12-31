@@ -445,8 +445,8 @@ describe("filterAndSortPages — title and body search", () => {
         updatedAt: TEST_NOW + 2_000,
       }),
       makePage({
-        id: "p-nanoboard",
-        title: "Nanoboard",
+        id: "p-nanoboard-x",
+        title: "Nanoboard X",
         isFavorite: true,
         updatedAt: TEST_NOW + 3_000,
       }),
@@ -458,7 +458,7 @@ describe("filterAndSortPages — title and body search", () => {
 
     // Neither "Board Meeting" (archived) nor "Board Notes" (non-favorite) is in
     // the active+favorite candidate set, so searching "board" must fall back to
-    // infix matching and find "Nanoboard".
+    // infix matching and find "Nanoboard X".
     const activeFavMatches = filterAndSortPages(pages, {
       tab: "all",
       searchQuery: "board",
@@ -467,7 +467,7 @@ describe("filterAndSortPages — title and body search", () => {
       filters: { favoritesOnly: true, createdDateRange: null },
       now: TEST_NOW + 10_000,
     });
-    expect(activeFavMatches.map((p) => p.id)).toEqual(["p-nanoboard"]);
+    expect(activeFavMatches.map((p) => p.id)).toEqual(["p-nanoboard-x"]);
   });
 
   it("handles mixed symbol+typo queries and symbol-heavy tokens like #42 and v2.1", () => {
@@ -1706,9 +1706,9 @@ describe("buildPagesDirectoryTree", () => {
     ];
     const pages = [
       makePage({
-        id: "p-nanoboard",
+        id: "p-nanoboard-x",
         projectId: "proj-a",
-        title: "Nanoboard",
+        title: "Nanoboard X",
         updatedAt: TEST_NOW + 1_000,
       }),
       makePage({
@@ -1724,7 +1724,7 @@ describe("buildPagesDirectoryTree", () => {
     });
     expect(fallbackTree.folders.map((f) => f.project.id)).toEqual(["proj-a"]);
     expect(fallbackTree.folders[0]?.pages.map((p) => p.id)).toEqual([
-      "p-nanoboard",
+      "p-nanoboard-x",
     ]);
 
     // Archived pages must not skew IDF between active pages when searchIndex is omitted.

@@ -1,9 +1,9 @@
 ---
 title: Task transfer
-description: Export and import tasks for one project using Nanoboard's portable JSON interchange format.
+description: Export and import tasks for one project using Nanoboard X's portable JSON interchange format.
 ---
 
-Task transfer exports or imports tasks for a single project using Nanoboard's portable JSON interchange format. Use it to copy tasks between projects or exchange task lists with scripts and other tools.
+Task transfer exports or imports tasks for a single project using Nanoboard X's portable JSON interchange format. Use it to copy tasks between projects or exchange task lists with scripts and other tools.
 
 ## Task transfer versus whole-workspace backup
 
@@ -15,7 +15,7 @@ Do not use task transfer as a full backup. It transfers only tasks and their lab
 | **Import behavior** | Replaces all local data after a preview                                                    | Appends new tasks without overwriting existing rows                  |
 | **Included**        | Projects, columns, tasks, labels, task resources, pages, assets, whiteboards, and stickies | Project header metadata, active and archived tasks, and task labels  |
 | **Excluded**        | Browser `localStorage` preferences                                                         | Column definitions, task resources, pages, whiteboards, and stickies |
-| **Filename**        | `nanoboard-backup-YYYY-MM-DDTHH-MM.json`                                                   | `<project-slug>-tasks-export.json`                                   |
+| **Filename**        | `nanoboard-x-backup-YYYY-MM-DDTHH-MM.json`                                                   | `<project-slug>-tasks-export.json`                                   |
 
 To save everything in your browser database, use [Backups and encryption](/docs/data-and-privacy/backups-and-encryption).
 
@@ -37,7 +37,7 @@ To save everything in your browser database, use [Backups and encryption](/docs/
   <Step>
     ### Download the file
 
-    Select **Export tasks** (or **Save unencrypted**). Nanoboard downloads `<project-slug>-tasks-export.json`. Plain exports are formatted with 2-space indentation, and encrypted exports are minified JSON wrapped in format `nanoboard-task-transfer` version `1`.
+    Select **Export tasks** (or **Save unencrypted**). Nanoboard X downloads `<project-slug>-tasks-export.json`. Plain exports are formatted with 2-space indentation, and encrypted exports are minified JSON wrapped in format `nanoboard-x-task-transfer` version `1`.
 
   </Step>
 </Steps>
@@ -67,26 +67,26 @@ Every task export writes the following data:
   <Step>
     ### Select a JSON file
 
-    Drop or choose a `.json` file up to 50 MB. Nanoboard detects encrypted `nanoboard-task-transfer` version `1` envelopes automatically and asks for the passphrase before building the preview.
+    Drop or choose a `.json` file up to 50 MB. Nanoboard X detects encrypted `nanoboard-x-task-transfer` version `1` envelopes automatically and asks for the passphrase before building the preview.
 
   </Step>
   <Step>
     ### Review the import plan
 
-    Check the counts for **Ready**, **Warnings**, and **Failed**, along with any new labels Nanoboard will create in the target project.
+    Check the counts for **Ready**, **Warnings**, and **Failed**, along with any new labels Nanoboard X will create in the target project.
 
   </Step>
   <Step>
     ### Commit the import
 
-    Select the **Import** button. Nanoboard imports every valid task and reports per-task outcomes (**Imported**, **Warnings**, and **Failed**). A single invalid task never blocks valid tasks in the same file.
+    Select the **Import** button. Nanoboard X imports every valid task and reports per-task outcomes (**Imported**, **Warnings**, and **Failed**). A single invalid task never blocks valid tasks in the same file.
 
   </Step>
 </Steps>
 
 ### Accepted plain JSON shapes
 
-Nanoboard accepts three plain JSON layouts on import:
+Nanoboard X accepts three plain JSON layouts on import:
 
 <Tabs items={["Full export", "Tasks object", "Bare array"]}>
   <Tab value="Full export">
@@ -141,7 +141,7 @@ Nanoboard accepts three plain JSON layouts on import:
 
 ## How imported fields are normalized
 
-Nanoboard normalizes incoming task fields during import planning and records a warning whenever it adjusts or drops a value:
+Nanoboard X normalizes incoming task fields during import planning and records a warning whenever it adjusts or drops a value:
 
 | Field                     | Normalization rule                                                                                                                                                                                                                      |
 | ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -155,16 +155,16 @@ Nanoboard normalizes incoming task fields during import planning and records a w
 
 ## Encrypted task transfer files
 
-Encrypted exports seal the `{ project, tasks }` object inside `format: "nanoboard-task-transfer"` version `1` using `AES-256-GCM`, `PBKDF2-HMAC-SHA-256` (`600,000` iterations), a random 16-byte salt, a random 12-byte IV, and the header `{"format":"nanoboard-task-transfer","version":1}` as Additional Authenticated Data.
+Encrypted exports seal the `{ project, tasks }` object inside `format: "nanoboard-x-task-transfer"` version `1` using `AES-256-GCM`, `PBKDF2-HMAC-SHA-256` (`600,000` iterations), a random 16-byte salt, a random 12-byte IV, and the header `{"format":"nanoboard-x-task-transfer","version":1}` as Additional Authenticated Data.
 
-Importer version checks accept only version `1` for encrypted envelopes and reject newer versions with a prompt to update Nanoboard. Passphrases cannot be recovered if lost, and a wrong passphrase returns the same error as a damaged file. See [Data formats](/docs/reference/data-formats) for the complete task-transfer JSON schema and envelope fields.
+Importer version checks accept only version `1` for encrypted envelopes and reject newer versions with a prompt to update Nanoboard X. Passphrases cannot be recovered if lost, and a wrong passphrase returns the same error as a damaged file. See [Data formats](/docs/reference/data-formats) for the complete task-transfer JSON schema and envelope fields.
 
 ## Next steps
 
 <Cards>
   <Card
     title="Backups and encryption"
-    description="Export all 12 database tables when you need a complete snapshot of Nanoboard."
+    description="Export all 12 database tables when you need a complete snapshot of Nanoboard X."
     href="/docs/data-and-privacy/backups-and-encryption"
   />
   <Card

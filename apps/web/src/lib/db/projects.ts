@@ -1,5 +1,5 @@
 import { createId } from "@paralleldrive/cuid2";
-import type { NanoboardDB } from "./db";
+import type { NanoboardXDB } from "./db";
 import { isTaskArchived } from "./archive";
 import { forgetWhiteboard } from "./whiteboards";
 import { deleteWhiteboardPreview } from "./whiteboard-previews";
@@ -15,13 +15,13 @@ import type { DueDateString, Project } from "./schema";
 import { DEFAULT_COLUMNS, DEFAULT_PROJECT_ICON } from "./schema";
 
 export function getProject(
-  database: NanoboardDB,
+  database: NanoboardXDB,
   projectId: string,
 ): Promise<Project | undefined> {
   return database.projects.get(projectId);
 }
 
-export function getProjects(database: NanoboardDB): Promise<Project[]> {
+export function getProjects(database: NanoboardXDB): Promise<Project[]> {
   return database.projects.orderBy("position").toArray();
 }
 
@@ -66,7 +66,7 @@ function assertValidProjectIcon(icon: string): asserts icon is ProjectIconKey {
 
 /** Single-scan slug census shared by the uniqueness checks below (perf). */
 async function takenSlugs(
-  database: NanoboardDB,
+  database: NanoboardXDB,
   exceptId?: string,
 ): Promise<Set<string>> {
   const projects = await database.projects.toArray();
@@ -78,7 +78,7 @@ async function takenSlugs(
 }
 
 async function assertUniqueProjectSlug(
-  database: NanoboardDB,
+  database: NanoboardXDB,
   slug: string,
   exceptId?: string,
 ): Promise<void> {
@@ -88,7 +88,7 @@ async function assertUniqueProjectSlug(
 }
 
 async function resolveUniqueSlug(
-  database: NanoboardDB,
+  database: NanoboardXDB,
   base: string,
   exceptId?: string,
 ): Promise<ProjectKey> {
@@ -113,7 +113,7 @@ export interface CreateProjectInput {
 }
 
 export async function createProject(
-  database: NanoboardDB,
+  database: NanoboardXDB,
   input: CreateProjectInput,
 ): Promise<string> {
   const name = assertValidProjectName(input.name);
@@ -186,7 +186,7 @@ export interface UpdateProjectInput {
 
 /** Field patch; slug conflicts exclude the project itself. */
 export async function updateProject(
-  database: NanoboardDB,
+  database: NanoboardXDB,
   id: string,
   patch: UpdateProjectInput,
 ): Promise<void> {
@@ -224,7 +224,7 @@ export interface DeleteProjectOptions {
  * drops its cached whiteboard identity and per-project `localStorage` state.
  */
 export async function deleteProject(
-  database: NanoboardDB,
+  database: NanoboardXDB,
   id: string,
   options?: DeleteProjectOptions,
 ): Promise<void> {
@@ -288,7 +288,7 @@ export async function deleteProject(
  * project enforced; only changed rows rewrite.
  */
 export async function reorderProjects(
-  database: NanoboardDB,
+  database: NanoboardXDB,
   ids: string[],
 ): Promise<void> {
   if (new Set(ids).size !== ids.length) {
@@ -328,7 +328,7 @@ export interface ProjectStats {
 
 /** Computed read backing the sidebar progress donut; no stored aggregates. */
 export async function getProjectStats(
-  database: NanoboardDB,
+  database: NanoboardXDB,
   projectId: string,
 ): Promise<ProjectStats> {
   return (
@@ -347,7 +347,7 @@ export async function getProjectStats(
  * shared archive predicate — stats describe live work only.
  */
 export async function getProjectsStats(
-  database: NanoboardDB,
+  database: NanoboardXDB,
 ): Promise<Map<string, ProjectStats>> {
   const [columns, tasks] = await Promise.all([
     database.columns.toArray(),

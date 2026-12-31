@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import type { NanoboardDB } from "./db";
+import type { NanoboardXDB } from "./db";
 import {
   attachLabel,
   createLabel,
@@ -21,7 +21,7 @@ import {
 } from "./test-db";
 
 describe("labels persistence on fake-indexeddb", () => {
-  let db: NanoboardDB;
+  let db: NanoboardXDB;
 
   beforeEach(async () => {
     db = createTestDb();

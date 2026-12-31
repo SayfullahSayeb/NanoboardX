@@ -7,12 +7,12 @@ Each project has one freeform **Whiteboard** powered by Excalidraw. Open **White
 
 ## One whiteboard per project
 
-Nanoboard stores at most one whiteboard per project in the `whiteboards` table. The row is created lazily on your first save, so projects with an unused canvas add no whiteboard data to IndexedDB.
+Nanoboard X stores at most one whiteboard per project in the `whiteboards` table. The row is created lazily on your first save, so projects with an unused canvas add no whiteboard data to IndexedDB.
 
 The canvas follows your theme and language settings from [Preferences and shortcuts](/docs/reference/preferences-and-shortcuts):
 
-- **Theme.** Excalidraw switches between light and dark mode automatically when you change Nanoboard's theme.
-- **Language.** Canvas menus and labels follow your Nanoboard language setting (`en-US` or `fr-FR`).
+- **Theme.** Excalidraw switches between light and dark mode automatically when you change Nanoboard X's theme.
+- **Language.** Canvas menus and labels follow your Nanoboard X language setting (`en-US` or `fr-FR`).
 - **Fullscreen.** Select **Enter fullscreen** in the top-right corner of the canvas to expand only the whiteboard container. Select **Exit fullscreen** to return to the project layout.
 - **Excalidraw main menu.** Use the menu in the top-left corner of the canvas to **Load scene**, **Export**, **Save as image**, **Search**, open **Help**, **Clear canvas**, or **Change canvas background**.
 
@@ -43,7 +43,7 @@ Preview rows stay in sync with your canvases automatically:
 - Deleting a project removes both its `whiteboards` row and its `whiteboardPreviews` row in the same transaction.
 
 <Callout type="info" title="Open a whiteboard once before going offline">
-  Because the Excalidraw bundle is larger than Nanoboard's 400 kB install-time
+  Because the Excalidraw bundle is larger than Nanoboard X's 400 kB install-time
   cache limit, your browser downloads and caches it on your first online visit
   to a whiteboard. Open any project whiteboard once while online if you plan to
   draw offline later. See [Offline and PWA](/docs/data-and-privacy/offline-pwa)

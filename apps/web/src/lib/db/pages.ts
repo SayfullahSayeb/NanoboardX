@@ -1,7 +1,7 @@
 import { createId } from "@paralleldrive/cuid2";
 import type { JSONContent } from "@tiptap/core";
 import Dexie from "dexie";
-import type { NanoboardDB } from "./db";
+import type { NanoboardXDB } from "./db";
 import type { Page, PageAsset, PageContent, PageLogo, Project } from "./schema";
 import {
   createEmptyPageContent,
@@ -32,7 +32,7 @@ export interface PagesDirectoryData {
  * (with derived plain text) and returns the new page id.
  */
 export async function createPage(
-  database: NanoboardDB,
+  database: NanoboardXDB,
   projectId: string,
   input?: CreatePageInput,
 ): Promise<string> {
@@ -78,7 +78,7 @@ export async function createPage(
  * `pageContents` or `pageAssets`.
  */
 export function listProjectPages(
-  database: NanoboardDB,
+  database: NanoboardXDB,
   projectId: string,
 ): Promise<Page[]> {
   return database.pages
@@ -94,7 +94,7 @@ export function listProjectPages(
  * Reads only `projects` and `pages` — never `pageContents` or `pageAssets`.
  */
 export async function listPagesDirectory(
-  database: NanoboardDB,
+  database: NanoboardXDB,
 ): Promise<PagesDirectoryData> {
   return database.transaction(
     "r",
@@ -117,7 +117,7 @@ export async function listPagesDirectory(
  * is non-empty so idle list views never read document bodies.
  */
 export async function listProjectPageContentTexts(
-  database: NanoboardDB,
+  database: NanoboardXDB,
   projectId: string,
 ): Promise<Map<string, string>> {
   const texts = new Map<string, string>();
@@ -137,7 +137,7 @@ export async function listProjectPageContentTexts(
  * visits never read or structured-clone document ASTs.
  */
 export async function listAllPageContentTexts(
-  database: NanoboardDB,
+  database: NanoboardXDB,
 ): Promise<Map<string, string>> {
   const texts = new Map<string, string>();
   await database.pageContents.each((row) => {
@@ -148,7 +148,7 @@ export async function listAllPageContentTexts(
 
 /** Reads lightweight Page metadata by id without loading document content. */
 export function getPage(
-  database: NanoboardDB,
+  database: NanoboardXDB,
   pageId: string,
 ): Promise<Page | undefined> {
   return database.pages.get(pageId);
@@ -160,7 +160,7 @@ export function getPage(
  * `undefined` so routes can render a clean not-found view.
  */
 export async function getPageWithContent(
-  database: NanoboardDB,
+  database: NanoboardXDB,
   pageId: string,
   projectId?: string,
 ): Promise<PageWithContent | undefined> {
@@ -187,7 +187,7 @@ export async function getPageWithContent(
 
 /** Updates a page's title and bumps its `updatedAt` timestamp. */
 export async function updatePageTitle(
-  database: NanoboardDB,
+  database: NanoboardXDB,
   pageId: string,
   title: string,
 ): Promise<void> {
@@ -206,7 +206,7 @@ export async function updatePageTitle(
  * malformed logo payloads or missing page IDs.
  */
 export async function updatePageLogo(
-  database: NanoboardDB,
+  database: NanoboardXDB,
   pageId: string,
   logo: PageLogo | null,
 ): Promise<void> {
@@ -225,7 +225,7 @@ export async function updatePageLogo(
  * `contentText`, and advances `pages.updatedAt`.
  */
 export async function savePageContent(
-  database: NanoboardDB,
+  database: NanoboardXDB,
   pageId: string,
   contentJson: JSONContent,
 ): Promise<void> {
@@ -261,7 +261,7 @@ export function isPageArchived(page: Pick<Page, "archivedAt">): boolean {
  * already-archived page is an idempotent no-op. Throws on a missing page.
  */
 export async function archivePage(
-  database: NanoboardDB,
+  database: NanoboardXDB,
   pageId: string,
 ): Promise<void> {
   const now = Date.now();
@@ -280,7 +280,7 @@ export async function archivePage(
  * Restoring an already-active page is a no-op. Throws on a missing page.
  */
 export async function restorePage(
-  database: NanoboardDB,
+  database: NanoboardXDB,
   pageId: string,
 ): Promise<void> {
   const now = Date.now();
@@ -298,7 +298,7 @@ export async function restorePage(
 
 /** Updates a page's lock state and bumps `updatedAt`. Throws on missing page. */
 export async function setPageLocked(
-  database: NanoboardDB,
+  database: NanoboardXDB,
   pageId: string,
   isLocked: boolean,
 ): Promise<void> {
@@ -313,7 +313,7 @@ export async function setPageLocked(
 
 /** Updates a page's favorite flag and bumps `updatedAt`. Throws on missing page. */
 export async function setPageFavorite(
-  database: NanoboardDB,
+  database: NanoboardXDB,
   pageId: string,
   isFavorite: boolean,
 ): Promise<void> {
@@ -332,7 +332,7 @@ export async function setPageFavorite(
  * invariant at the data layer: active pages throw and leave every table untouched.
  */
 export async function deletePage(
-  database: NanoboardDB,
+  database: NanoboardXDB,
   pageId: string,
 ): Promise<void> {
   await database.transaction(
@@ -365,7 +365,7 @@ export interface DuplicatePageOptions {
  * original. Returns the new page ID.
  */
 export async function duplicatePage(
-  database: NanoboardDB,
+  database: NanoboardXDB,
   pageId: string,
   options?: DuplicatePageOptions,
 ): Promise<string> {

@@ -6,7 +6,7 @@
 import { formatRelativeTime, getActiveLocale } from "@/lib/format";
 
 /** localStorage key for the persisted backup-status store envelope. */
-export const BACKUP_STATUS_STORAGE_KEY = "nanoboard-backup-status";
+export const BACKUP_STATUS_STORAGE_KEY = "nanoboard-x-backup-status";
 
 const MINUTE_MS = 60 * 1000;
 const HOUR_MS = 60 * MINUTE_MS;

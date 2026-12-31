@@ -147,7 +147,7 @@ function BackupRestoreMockup() {
             </span>
           </div>
           <span className="font-mono text-[9.5px] text-muted-foreground">
-            nanoboard-backup
+            nanoboard-x-backup
           </span>
         </>
       }
@@ -176,7 +176,7 @@ function BackupRestoreMockup() {
           <div className="flex items-center justify-between gap-2">
             <span className="flex items-center gap-1.5 font-mono text-[10.5px] font-medium text-foreground">
               <CheckCircle2 className="size-3.5 text-emerald-600 dark:text-emerald-400" />
-              nanoboard-backup-2026-05-13.json
+              nanoboard-x-backup-2026-05-13.json
             </span>
             <span className="font-mono text-[9.5px] text-muted-foreground">
               v1
@@ -380,10 +380,10 @@ const LOCAL_FIRST_TABS: readonly FeatureShowcaseTab[] = [
     id: "indexeddb-pwa",
     title: "IndexedDB and offline PWA",
     description:
-      "Projects, tasks, pages, whiteboards, and stickies live in IndexedDB via Dexie. Install Nanoboard as a PWA to work offline without a server.",
+      "Projects, tasks, pages, whiteboards, and stickies live in IndexedDB via Dexie. Install Nanoboard X as a PWA to work offline without a server.",
     icon: <Database className="size-4" />,
     mockupLabel:
-      "Nanoboard local storage status card and IndexedDB Dexie table overview showing offline PWA readiness and zero network requests.",
+      "Nanoboard X local storage status card and IndexedDB Dexie table overview showing offline PWA readiness and zero network requests.",
     mockup: <IndexedDbOfflineMockup />,
   },
   {
@@ -393,7 +393,7 @@ const LOCAL_FIRST_TABS: readonly FeatureShowcaseTab[] = [
       "Download one JSON file containing your entire local database. Restoring always shows item counts before replacing your data.",
     icon: <HardDriveDownload className="size-4" />,
     mockupLabel:
-      "Nanoboard Data settings and Restore Backup preview dialog showing counts for Projects, Tasks, Pages, and Whiteboards.",
+      "Nanoboard X Data settings and Restore Backup preview dialog showing counts for Projects, Tasks, Pages, and Whiteboards.",
     mockup: <BackupRestoreMockup />,
   },
   {
@@ -403,7 +403,7 @@ const LOCAL_FIRST_TABS: readonly FeatureShowcaseTab[] = [
       "Export or import tasks for a single project as JSON. Imports append tasks, convert between Markdown and HTML, and report per-task results.",
     icon: <ArrowUpFromLine className="size-4" />,
     mockupLabel:
-      "Nanoboard per-project Export and Import task transfer summary in JSON format.",
+      "Nanoboard X per-project Export and Import task transfer summary in JSON format.",
     mockup: <TaskTransferMockup />,
   },
   {
@@ -413,7 +413,7 @@ const LOCAL_FIRST_TABS: readonly FeatureShowcaseTab[] = [
       "Sweep done tasks out of final columns in one click. Archived tasks stay searchable under Archives and restore back to their original column and position.",
     icon: <Archive className="size-4" />,
     mockupLabel:
-      "Nanoboard Archives view listing soft-archived tasks with Restore and Delete actions plus a Sweep Done trigger.",
+      "Nanoboard X Archives view listing soft-archived tasks with Restore and Delete actions plus a Sweep Done trigger.",
     mockup: <ArchiveSweepMockup />,
   },
 ];

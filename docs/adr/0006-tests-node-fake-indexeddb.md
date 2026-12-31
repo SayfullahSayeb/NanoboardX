@@ -4,7 +4,7 @@
 
 ## Context
 
-The data layer is the heart of nanoboard and most bugs of consequence live
+The data layer is the heart of nanoboard X and most bugs of consequence live
 there. Tests must exercise the real Dexie code paths (schema, migrations,
 transactions, uniqueness) without a browser, and must not be hostage to
 Vite/plugin quirks or DOM-only APIs.
@@ -18,7 +18,7 @@ Vite/plugin quirks or DOM-only APIs.
   Tailwind) never loads in tests.
 - Tests start from an empty database: the demo-workspace seeding in Dexie's
   `populate` is gated off when `import.meta.env.MODE === "test"`.
-- Functions that need isolation take a `NanoboardDB` instance as a
+- Functions that need isolation take a `NanoboardXDB` instance as a
   parameter; the production singleton is only for production callers.
 
 ## Consequences

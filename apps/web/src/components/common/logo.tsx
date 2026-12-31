@@ -7,7 +7,7 @@ export function Logo({ className = "" }: { className?: string }) {
       to="/"
       className={`flex h-8 items-center px-2 font-heading text-lg font-semibold tracking-tight ${className}`}
     >
-      nanoboard
+      nanoboard X
     </Link>
   );
 }

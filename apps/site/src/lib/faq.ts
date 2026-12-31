@@ -21,13 +21,13 @@ export const FAQ_ITEMS: readonly FaqItem[] = [
     id: "backup-vs-task-transfer",
     question: "How is a whole-workspace backup different from task transfer?",
     answer:
-      "A whole-workspace backup exports your entire local database as a versioned nanoboard-backup JSON file, including projects, columns, tasks, labels, pages, whiteboards, and stickies. Restoring it shows item counts first and replaces your local data. Task transfer works on one project at a time as JSON. It appends tasks and keeps descriptions and archive status.",
+      "A whole-workspace backup exports your entire local database as a versioned nanoboard-x-backup JSON file, including projects, columns, tasks, labels, pages, whiteboards, and stickies. Restoring it shows item counts first and replaces your local data. Task transfer works on one project at a time as JSON. It appends tasks and keeps descriptions and archive status.",
   },
   {
     id: "offline-pwa",
-    question: "Does Nanoboard work offline?",
+    question: "Does Nanoboard X work offline?",
     answer:
-      "Yes. Nanoboard is an installable Progressive Web App. The app shell and core task views cache at install time so they work offline right away. The Excalidraw whiteboard and rich pages modules cache after your first online visit and work offline from then on.",
+      "Yes. Nanoboard X is an installable Progressive Web App. The app shell and core task views cache at install time so they work offline right away. The Excalidraw whiteboard and rich pages modules cache after your first online visit and work offline from then on.",
   },
   {
     id: "no-cloud-sync",
@@ -37,7 +37,7 @@ export const FAQ_ITEMS: readonly FaqItem[] = [
   },
   {
     id: "privacy-telemetry",
-    question: "Does Nanoboard collect analytics or personal data?",
+    question: "Does Nanoboard X collect analytics or personal data?",
     answer:
       "No. There are no accounts, tracking scripts, telemetry, or remote APIs. Both the web app and this site run statically without analytics.",
   },
@@ -49,8 +49,8 @@ export const FAQ_ITEMS: readonly FaqItem[] = [
   },
   {
     id: "mit-self-hosting",
-    question: "Is Nanoboard really free, and can I self-host it?",
+    question: "Is Nanoboard X really free, and can I self-host it?",
     answer:
-      "Yes. Nanoboard is MIT licensed with no paid tiers or locked features. It builds to static files with no server runtime, so you can fork it on GitHub and host it on Cloudflare Pages, Netlify, GitHub Pages, or any static host.",
+      "Yes. Nanoboard X is MIT licensed with no paid tiers or locked features. It builds to static files with no server runtime, so you can fork it on GitHub and host it on Cloudflare Pages, Netlify, GitHub Pages, or any static host.",
   },
 ];

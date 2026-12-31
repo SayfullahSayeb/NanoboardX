@@ -11,8 +11,8 @@ export interface PagePrefsStorage {
 }
 
 export const PAGE_DISPLAY_PREF_KEYS = {
-  fullWidth: "nanoboard:pages:fullWidth",
-  stickyToolbar: "nanoboard:pages:stickyToolbar",
+  fullWidth: "nanoboard-x:pages:fullWidth",
+  stickyToolbar: "nanoboard-x:pages:stickyToolbar",
 } as const;
 
 export const DEFAULT_PAGE_DISPLAY_PREFS: PageDisplayPrefs = {

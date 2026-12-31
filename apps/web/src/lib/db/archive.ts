@@ -1,4 +1,4 @@
-import type { NanoboardDB } from "./db";
+import type { NanoboardXDB } from "./db";
 import type { Task } from "./schema";
 
 /**
@@ -30,7 +30,7 @@ export function isTaskArchived(task: Task): boolean {
  * missing task or non-final parent column.
  */
 export async function archiveTask(
-  database: NanoboardDB,
+  database: NanoboardXDB,
   id: string,
 ): Promise<void> {
   const now = Date.now();
@@ -62,7 +62,7 @@ export async function archiveTask(
  * missing task.
  */
 export async function restoreTask(
-  database: NanoboardDB,
+  database: NanoboardXDB,
   id: string,
 ): Promise<void> {
   const now = Date.now();
@@ -83,7 +83,7 @@ export async function restoreTask(
  * archive first.
  */
 export async function getArchivedProjectTasks(
-  database: NanoboardDB,
+  database: NanoboardXDB,
   projectId: string,
 ): Promise<Task[]> {
   const tasks = await database.tasks
@@ -100,7 +100,7 @@ export async function getArchivedProjectTasks(
  * non-archived task sitting in a final column of the project.
  */
 async function getArchivableTasks(
-  database: NanoboardDB,
+  database: NanoboardXDB,
   projectId: string,
 ): Promise<Task[]> {
   const columns = await database.columns
@@ -125,7 +125,7 @@ interface ColumnArchiveTarget {
 }
 
 export async function archiveCompletedTasksInColumn(
-  database: NanoboardDB,
+  database: NanoboardXDB,
   projectId: string,
   columnId: string,
 ): Promise<number> {
@@ -157,7 +157,7 @@ export async function archiveCompletedTasksInColumn(
 }
 
 export async function countArchivableTasksByFinalColumn(
-  database: NanoboardDB,
+  database: NanoboardXDB,
   projectId: string,
 ): Promise<ColumnArchiveTarget[]> {
   const archivable = await getArchivableTasks(database, projectId);
@@ -176,7 +176,7 @@ export async function countArchivableTasksByFinalColumn(
  * now — backs the sweep's confirm dialog and the archive empty-state CTA.
  */
 export async function countArchivableTasks(
-  database: NanoboardDB,
+  database: NanoboardXDB,
   projectId: string,
 ): Promise<number> {
   return (await getArchivableTasks(database, projectId)).length;
@@ -190,7 +190,7 @@ export async function countArchivableTasks(
  * tasks are ever eligible.
  */
 export async function archiveCompletedTasks(
-  database: NanoboardDB,
+  database: NanoboardXDB,
   projectId: string,
 ): Promise<number> {
   const now = Date.now();

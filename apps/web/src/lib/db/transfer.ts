@@ -6,7 +6,7 @@ import type {
   PlannedImportTask,
 } from "@/lib/task-transfer/types";
 import { LABEL_COLORS } from "../label-color";
-import { type NanoboardDB } from "./db";
+import { type NanoboardXDB } from "./db";
 import { getProjectTaskLabels } from "./labels";
 import type { Column, Label, Project, Task } from "./schema";
 import { TASK_PRIORITIES } from "./schema";
@@ -25,7 +25,7 @@ export interface ProjectTransferSource {
  * absent) so export → import round-trips archive state.
  */
 export async function readProjectTransferSource(
-  database: NanoboardDB,
+  database: NanoboardXDB,
   projectId: string,
 ): Promise<ProjectTransferSource> {
   const [project, columns, tasks, labelsByTask] = await Promise.all([
@@ -41,7 +41,7 @@ export async function readProjectTransferSource(
 }
 
 async function nextColumnPosition(
-  database: NanoboardDB,
+  database: NanoboardXDB,
   projectId: string,
   columnId: string,
 ): Promise<number> {
@@ -73,7 +73,7 @@ function assertValidDateRange(
 }
 
 async function importPlannedTask(
-  database: NanoboardDB,
+  database: NanoboardXDB,
   projectId: string,
   task: PlannedImportTask,
 ): Promise<void> {
@@ -180,7 +180,7 @@ async function importPlannedTask(
 }
 
 export async function importProjectTasks(
-  database: NanoboardDB,
+  database: NanoboardXDB,
   projectId: string,
   tasks: PlannedImportTask[],
 ): Promise<ImportTaskOutcome[]> {

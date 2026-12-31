@@ -1,6 +1,6 @@
 import { createId } from "@paralleldrive/cuid2";
 import Dexie from "dexie";
-import type { NanoboardDB } from "./db";
+import type { NanoboardXDB } from "./db";
 import { isTaskArchived } from "./archive";
 import type {
   Column,
@@ -13,14 +13,14 @@ import type {
 import { TASK_PRIORITIES } from "./schema";
 
 export function getTask(
-  database: NanoboardDB,
+  database: NanoboardXDB,
   id: string,
 ): Promise<Task | undefined> {
   return database.tasks.get(id);
 }
 
 export function getProjectColumns(
-  database: NanoboardDB,
+  database: NanoboardXDB,
   projectId: string,
 ): Promise<Column[]> {
   return database.columns
@@ -43,7 +43,7 @@ export interface GetProjectTasksOptions {
  * are excluded via the shared archive predicate unless the caller opts in.
  */
 export async function getProjectTasks(
-  database: NanoboardDB,
+  database: NanoboardXDB,
   projectId: string,
   options?: GetProjectTasksOptions,
 ): Promise<Task[]> {
@@ -58,7 +58,7 @@ export async function getProjectTasks(
 
 /** Active-task count backing task-count badges; archived rows excluded. */
 export function countProjectTasks(
-  database: NanoboardDB,
+  database: NanoboardXDB,
   projectId: string,
 ): Promise<number> {
   return database.tasks
@@ -73,7 +73,7 @@ export function countProjectTasks(
  * deterministically by sequential task `number` ascending.
  */
 export async function getTaskSubtasks(
-  database: NanoboardDB,
+  database: NanoboardXDB,
   parentId: string,
 ): Promise<Task[]> {
   const subtasks = await database.tasks
@@ -85,7 +85,7 @@ export async function getTaskSubtasks(
 
 /** Total subtasks (active and archived) belonging to `parentId`. */
 export function countTaskSubtasks(
-  database: NanoboardDB,
+  database: NanoboardXDB,
   parentId: string,
 ): Promise<number> {
   return database.tasks.where("parentId").equals(parentId).count();
@@ -98,7 +98,7 @@ export interface SubtaskProgress {
 }
 
 async function getFinalColumnIds(
-  database: NanoboardDB,
+  database: NanoboardXDB,
   projectId: string,
 ): Promise<Set<string>> {
   const columns = await database.columns
@@ -115,7 +115,7 @@ async function getFinalColumnIds(
  * (including archived subtasks) count as `done`.
  */
 export async function getSubtaskProgress(
-  database: NanoboardDB,
+  database: NanoboardXDB,
   parentId: string,
 ): Promise<SubtaskProgress> {
   const subtasks = await database.tasks
@@ -156,7 +156,7 @@ export interface ProjectTaskHierarchy {
  * and referenced-parent summaries (including archived rows) for a project.
  */
 export async function getProjectTaskHierarchy(
-  database: NanoboardDB,
+  database: NanoboardXDB,
   projectId: string,
 ): Promise<ProjectTaskHierarchy> {
   const [finalColumnIds, tasks] = await Promise.all([
@@ -198,7 +198,7 @@ export async function getProjectTaskHierarchy(
  * Includes only parents with `total > 0`.
  */
 export async function getProjectSubtaskStats(
-  database: NanoboardDB,
+  database: NanoboardXDB,
   projectId: string,
 ): Promise<Map<string, SubtaskProgress>> {
   const { subtaskStats } = await getProjectTaskHierarchy(database, projectId);
@@ -210,7 +210,7 @@ export async function getProjectSubtaskStats(
  * (including archived parents), used by work-surface subtask badges.
  */
 export async function getProjectParentSummaries(
-  database: NanoboardDB,
+  database: NanoboardXDB,
   projectId: string,
 ): Promise<Map<string, ParentTaskSummary>> {
   const { parentSummaries } = await getProjectTaskHierarchy(
@@ -226,7 +226,7 @@ export async function getProjectParentSummaries(
  * Returns `[]` immediately if `taskId` is archived or already has subtasks.
  */
 export async function getEligibleParentCandidates(
-  database: NanoboardDB,
+  database: NanoboardXDB,
   projectId: string,
   taskId: string,
 ): Promise<Task[]> {
@@ -257,7 +257,7 @@ export async function getEligibleParentCandidates(
  * ordered by sequential `number` ascending.
  */
 export async function getEligibleSubtaskCandidates(
-  database: NanoboardDB,
+  database: NanoboardXDB,
   projectId: string,
   parentId: string,
 ): Promise<Task[]> {
@@ -295,7 +295,7 @@ export interface OpenTask extends Task {
  * Callers bucket the returned rows by due day.
  */
 export async function getOpenTasks(
-  database: NanoboardDB,
+  database: NanoboardXDB,
   from: DueDateString,
   to: DueDateString,
 ): Promise<OpenTask[]> {
@@ -390,7 +390,7 @@ function assertValidDateRange(
   }
 }
 
-async function requireTask(database: NanoboardDB, id: string): Promise<Task> {
+async function requireTask(database: NanoboardXDB, id: string): Promise<Task> {
   const task = await database.tasks.get(id);
   if (!task) {
     throw new Error("Task not found.");
@@ -399,7 +399,7 @@ async function requireTask(database: NanoboardDB, id: string): Promise<Task> {
 }
 
 async function assertValidParentLink(
-  database: NanoboardDB,
+  database: NanoboardXDB,
   {
     projectId,
     parentId,
@@ -438,7 +438,7 @@ async function assertValidParentLink(
 }
 
 async function nextColumnPosition(
-  database: NanoboardDB,
+  database: NanoboardXDB,
   projectId: string,
   columnId: string,
 ): Promise<number> {
@@ -476,7 +476,7 @@ export interface CreateTaskInput {
  * unreachable defense-in-depth. Returns the new task id.
  */
 export async function createTask(
-  database: NanoboardDB,
+  database: NanoboardXDB,
   input: CreateTaskInput,
 ): Promise<string> {
   const title = assertValidTitle(input.title);
@@ -569,7 +569,7 @@ export async function createTask(
 }
 
 export async function updateTaskTitle(
-  database: NanoboardDB,
+  database: NanoboardXDB,
   id: string,
   title: string,
 ): Promise<void> {
@@ -580,7 +580,7 @@ export async function updateTaskTitle(
 }
 
 export async function updateTaskDescription(
-  database: NanoboardDB,
+  database: NanoboardXDB,
   id: string,
   description: string,
 ): Promise<void> {
@@ -589,7 +589,7 @@ export async function updateTaskDescription(
 }
 
 export async function updateTaskPriority(
-  database: NanoboardDB,
+  database: NanoboardXDB,
   id: string,
   priority: TaskPriority,
 ): Promise<void> {
@@ -604,7 +604,7 @@ export async function updateTaskPriority(
  * on active subtasks even when the current parent is archived.
  */
 export async function setTaskParent(
-  database: NanoboardDB,
+  database: NanoboardXDB,
   taskId: string,
   parentId: string | null,
 ): Promise<void> {
@@ -669,7 +669,7 @@ export type TaskRescheduleMode = "move" | "resize-start" | "resize-end";
  * invalid/inverted stored dates.
  */
 export async function rescheduleTask(
-  database: NanoboardDB,
+  database: NanoboardXDB,
   id: string,
   mode: TaskRescheduleMode,
   dayDelta: number,
@@ -748,7 +748,7 @@ export async function rescheduleTask(
  * rejects a start after the task's current due date.
  */
 export async function updateTaskStartDate(
-  database: NanoboardDB,
+  database: NanoboardXDB,
   id: string,
   startDate: StartDateString | null,
 ): Promise<void> {
@@ -768,7 +768,7 @@ export async function updateTaskStartDate(
  * rejects a due before the task's current start date.
  */
 export async function updateTaskDueDate(
-  database: NanoboardDB,
+  database: NanoboardXDB,
   id: string,
   dueDate: DueDateString | null,
 ): Promise<void> {
@@ -800,7 +800,7 @@ export class ParentCompletionBlockedError extends Error {
 }
 
 async function assertParentCompletionAllowed(
-  database: NanoboardDB,
+  database: NanoboardXDB,
   projectId: string,
   transitions: { task: Task; destinationColumn: Column }[],
   columnsById: Map<string, Column>,
@@ -835,7 +835,7 @@ async function assertParentCompletionAllowed(
  * unknown slug, or blocked parent completion.
  */
 export async function moveTaskToColumn(
-  database: NanoboardDB,
+  database: NanoboardXDB,
   id: string,
   slug: ColumnSlug,
 ): Promise<void> {
@@ -886,7 +886,7 @@ export async function moveTaskToColumn(
  * historically unique. Throws on missing task.
  */
 export async function deleteTask(
-  database: NanoboardDB,
+  database: NanoboardXDB,
   id: string,
 ): Promise<void> {
   await database.transaction(
@@ -931,7 +931,7 @@ export interface ReorderItem {
  * project membership are enforced; the write is one transaction.
  */
 export async function reorderTasks(
-  database: NanoboardDB,
+  database: NanoboardXDB,
   projectId: string,
   items: ReorderItem[],
 ): Promise<void> {
@@ -1027,7 +1027,7 @@ export async function reorderTasks(
  * source.
  */
 export async function duplicateTask(
-  database: NanoboardDB,
+  database: NanoboardXDB,
   sourceId: string,
   title?: string,
 ): Promise<string> {

@@ -113,7 +113,7 @@ describe("serializePageToMarkdown", () => {
             { type: "text", text: ", and " },
             {
               type: "text",
-              text: "Nanoboard",
+              text: "Nanoboard X",
               marks: [
                 { type: "bold" },
                 { type: "link", attrs: { href: "https://example.com/a_(b)" } },
@@ -150,7 +150,7 @@ describe("serializePageToMarkdown", () => {
 
     expect(serializePageToMarkdown(doc)).toBe(
       [
-        "Hello **bold**, *italic*, ~~struck~~, ~~***all three***~~, `` inline `code` ``, and [**Nanoboard**](<https://example.com/a_(b)>).",
+        "Hello **bold**, *italic*, ~~struck~~, ~~***all three***~~, `` inline `code` ``, and [**Nanoboard X**](<https://example.com/a_(b)>).",
         " **spaced** [and *styled link*](https://example.com)",
       ].join("\n\n"),
     );
@@ -737,7 +737,7 @@ describe("serializePageToMarkdown", () => {
           type: "heading",
           attrs: { level: 1, textAlign: "left" },
           content: [
-            { type: "text", text: "Nanoboard Spec " },
+            { type: "text", text: "Nanoboard X Spec " },
             { type: "emoji", attrs: { name: "sparkles" } },
           ],
         },
@@ -880,7 +880,7 @@ describe("serializePageToMarkdown", () => {
       }),
     ).toBe(
       [
-        "# Nanoboard Spec ✨",
+        "# Nanoboard X Spec ✨",
         "> 💡 All data stays **local-first** in IndexedDB.",
         "- [x] Run [`pnpm test`](https://example.com/ci)\n- [ ] Ship v1",
         "| Budget |  |\n| --- | --- |\n| JS | <= 240 kB |",

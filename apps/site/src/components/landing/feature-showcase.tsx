@@ -20,7 +20,7 @@ export interface FeatureShowcaseTab {
   title: string;
   /** Concise explanation expanded when the tab is active */
   description: string;
-  /** Optional real Nanoboard keyboard shortcuts (ONLY `/`, `f`, `⌘B`, `⌘↵`) */
+  /** Optional real Nanoboard X keyboard shortcuts (ONLY `/`, `f`, `⌘B`, `⌘↵`) */
   keycaps?: readonly string[];
   /** Optional short monospace metadata badge */
   badge?: string;

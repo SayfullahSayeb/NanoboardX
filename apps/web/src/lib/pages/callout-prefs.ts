@@ -17,8 +17,8 @@ export const DEFAULT_CALLOUT_LOGO: PageLogo = {
 };
 
 export const CALLOUT_PREF_KEYS = {
-  logo: "nanoboard:pages:calloutLogo",
-  backgroundColor: "nanoboard:pages:calloutBackgroundColor",
+  logo: "nanoboard-x:pages:calloutLogo",
+  backgroundColor: "nanoboard-x:pages:calloutBackgroundColor",
 } as const;
 
 export type CalloutPrefsStorage = PageStorageLike;

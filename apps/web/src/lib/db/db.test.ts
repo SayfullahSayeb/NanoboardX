@@ -1,6 +1,6 @@
 import Dexie from "dexie";
 import { describe, expect, it } from "vitest";
-import { NanoboardDB } from "./db";
+import { NanoboardXDB } from "./db";
 import {
   createTestDb,
   makeTask,
@@ -10,11 +10,11 @@ import {
   TEST_PAGE_ASSET_BYTES,
 } from "./test-db";
 
-describe("NanoboardDB on fake-indexeddb", () => {
+describe("NanoboardXDB on fake-indexeddb", () => {
   it("opens the real schema on a fresh database and leaves it empty", async () => {
     const db = createTestDb();
 
-    expect(db).toBeInstanceOf(NanoboardDB);
+    expect(db).toBeInstanceOf(NanoboardXDB);
 
     await db.open();
 
@@ -156,7 +156,7 @@ describe("NanoboardDB on fake-indexeddb", () => {
   });
 
   it("upgrades v8 databases to v9 with indexed parentId and preserves existing rows without parentId", async () => {
-    const dbName = "nanoboard-v8-upgrade-test";
+    const dbName = "nanoboard-x-v8-upgrade-test";
     const legacyDb = new Dexie(dbName);
     legacyDb.version(8).stores({
       projects: "&id, slug, position",
@@ -177,7 +177,7 @@ describe("NanoboardDB on fake-indexeddb", () => {
     await legacyDb.table("tasks").add(makeTask({ id: "legacy-parent" }));
     await legacyDb.close();
 
-    const upgradedDb = new NanoboardDB(dbName);
+    const upgradedDb = new NanoboardXDB(dbName);
     await upgradedDb.open();
     expect(upgradedDb.verno).toBe(9);
     const parent = await upgradedDb.tasks.get("legacy-parent");

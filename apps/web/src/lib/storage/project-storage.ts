@@ -5,7 +5,7 @@
  * per-project UI state without importing feature bundles.
  */
 
-export const BOARD_FILTERS_STORAGE_PREFIX = "nanoboard:board-filters:";
+export const BOARD_FILTERS_STORAGE_PREFIX = "nanoboard-x:board-filters:";
 
 export interface StorageLike {
   readonly length: number;

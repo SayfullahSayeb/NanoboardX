@@ -1,4 +1,4 @@
-import type { NanoboardDB } from "./db";
+import type { NanoboardXDB } from "./db";
 import type { Page } from "./schema";
 
 /**
@@ -8,7 +8,7 @@ import type { Page } from "./schema";
  * and delete logic) into the initial app-shell bundle.
  */
 export function getPageMeta(
-  database: NanoboardDB,
+  database: NanoboardXDB,
   pageId: string,
 ): Promise<Page | undefined> {
   return database.pages.get(pageId);

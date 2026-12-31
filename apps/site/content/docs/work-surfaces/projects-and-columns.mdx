@@ -1,9 +1,9 @@
 ---
 title: Projects and columns
-description: Create, edit, and delete projects, configure project keys, and understand Nanoboard's five built-in columns.
+description: Create, edit, and delete projects, configure project keys, and understand Nanoboard X's five built-in columns.
 ---
 
-A **project** is the top-level container in Nanoboard. Each project owns its columns, tasks, labels, task resources, pages, and at most one whiteboard.
+A **project** is the top-level container in Nanoboard X. Each project owns its columns, tasks, labels, task resources, pages, and at most one whiteboard.
 
 Projects appear in the **Projects** list in the sidebar with a completion progress donut, and as cards on the **Home** screen.
 
@@ -25,20 +25,20 @@ Projects appear in the **Projects** list in the sidebar with a completion progre
   <Step>
     ### Review the project key
 
-    Nanoboard suggests an uppercase **Key** from the project name. Edit the key if you prefer a different prefix for task keys.
+    Nanoboard X suggests an uppercase **Key** from the project name. Edit the key if you prefer a different prefix for task keys.
 
   </Step>
   <Step>
     ### Save the project
 
-    Select **Create**. Nanoboard creates the project with five default columns and opens its Kanban board.
+    Select **Create**. Nanoboard X creates the project with five default columns and opens its Kanban board.
 
   </Step>
 </Steps>
 
 ## Project keys
 
-Every project has a **project key**, stored internally as `slug`. Nanoboard combines the project key with each task's sequential number to derive task keys such as `WR-1` or `MA-4`.
+Every project has a **project key**, stored internally as `slug`. Nanoboard X combines the project key with each task's sequential number to derive task keys such as `WR-1` or `MA-4`.
 
 A valid project key follows three rules:
 
@@ -46,7 +46,7 @@ A valid project key follows three rules:
 - It starts with a letter.
 - It is globally unique across all projects without regard to letter case.
 
-When you type a project name, Nanoboard suggests a key using the initials of multi-word names or the leading letters of a single word. If a name starts with a digit or contains no letters, the suggestion falls back to `PROJ`. While the **Key** field remains untouched, Nanoboard adds a numeric suffix such as `WR2` to avoid a collision with an existing project. If you edit the key manually and pick one that already exists, saving returns an error.
+When you type a project name, Nanoboard X suggests a key using the initials of multi-word names or the leading letters of a single word. If a name starts with a digit or contains no letters, the suggestion falls back to `PROJ`. While the **Key** field remains untouched, Nanoboard X adds a numeric suffix such as `WR2` to avoid a collision with an existing project. If you edit the key manually and pick one that already exists, saving returns an error.
 
 You can change a project key later in **Edit project**. Because task keys are derived on read rather than stored, every task key in that project updates immediately.
 
@@ -88,7 +88,7 @@ The `isFinal: true` flag on **Completed** controls three behaviors across the ap
 - Only tasks in **Completed** can be archived.
 
 <Callout type="info" title="Columns are fixed">
-  Nanoboard ships with these five default columns for every project. Creating,
+  Nanoboard X ships with these five default columns for every project. Creating,
   renaming, reordering, or deleting columns is not available in the interface.
 </Callout>
 

@@ -1,4 +1,4 @@
-# Contributing to nanoboard
+# Contributing to nanoboard X
 
 Thanks for your interest in contributing! This guide covers local setup, development commands, project conventions, and how to land a change.
 
@@ -14,8 +14,8 @@ corepack enable
 ## Getting started
 
 ```bash
-git clone https://github.com/ifelx74/nanoboard.git
-cd nanoboard
+git clone https://github.com/SayfullahSayeb/Nanoboard-X.git
+cd Nanoboard-X
 pnpm install
 ```
 
@@ -30,7 +30,7 @@ This starts the Vite dev server at [http://localhost:5173](http://localhost:5173
 The app is local-first: data lives in the browser's IndexedDB through Dexie. Fresh databases are seeded with a demo workspace so first-time visitors can explore the app. To wipe and reseed it from the browser console (dev server only), run:
 
 ```js
-await resetNanoboardToSeed();
+await resetNanoboardXToSeed();
 ```
 
 ## Commands
@@ -97,8 +97,8 @@ Every push to `main` is built and deployed automatically to Cloudflare Pages. Ma
 
 ## Reporting bugs and requesting features
 
-Open an issue at [issues](https://github.com/ifelx74/nanoboard/issues). Include a clear description, reproduction steps, and any relevant screenshots or console output.
+Open an issue at [issues](https://github.com/SayfullahSayeb/Nanoboard-X/issues). Include a clear description, reproduction steps, and any relevant screenshots or console output.
 
 ## License
 
-Nanoboard is released under the [MIT License](./LICENSE). By contributing, you agree that your contributions will be licensed under the same terms.
+Nanoboard X is released under the [MIT License](./LICENSE). By contributing, you agree that your contributions will be licensed under the same terms.

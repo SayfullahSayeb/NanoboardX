@@ -281,7 +281,7 @@ describe("demo seed rows", () => {
 
     const storage = createMemoryStorage({
       [boardFiltersStorageKey("project-1")]: JSON.stringify({ labels: ["a"] }),
-      "nanoboard-theme": "dark",
+      "nanoboard-x-theme": "dark",
     });
 
     await resetToSeed(db, { storage });
@@ -293,7 +293,7 @@ describe("demo seed rows", () => {
     expect(storage.entries.has(boardFiltersStorageKey("project-1"))).toBe(
       false,
     );
-    expect(storage.entries.get("nanoboard-theme")).toBe("dark");
+    expect(storage.entries.get("nanoboard-x-theme")).toBe("dark");
 
     // Saving a scene after reset must mint a fresh row rather than resurrecting `wb-stale`.
     await saveWhiteboardScene(db, "project-1", {

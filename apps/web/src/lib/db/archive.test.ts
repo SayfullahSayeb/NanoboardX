@@ -15,7 +15,7 @@ import {
 import { getProjectTaskLabels } from "./labels";
 import { getProjectStats, getProjectsStats } from "./projects";
 import { readProjectTransferSource } from "./transfer";
-import { NanoboardDB } from "./db";
+import { NanoboardXDB } from "./db";
 import {
   buildTestContents,
   createTestDb,
@@ -62,7 +62,7 @@ function buildArchiveContents(): TestDbContents {
 }
 
 describe("archive data layer", () => {
-  let db: NanoboardDB;
+  let db: NanoboardXDB;
 
   beforeEach(async () => {
     db = createTestDb();

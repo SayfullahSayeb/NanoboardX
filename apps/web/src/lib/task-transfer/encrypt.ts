@@ -57,7 +57,7 @@ export function readTaskTransferEnvelope(text: string): TaskTransferEnvelope {
   }
   if (envelope.version > TASK_TRANSFER_ENVELOPE_VERSION) {
     throw new Error(
-      "This task transfer was created by a newer version of nanoboard — update the app first.",
+      "This task transfer was created by a newer version of nanoboard X — update the app first.",
     );
   }
   if (envelope.version !== TASK_TRANSFER_ENVELOPE_VERSION) {

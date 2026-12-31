@@ -1,5 +1,5 @@
 import { createId } from "@paralleldrive/cuid2";
-import type { NanoboardDB } from "./db";
+import type { NanoboardXDB } from "./db";
 import type { Whiteboard } from "./schema";
 
 /**
@@ -22,9 +22,9 @@ interface RowIdentity {
   createdAt: number;
 }
 
-const rowIdentityByDb = new WeakMap<NanoboardDB, Map<string, RowIdentity>>();
+const rowIdentityByDb = new WeakMap<NanoboardXDB, Map<string, RowIdentity>>();
 
-function identityCacheFor(database: NanoboardDB): Map<string, RowIdentity> {
+function identityCacheFor(database: NanoboardXDB): Map<string, RowIdentity> {
   let cache = rowIdentityByDb.get(database);
   if (!cache) {
     cache = new Map();
@@ -34,7 +34,7 @@ function identityCacheFor(database: NanoboardDB): Map<string, RowIdentity> {
 }
 
 export async function getWhiteboard(
-  db: NanoboardDB,
+  db: NanoboardXDB,
   projectId: string,
 ): Promise<Whiteboard | undefined> {
   // The `&[projectId]` unique index guarantees at most one row per project.
@@ -49,12 +49,12 @@ export async function getWhiteboard(
 }
 
 /** Forgets a project's cached row identity in this database; call when its rows are deleted. */
-export function forgetWhiteboard(db: NanoboardDB, projectId: string): void {
+export function forgetWhiteboard(db: NanoboardXDB, projectId: string): void {
   rowIdentityByDb.get(db)?.delete(projectId);
 }
 
 /** Drops every cached whiteboard identity for this database (used on restore & reset). */
-export function clearWhiteboardCache(db: NanoboardDB): void {
+export function clearWhiteboardCache(db: NanoboardXDB): void {
   rowIdentityByDb.delete(db);
 }
 
@@ -66,7 +66,7 @@ export function clearWhiteboardCache(db: NanoboardDB): void {
  * save, so projects whose whiteboard was never drawn on store nothing.
  */
 export async function saveWhiteboardScene(
-  db: NanoboardDB,
+  db: NanoboardXDB,
   projectId: string,
   scene: Pick<Whiteboard, "elements" | "appState" | "files">,
 ): Promise<void> {

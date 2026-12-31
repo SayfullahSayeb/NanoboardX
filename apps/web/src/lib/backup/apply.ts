@@ -1,5 +1,5 @@
 import { dataUrlToBlob } from "@/lib/data-url";
-import type { NanoboardDB } from "@/lib/db/db";
+import type { NanoboardXDB } from "@/lib/db/db";
 import { clearWhiteboardCache } from "@/lib/db/whiteboards";
 import {
   clearAllProjectStorage,
@@ -30,7 +30,7 @@ import { assertValidBackupDocument } from "./validate";
 
 /**
  * Parse backup file text into a document. Rejects anything that isn't a
- * nanoboard backup — unparseable JSON, a foreign format identifier, a
+ * nanoboard X backup — unparseable JSON, a foreign format identifier, a
  * missing/shapeless tables map, a known table that isn't an array, or a row
  * failing its structural checks — before the caller ever touches the
  * database.
@@ -54,14 +54,14 @@ export function parseBackupDocument(text: string): BackupDocument {
       : null;
   if (!record || record.format !== BACKUP_FORMAT) {
     throw new Error(
-      "This doesn't look like a nanoboard backup — the format identifier is missing or wrong.",
+      "This doesn't look like a nanoboard X backup — the format identifier is missing or wrong.",
     );
   }
 
   const version = record.version;
   if (typeof version !== "number" || !Number.isInteger(version)) {
     throw new Error(
-      "This doesn't look like a valid nanoboard backup — no format version.",
+      "This doesn't look like a valid nanoboard X backup — no format version.",
     );
   }
 
@@ -73,7 +73,7 @@ export function parseBackupDocument(text: string): BackupDocument {
       : null;
   if (!rawTables) {
     throw new Error(
-      "This doesn't look like a valid nanoboard backup — no data tables.",
+      "This doesn't look like a valid nanoboard X backup — no data tables.",
     );
   }
 
@@ -145,7 +145,7 @@ export function backupTableCounts(
 
 /** Live row counts of the given database, keyed like backupTableCounts. */
 export async function readWorkspaceCounts(
-  db: NanoboardDB,
+  db: NanoboardXDB,
 ): Promise<Record<BackupTableName, number>> {
   const entries = await Promise.all(
     BACKUP_TABLES.map(async (name) => [name, await db.table(name).count()]),
@@ -170,7 +170,7 @@ export interface ApplyBackupOptions {
 }
 
 export async function applyBackupDocument(
-  db: NanoboardDB,
+  db: NanoboardXDB,
   document: BackupDocument,
   options?: ApplyBackupOptions,
 ): Promise<void> {

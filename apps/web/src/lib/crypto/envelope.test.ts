@@ -24,7 +24,7 @@ describe("sealBackupEnvelope", () => {
     expect(text.split("\n")).toHaveLength(1);
 
     const envelope = JSON.parse(text) as Record<string, unknown>;
-    expect(envelope.format).toBe("nanoboard-backup");
+    expect(envelope.format).toBe("nanoboard-x-backup");
     expect(envelope.version).toBe(2);
     expect(envelope.appVersion).toBe(HEADER.appVersion);
     expect(envelope.exportedAt).toBe(HEADER.exportedAt);
@@ -71,7 +71,7 @@ describe("sealTaskTransferEnvelope", () => {
     const text = await sealTaskTransferEnvelope(PAYLOAD, PASSPHRASE);
 
     const envelope = JSON.parse(text) as Record<string, unknown>;
-    expect(envelope.format).toBe("nanoboard-task-transfer");
+    expect(envelope.format).toBe("nanoboard-x-task-transfer");
     expect(envelope.version).toBe(1);
     expect(envelope).not.toHaveProperty("appVersion");
     expect(envelope).not.toHaveProperty("exportedAt");

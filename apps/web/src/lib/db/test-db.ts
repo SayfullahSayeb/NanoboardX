@@ -2,7 +2,7 @@
 // bundle never sees it; `pnpm build` merely typechecks it.
 //
 // How tests obtain database instances: call `createTestDb()`. It returns a
-// brand-new NanoboardDB running on fake-indexeddb (the global IndexedDB
+// brand-new NanoboardXDB running on fake-indexeddb (the global IndexedDB
 // replacement installed once by importing this module), with a unique
 // database name per call so tests never share stores or see each other's
 // rows. Tests must not import the `db` singleton from `./db` — data-layer
@@ -19,7 +19,7 @@ import "fake-indexeddb/auto";
 import Dexie from "dexie";
 import type { ExcalidrawElement } from "@excalidraw/excalidraw/element/types";
 import type { BinaryFiles } from "@excalidraw/excalidraw/types";
-import { NanoboardDB } from "./db";
+import { NanoboardXDB } from "./db";
 import type { StorageLike } from "../storage/project-storage";
 import {
   DEFAULT_PROJECT_ICON,
@@ -52,14 +52,14 @@ Dexie.dependencies.IDBKeyRange = globalThis.IDBKeyRange;
 let testDbCounter = 0;
 
 /**
- * A fresh, isolated NanoboardDB on fake-indexeddb, with its own unique
+ * A fresh, isolated NanoboardXDB on fake-indexeddb, with its own unique
  * database name. The connection opens lazily — on first use the full schema
  * (all migration versions) is created, exactly like a browser first boot.
  * A fresh database holds no rows: demo seeding is unregistered under
  * vitest (MODE=test, see db.ts).
  */
-export function createTestDb(): NanoboardDB {
-  return new NanoboardDB(`nanoboard-test-${++testDbCounter}`);
+export function createTestDb(): NanoboardXDB {
+  return new NanoboardXDB(`nanoboard-x-test-${++testDbCounter}`);
 }
 
 /** Fixed epoch for representative rows, so tests never depend on the clock. */
@@ -416,7 +416,7 @@ export function buildTestContents(now: number = TEST_NOW): TestDbContents {
  * given, regardless of prior writes.
  */
 export async function seedTestDb(
-  db: NanoboardDB,
+  db: NanoboardXDB,
   contents: TestDbContents = buildTestContents(),
 ): Promise<void> {
   await db.transaction(

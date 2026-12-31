@@ -1,5 +1,5 @@
 import type { JSONContent } from "@tiptap/core";
-import type { NanoboardDB } from "@/lib/db/db";
+import type { NanoboardXDB } from "@/lib/db/db";
 import { getPageAssets } from "@/lib/db/page-assets";
 import { triggerBlobDownload } from "@/lib/download";
 import { i18n } from "@/lib/i18n";
@@ -27,7 +27,7 @@ export type PageExportScope = "everything" | "no-images";
  * TipTap emoji nodes via the local Unicode emoji catalog.
  */
 export async function buildPageMarkdown(
-  database: NanoboardDB,
+  database: NanoboardXDB,
   pageId: string,
   contentJson: JSONContent | null | undefined,
   imageMode: PageMarkdownImageMode,
@@ -63,7 +63,7 @@ export async function buildPageMarkdown(
  * and omitting local binary blobs) with localized toast feedback.
  */
 export async function copyPageMarkdownToClipboard(
-  database: NanoboardDB,
+  database: NanoboardXDB,
   pageId: string,
   contentJson: JSONContent | null | undefined,
 ): Promise<boolean> {
@@ -98,7 +98,7 @@ export interface DownloadPageMarkdownInput {
  * sanitized page title.
  */
 export async function downloadPageMarkdown(
-  database: NanoboardDB,
+  database: NanoboardXDB,
   input: DownloadPageMarkdownInput,
 ): Promise<string> {
   const markdown = await buildPageMarkdown(

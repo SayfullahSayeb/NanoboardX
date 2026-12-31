@@ -57,8 +57,8 @@ describe("pages link validation and normalization", () => {
     expect(normalizeLinkHref("http://localhost:5173")).toBe(
       "http://localhost:5173",
     );
-    expect(normalizeLinkHref("https://nanoboard.local")).toBe(
-      "https://nanoboard.local",
+    expect(normalizeLinkHref("https://nanoboard-x.local")).toBe(
+      "https://nanoboard-x.local",
     );
     expect(normalizeLinkHref("mailto:hello@example.com")).toBe(
       "mailto:hello@example.com",

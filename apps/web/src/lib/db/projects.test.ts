@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { boardFiltersStorageKey } from "../storage/project-storage";
-import type { NanoboardDB } from "./db";
+import type { NanoboardXDB } from "./db";
 import {
   createProject,
   deleteProject,
@@ -24,7 +24,7 @@ import {
 import { getWhiteboard, saveWhiteboardScene } from "./whiteboards";
 
 describe("deleteProject cascade", () => {
-  let db: NanoboardDB;
+  let db: NanoboardXDB;
 
   beforeEach(async () => {
     db = createTestDb();
@@ -41,7 +41,7 @@ describe("deleteProject cascade", () => {
     const storage = createMemoryStorage({
       [key1]: JSON.stringify({ labels: ["label-1"] }),
       [key2]: JSON.stringify({ labels: ["label-2"] }),
-      "nanoboard-theme": "dark",
+      "nanoboard-x-theme": "dark",
     });
 
     await db.projects.add(
@@ -91,10 +91,10 @@ describe("deleteProject cascade", () => {
     // Per-project board filters are cleared; other projects & global prefs survive.
     expect(storage.entries.has(key1)).toBe(false);
     expect(storage.entries.has(key2)).toBe(true);
-    expect(storage.entries.get("nanoboard-theme")).toBe("dark");
+    expect(storage.entries.get("nanoboard-x-theme")).toBe("dark");
   });
 
-  it("isolates whiteboard row-identity cache per NanoboardDB instance", async () => {
+  it("isolates whiteboard row-identity cache per NanoboardXDB instance", async () => {
     const otherDb = createTestDb();
     try {
       await seedTestDb(otherDb, buildTestContents());
@@ -128,7 +128,7 @@ describe("deleteProject cascade", () => {
 });
 
 describe("project CRUD, ordering, and stats", () => {
-  let db: NanoboardDB;
+  let db: NanoboardXDB;
 
   beforeEach(() => {
     db = createTestDb();

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import type { NanoboardDB } from "./db";
+import type { NanoboardXDB } from "./db";
 import {
   createSticky,
   deleteSticky,
@@ -13,7 +13,7 @@ import {
 import { createTestDb, makeSticky } from "./test-db";
 
 describe("stickies persistence on fake-indexeddb", () => {
-  let db: NanoboardDB;
+  let db: NanoboardXDB;
 
   beforeEach(() => {
     db = createTestDb();

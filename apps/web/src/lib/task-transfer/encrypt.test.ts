@@ -72,7 +72,7 @@ describe("sealTaskTransferDocument", () => {
 
     expect(isTaskTransferEnvelope(text)).toBe(true);
     const envelope = readTaskTransferEnvelope(text);
-    expect(envelope.format).toBe("nanoboard-task-transfer");
+    expect(envelope.format).toBe("nanoboard-x-task-transfer");
     expect(envelope.version).toBe(1);
   });
 

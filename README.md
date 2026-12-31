@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="apps/web/public/pwa-192x192.png" alt="Nanoboard" width="52">
+  <img src="apps/web/public/pwa-192x192.png" alt="Nanoboard X" width="52">
 </p>
 
 <h4 align="center">
@@ -22,9 +22,9 @@
 <br />
 <p align="center">
   <a href="LICENSE">
-    <img alt="nanoboard is released under the MIT license." src="https://img.shields.io/badge/license-MIT-blue.svg?style=flat" /></a>
-  <a href="https://github.com/ifelx74/nanoboard/actions/workflows/deploy.yml">
-    <img alt="Deploy status" src="https://github.com/ifelx74/nanoboard/actions/workflows/deploy.yml/badge.svg" /></a>
+    <img alt="nanoboard X is released under the MIT license." src="https://img.shields.io/badge/license-MIT-blue.svg?style=flat" /></a>
+  <a href="https://github.com/SayfullahSayeb/Nanoboard-X/actions/workflows/deploy.yml">
+    <img alt="Deploy status" src="https://github.com/SayfullahSayeb/Nanoboard-X/actions/workflows/deploy.yml/badge.svg" /></a>
   <a href="#contributing">
     <img alt="PRs welcome!" src="https://img.shields.io/badge/PRs-welcome-brightgreen.svg?style=flat" /></a>
   <a href="#features">
@@ -37,7 +37,7 @@
 <div align="center">
   <figure>
     <a href="https://app.nanoboard.fyi" target="_blank" rel="noopener">
-      <img alt="nanoboard" src="apps/web/public/og-image.jpg" width="100%" />
+      <img alt="nanoboard-x" src="apps/web/public/og-image.jpg" width="100%" />
     </a>
     <figcaption>
       <p align="center">
@@ -49,7 +49,7 @@
 
 ## Features
 
-nanoboard supports:
+nanoboard X supports:
 
 - 🗂️&nbsp;Projects to organize your tasks.
 - 📋&nbsp;Kanban board with drag-and-drop task management.
@@ -65,7 +65,7 @@ nanoboard supports:
 
 ## Project structure
 
-nanoboard is a pnpm + Turborepo monorepo:
+nanoboard X is a pnpm + Turborepo monorepo:
 
 - `apps/web/` — the only app: React 19, Vite, TanStack Router, Tailwind CSS 4, PWA.
   - `src/routes/` — TanStack Router file-based routes.
@@ -89,8 +89,8 @@ nanoboard is a pnpm + Turborepo monorepo:
 
 ## Contributing
 
-See [CONTRIBUTING.md](./CONTRIBUTING.md) for local setup, development commands, project guidelines, and how to submit a pull request. For bugs and feature requests, [open an issue](https://github.com/ifelx74/nanoboard/issues).
+See [CONTRIBUTING.md](./CONTRIBUTING.md) for local setup, development commands, project guidelines, and how to submit a pull request. For bugs and feature requests, [open an issue](https://github.com/SayfullahSayeb/Nanoboard-X/issues).
 
 ## License
 
-nanoboard is released under the [MIT license](LICENSE).
+nanoboard X is released under the [MIT license](LICENSE).

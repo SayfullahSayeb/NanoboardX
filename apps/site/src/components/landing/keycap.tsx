@@ -14,7 +14,7 @@ const SIZE_CLASSES: Record<NonNullable<KeycapProps["size"]>, string> = {
 
 /**
  * Tactile monospace keyboard keycap primitive.
- * Only use for real Nanoboard shortcuts: `/`, `f`, `⌘B`, `⌘↵`.
+ * Only use for real Nanoboard X shortcuts: `/`, `f`, `⌘B`, `⌘↵`.
  */
 export function Keycap({ children, size = "sm", className }: KeycapProps) {
   return (

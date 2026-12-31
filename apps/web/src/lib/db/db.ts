@@ -15,7 +15,7 @@ import type {
 } from "./schema";
 import { buildDefaultLabels, seedDatabase } from "./seed";
 
-export class NanoboardDB extends Dexie {
+export class NanoboardXDB extends Dexie {
   projects!: Table<Project, string>;
   columns!: Table<Column, string>;
   tasks!: Table<Task, string>;
@@ -29,7 +29,7 @@ export class NanoboardDB extends Dexie {
   pageContents!: Table<PageContent, string>;
   pageAssets!: Table<PageAsset, string>;
 
-  constructor(name = "nanoboard") {
+  constructor(name = "nanoboard-x") {
     super(name);
     // v2: per-project task numbers are store-enforced unique and column
     // contents carry an ordered compound index, so position allocation and
@@ -175,4 +175,4 @@ export class NanoboardDB extends Dexie {
   }
 }
 
-export const db = new NanoboardDB();
+export const db = new NanoboardXDB();

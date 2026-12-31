@@ -1,6 +1,6 @@
-# nanoboard — Context
+# nanoboard X — Context
 
-nanoboard is a minimalist, local-first space for tasks: kanban board, list,
+nanoboard X is a minimalist, local-first space for tasks: kanban board, list,
 calendar, and timeline views, an Excalidraw whiteboard, and sticky notes. There is no
 server — all data lives in the browser's IndexedDB via Dexie. This file is
 the glossary for the domain; use these terms (not synonyms) in issues, specs,
@@ -104,9 +104,9 @@ here rather than to invent new language.
 
 - **Demo workspace** — the seed content fresh databases start with. Not an
   entity; seeded rows are indistinguishable from user-created ones. Wiped
-  and reseeded in dev via `resetNanoboardToSeed()`.
+  and reseeded in dev via `resetNanoboardXToSeed()`.
 - **Backup** — a **whole-workspace backup**: a self-describing JSON envelope
-  (`format: "nanoboard-backup"`, versioned) with raw rows verbatim. Restore
+  (`format: "nanoboard-x-backup"`, versioned) with raw rows verbatim. Restore
   replaces everything, after a preview. For the user's own safekeeping.
 - **Task transfer** — **Export/Import tasks** per project. Kaneo-compatible
   JSON interchange format; append-only, per-task outcomes, Markdown ↔ HTML
@@ -130,7 +130,7 @@ here rather than to invent new language.
   "whole-workspace backup" and "demo workspace" (adjectives). No workspace,
   auth, account, login, user, session, or role concepts exist.
 - **Sync** — explicitly out of scope. Backup is a manual snapshot, not sync.
-- **Server / cloud / backend / API** — nanoboard is local-first; "the browser
+- **Server / cloud / backend / API** — nanoboard X is local-first; "the browser
   is the database".
 - **Encryption** — encrypted import/export is specced but **not
   implemented**; zero crypto code exists. Don't treat it as a feature.

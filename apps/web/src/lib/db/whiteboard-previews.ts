@@ -1,4 +1,4 @@
-import type { NanoboardDB } from "./db";
+import type { NanoboardXDB } from "./db";
 import type { Project, WhiteboardPreview } from "./schema";
 
 /**
@@ -17,7 +17,7 @@ import type { Project, WhiteboardPreview } from "./schema";
 
 /** Reads a project's preview row, if it has one. */
 export async function getWhiteboardPreview(
-  db: NanoboardDB,
+  db: NanoboardXDB,
   projectId: string,
 ): Promise<WhiteboardPreview | undefined> {
   return db.whiteboardPreviews.get(projectId);
@@ -30,7 +30,7 @@ export async function getWhiteboardPreview(
  * thumbnail is stored for the row.
  */
 export async function saveWhiteboardPreview(
-  db: NanoboardDB,
+  db: NanoboardXDB,
   projectId: string,
   dataUrl: string,
 ): Promise<void> {
@@ -46,7 +46,7 @@ export async function saveWhiteboardPreview(
  * is the ordinary case for projects whose whiteboard was never drawn on.
  */
 export async function deleteWhiteboardPreview(
-  db: NanoboardDB,
+  db: NanoboardXDB,
   projectId: string,
 ): Promise<void> {
   await db.whiteboardPreviews.delete(projectId);
@@ -86,7 +86,7 @@ function sortGalleryEntries(
  * observed: edits, deletions, and renames all re-run it.
  */
 export async function listWhiteboardGallery(
-  db: NanoboardDB,
+  db: NanoboardXDB,
 ): Promise<WhiteboardGalleryEntry[]> {
   const previews = await db.whiteboardPreviews.toArray();
   const projects = await db.projects.bulkGet(
@@ -123,7 +123,7 @@ export interface WhiteboardGalleryData {
  * reorders, and renames all propagate reactively.
  */
 export async function listWhiteboardGalleryData(
-  db: NanoboardDB,
+  db: NanoboardXDB,
 ): Promise<WhiteboardGalleryData> {
   const [previews, projects] = await Promise.all([
     db.whiteboardPreviews.toArray(),

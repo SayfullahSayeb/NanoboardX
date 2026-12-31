@@ -1,5 +1,5 @@
 import { createId } from "@paralleldrive/cuid2";
-import type { NanoboardDB } from "./db";
+import type { NanoboardXDB } from "./db";
 import type { PageAsset } from "./schema";
 import { extractAssetIds } from "../pages/document";
 import {
@@ -24,7 +24,7 @@ export interface SavePageAssetInput {
  * missing or cross-project pages without writing any rows.
  */
 export async function savePageAsset(
-  database: NanoboardDB,
+  database: NanoboardXDB,
   input: SavePageAssetInput,
 ): Promise<PageAsset> {
   const effectiveMime = input.mimeType || input.blob.type;
@@ -67,7 +67,7 @@ export async function savePageAsset(
 
 /** Reads a single `PageAsset` row by primary key. */
 export function getPageAsset(
-  database: NanoboardDB,
+  database: NanoboardXDB,
   assetId: string,
 ): Promise<PageAsset | undefined> {
   return database.pageAssets.get(assetId);
@@ -78,7 +78,7 @@ export function getPageAsset(
  * `createdAt` ascending (tie-broken by `id`).
  */
 export async function getPageAssets(
-  database: NanoboardDB,
+  database: NanoboardXDB,
   pageId: string,
 ): Promise<PageAsset[]> {
   const rows = await database.pageAssets
@@ -105,7 +105,7 @@ export interface PruneOrphanPageAssetsOptions {
  * of deleted orphan assets.
  */
 export async function pruneOrphanPageAssets(
-  database: NanoboardDB,
+  database: NanoboardXDB,
   pageId: string,
   options?: PruneOrphanPageAssetsOptions,
 ): Promise<string[]> {

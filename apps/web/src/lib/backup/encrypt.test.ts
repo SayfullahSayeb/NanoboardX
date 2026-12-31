@@ -40,9 +40,9 @@ describe("sealBackupDocument", () => {
     // The header is readable without the passphrase: restore can validate
     // and identify the file at the picker step.
     const envelope = parseEnvelope(text);
-    expect(envelope.format).toBe("nanoboard-backup");
+    expect(envelope.format).toBe("nanoboard-x-backup");
     expect(envelope.version).toBe(2);
-    if (envelope.format !== "nanoboard-backup") {
+    if (envelope.format !== "nanoboard-x-backup") {
       throw new Error("expected a backup envelope");
     }
     expect(envelope.appVersion).toBe(__APP_VERSION__);
@@ -99,7 +99,7 @@ describe("sealBackupDocument", () => {
 describe("serializeBackupDocument (unencrypted opt-out)", () => {
   it("pins the exact v1 bytes for a fixed document fixture", () => {
     const fixture: BackupDocument = {
-      format: "nanoboard-backup",
+      format: "nanoboard-x-backup",
       version: 1,
       appVersion: "1.2.3",
       exportedAt: "2026-11-14T12:00:00.000Z",
@@ -134,7 +134,7 @@ describe("serializeBackupDocument (unencrypted opt-out)", () => {
     // this literal is the contract, written out — not derived from the
     // implementation's serializer.
     expect(serializeBackupDocument(fixture)).toBe(
-      '{"format":"nanoboard-backup","version":1,"appVersion":"1.2.3","exportedAt":"2026-11-14T12:00:00.000Z","tables":{"projects":[{"id":"p1","name":"Test project","slug":"test-project","icon":"folder","position":1024,"lastTaskNumber":7,"createdAt":1700000000000,"updatedAt":1700000001000}],"columns":[],"tasks":[],"labels":[],"taskLabels":[],"taskResources":[],"stickies":[],"whiteboards":[],"whiteboardPreviews":[],"pages":[],"pageContents":[],"pageAssets":[]}}',
+      '{"format":"nanoboard-x-backup","version":1,"appVersion":"1.2.3","exportedAt":"2026-11-14T12:00:00.000Z","tables":{"projects":[{"id":"p1","name":"Test project","slug":"test-project","icon":"folder","position":1024,"lastTaskNumber":7,"createdAt":1700000000000,"updatedAt":1700000001000}],"columns":[],"tasks":[],"labels":[],"taskLabels":[],"taskResources":[],"stickies":[],"whiteboards":[],"whiteboardPreviews":[],"pages":[],"pageContents":[],"pageAssets":[]}}',
     );
   });
 });

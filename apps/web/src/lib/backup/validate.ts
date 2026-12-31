@@ -196,7 +196,7 @@ export function assertSupportedBackupVersion(document: {
 }): void {
   if (document.version > BACKUP_MAX_RESTORABLE_VERSION) {
     throw new Error(
-      "This backup was made by a newer version of nanoboard — update the app first, then restore.",
+      "This backup was made by a newer version of nanoboard X — update the app first, then restore.",
     );
   }
 }

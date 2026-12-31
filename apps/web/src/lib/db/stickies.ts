@@ -1,5 +1,5 @@
 import { createId } from "@paralleldrive/cuid2";
-import type { NanoboardDB } from "./db";
+import type { NanoboardXDB } from "./db";
 import type { Sticky, StickyColorKey } from "./schema";
 import { STICKY_COLORS } from "./schema";
 
@@ -30,7 +30,7 @@ export function isStickyEmpty(content?: string): boolean {
   return stickyTextContent(content).trim() === "";
 }
 
-export async function getStickies(database: NanoboardDB): Promise<Sticky[]> {
+export async function getStickies(database: NanoboardXDB): Promise<Sticky[]> {
   return database.stickies.orderBy("position").toArray();
 }
 
@@ -41,7 +41,7 @@ export class EmptyStickyExistsError extends Error {
   }
 }
 
-export async function createSticky(database: NanoboardDB): Promise<Sticky> {
+export async function createSticky(database: NanoboardXDB): Promise<Sticky> {
   const stickies = await database.stickies.orderBy("position").toArray();
   const newestSticky = stickies[0];
 
@@ -66,7 +66,7 @@ export async function createSticky(database: NanoboardDB): Promise<Sticky> {
 }
 
 export async function updateSticky(
-  database: NanoboardDB,
+  database: NanoboardXDB,
   id: string,
   updates: Partial<Omit<Sticky, "id" | "createdAt">>,
 ): Promise<void> {
@@ -77,14 +77,14 @@ export async function updateSticky(
 }
 
 export async function deleteSticky(
-  database: NanoboardDB,
+  database: NanoboardXDB,
   id: string,
 ): Promise<void> {
   await database.stickies.delete(id);
 }
 
 export async function reorderStickies(
-  database: NanoboardDB,
+  database: NanoboardXDB,
   activeId: string,
   overId: string,
 ): Promise<void> {

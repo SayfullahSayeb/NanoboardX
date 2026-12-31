@@ -33,7 +33,7 @@ describe("createBackupDocument", () => {
 
     const document = await createBackupDocument(db);
 
-    expect(document.format).toBe("nanoboard-backup");
+    expect(document.format).toBe("nanoboard-x-backup");
     expect(document.version).toBe(1);
     // The app's own version constant, injected at build time.
     expect(document.appVersion).toBe(__APP_VERSION__);
@@ -74,7 +74,7 @@ describe("createBackupDocument", () => {
 
     const document = await createBackupDocument(db);
 
-    expect(document.format).toBe("nanoboard-backup");
+    expect(document.format).toBe("nanoboard-x-backup");
     expect(document.version).toBe(1);
     expect(Object.keys(document.tables).sort()).toHaveLength(12);
     for (const rows of Object.values(document.tables)) {

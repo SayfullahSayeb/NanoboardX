@@ -9,7 +9,7 @@ import {
 
 const sampleProject = {
   id: "proj-1",
-  name: "Nanoboard",
+  name: "Nanoboard X",
   slug: "NANO",
   icon: "Layout",
   description: "Local-first space",
@@ -19,7 +19,7 @@ describe("general settings form model", () => {
   it("hydrates a clean draft from a project and defaults missing description to empty", () => {
     const draft = draftFromProject(sampleProject);
     expect(draft).toEqual({
-      name: "Nanoboard",
+      name: "Nanoboard X",
       slug: "NANO",
       icon: "Layout",
       description: "Local-first space",
@@ -39,7 +39,7 @@ describe("general settings form model", () => {
 
   it("ignores surrounding whitespace and lowercase slug differences that normalize identically", () => {
     const draft = {
-      name: "  Nanoboard  ",
+      name: "  Nanoboard X  ",
       slug: " nano ",
       icon: "Layout",
       description: "  Local-first space  ",
@@ -51,7 +51,7 @@ describe("general settings form model", () => {
   it("marks draft dirty and saveable when any general detail changes", () => {
     const renamed = {
       ...draftFromProject(sampleProject),
-      name: "Nanoboard v2",
+      name: "Nanoboard X v2",
     };
     expect(isGeneralDraftDirty(sampleProject, renamed)).toBe(true);
     expect(canSaveGeneralDraft(sampleProject, renamed)).toBe(true);
@@ -83,7 +83,7 @@ describe("general settings form model", () => {
     const base = generalSnapshotKey(sampleProject);
     expect(generalSnapshotKey({ ...sampleProject })).toBe(base);
     expect(
-      generalSnapshotKey({ ...sampleProject, name: "Nanoboard v2" }),
+      generalSnapshotKey({ ...sampleProject, name: "Nanoboard X v2" }),
     ).not.toBe(base);
     expect(generalSnapshotKey({ ...sampleProject, id: "proj-2" })).not.toBe(
       base,

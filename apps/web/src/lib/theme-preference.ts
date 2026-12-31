@@ -10,7 +10,7 @@
 export type Theme = "light" | "dark" | "system";
 
 /** zustand persist storage key for the theme store envelope. */
-export const THEME_STORAGE_KEY = "nanoboard-theme";
+export const THEME_STORAGE_KEY = "nanoboard-x-theme";
 
 export function isTheme(value: unknown): value is Theme {
   return value === "light" || value === "dark";

@@ -14,7 +14,7 @@ import type {
 } from "@/lib/db/schema";
 
 /** Self-describing format identifier carried by every backup file. */
-export const BACKUP_FORMAT = "nanoboard-backup";
+export const BACKUP_FORMAT = "nanoboard-x-backup";
 
 /** Current plain-file backup format version; bumped only alongside a migration contract. The "save unencrypted" export path writes this version, forever. */
 export const BACKUP_FORMAT_VERSION = 1;

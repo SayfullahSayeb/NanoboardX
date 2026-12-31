@@ -135,10 +135,10 @@ describe("parseBackupDocument", () => {
     );
   });
 
-  it("rejects JSON without the nanoboard backup format identifier", () => {
-    expect(() => parseBackupDocument('{"foo": 1}')).toThrow(/nanoboard backup/);
+  it("rejects JSON without the nanoboard X backup format identifier", () => {
+    expect(() => parseBackupDocument('{"foo": 1}')).toThrow(/nanoboard X backup/);
     expect(() => parseBackupDocument('{"format": "other-app"}')).toThrow(
-      /nanoboard backup/,
+      /nanoboard X backup/,
     );
   });
 
@@ -156,7 +156,7 @@ describe("parseBackupDocument", () => {
   it("tolerates a file missing known tables and ignores unknown ones", () => {
     const parsed = parseBackupDocument(
       JSON.stringify({
-        format: "nanoboard-backup",
+        format: "nanoboard-x-backup",
         version: 1,
         tables: {
           projects: [],
@@ -209,7 +209,7 @@ describe("parseBackupDocument", () => {
   ])("rejects %s instead of reading it as empty", (_label, tables, message) => {
     expect(() =>
       parseBackupDocument(
-        JSON.stringify({ format: "nanoboard-backup", version: 1, tables }),
+        JSON.stringify({ format: "nanoboard-x-backup", version: 1, tables }),
       ),
     ).toThrow(message);
   });
@@ -217,7 +217,7 @@ describe("parseBackupDocument", () => {
   it("rejects a non-integer format version", () => {
     expect(() =>
       parseBackupDocument(
-        JSON.stringify({ format: "nanoboard-backup", version: Number.NaN }),
+        JSON.stringify({ format: "nanoboard-x-backup", version: Number.NaN }),
       ),
     ).toThrow(/no format version/);
   });
@@ -672,7 +672,7 @@ describe("applyBackupDocument", () => {
 
   it("restores an empty backup into a populated app, wiping it", async () => {
     const empty = parseBackupDocument(
-      JSON.stringify({ format: "nanoboard-backup", version: 1, tables: {} }),
+      JSON.stringify({ format: "nanoboard-x-backup", version: 1, tables: {} }),
     );
 
     const target = createTestDb();
@@ -779,7 +779,7 @@ describe("applyBackupDocument", () => {
       [boardFiltersStorageKey("project-extra")]: JSON.stringify({
         labels: ["x"],
       }),
-      "nanoboard-theme": "dark",
+      "nanoboard-x-theme": "dark",
     });
 
     await applyBackupDocument(target, document, { storage });
@@ -788,7 +788,7 @@ describe("applyBackupDocument", () => {
     expect(storage.entries.has(boardFiltersStorageKey("project-extra"))).toBe(
       false,
     );
-    expect(storage.entries.get("nanoboard-theme")).toBe("dark");
+    expect(storage.entries.get("nanoboard-x-theme")).toBe("dark");
 
     // Saving a whiteboard scene after restore must NOT resurrect `stale-wb-id`.
     await saveWhiteboardScene(target, "project-1", {

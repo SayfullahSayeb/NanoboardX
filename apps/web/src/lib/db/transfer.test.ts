@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { planTaskImport } from "../task-transfer/import";
 import { buildTaskTransferDocument } from "../task-transfer/export";
 import { getProjectColumns } from "./tasks";
-import { NanoboardDB } from "./db";
+import { NanoboardXDB } from "./db";
 import { importProjectTasks, readProjectTransferSource } from "./transfer";
 import {
   buildTestContents,
@@ -17,7 +17,7 @@ const ARCHIVED_ISO = "2026-03-01T10:00:00.000Z";
 const ARCHIVED_MS = Date.parse(ARCHIVED_ISO);
 
 describe("importProjectTasks archivedAt", () => {
-  let db: NanoboardDB;
+  let db: NanoboardXDB;
 
   beforeEach(async () => {
     db = createTestDb();
