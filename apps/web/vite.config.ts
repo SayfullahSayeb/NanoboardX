@@ -9,9 +9,11 @@ import pkg from "./package.json";
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, import.meta.dirname, "");
 
-  // Production builds are served from the GitHub Pages project site:
-  // https://sayfullahsayeb.github.io/NanoboardX/ - dev and tests stay at "/".
-  const base = mode === "production" ? "/NanoboardX/" : "/";
+  // Deployed to Cloudflare Pages at the domain root:
+  // https://nanoboardx.pages.dev/ - every mode is served from "/". Kept as a
+  // variable so the PWA manifest, router and asset URLs stay base-aware if a
+  // subpath is ever needed again.
+  const base = "/";
 
   return {
     base,

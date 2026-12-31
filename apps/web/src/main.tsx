@@ -13,8 +13,8 @@ import { Toaster } from "@/components/ui/toast";
 import { routeTree } from "./routeTree.gen";
 
 // TanStack Router strips this basepath from location.pathname and prepends it
-// to every Link/navigate target. "/" in dev/test, "/NanoboardX" in the
-// production build (Vite's base with the trailing slash removed).
+// to every Link/navigate target. Derived from Vite's base ("/" on Cloudflare
+// Pages, or e.g. "/NanoboardX" if a subpath base is configured later).
 const basepath = import.meta.env.BASE_URL.replace(/\/$/, "") || "/";
 
 const router = createRouter({

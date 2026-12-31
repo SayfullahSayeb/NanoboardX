@@ -11,7 +11,7 @@ describe("shouldShowDomainMigrationBanner", () => {
   });
 
   it("hides on the new domain, localhost, and self-hosted origins", () => {
-    expect(shouldShowDomainMigrationBanner("sayfullahsayeb.github.io")).toBe(false);
+    expect(shouldShowDomainMigrationBanner("nanoboardx.pages.dev")).toBe(false);
     expect(shouldShowDomainMigrationBanner("example.com")).toBe(false);
     expect(shouldShowDomainMigrationBanner("localhost")).toBe(false);
     expect(shouldShowDomainMigrationBanner("127.0.0.1")).toBe(false);

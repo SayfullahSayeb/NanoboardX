@@ -1,5 +1,5 @@
 export const LEGACY_APP_HOST = "nanoboard.pages.dev";
-export const NEW_APP_URL = "https://sayfullahsayeb.github.io/NanoboardX/";
+export const NEW_APP_URL = "https://nanoboardx.pages.dev/";
 export const DOMAIN_MIGRATION_DISMISS_KEY =
   "nanoboard-x:domain-migration-dismissed";
 

@@ -7,7 +7,7 @@ import fumadocs, { serializeSitemap } from "@fumadocs/astro";
 export default defineConfig({
   site:
     process.env.PUBLIC_SITE_URL ||
-    "https://sayfullahsayeb.github.io/NanoboardX",
+    "https://nanoboardx.pages.dev",
   output: "static",
   integrations: [
     react(),

@@ -4,7 +4,7 @@
 
 <h4 align="center">
   <a href="https://github.com/SayfullahSayeb/NanoboardX">GitHub &amp; Docs</a> |
-  <a href="https://sayfullahsayeb.github.io/NanoboardX/">Open the app</a> |
+  <a href="https://nanoboardx.pages.dev/">Open the app</a> |
   <a href="#features">Features</a> |
   <a href="#project-structure">Project structure</a> |
   <a href="#built-with">Built with</a> |
@@ -36,7 +36,7 @@
 
 <div align="center">
   <figure>
-    <a href="https://sayfullahsayeb.github.io/NanoboardX/" target="_blank" rel="noopener">
+    <a href="https://nanoboardx.pages.dev/" target="_blank" rel="noopener">
       <img alt="nanoboard-x" src="apps/web/public/og-image.jpg" width="100%" />
     </a>
     <figcaption>

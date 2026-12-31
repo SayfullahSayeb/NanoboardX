@@ -11,10 +11,10 @@ export const siteConfig = {
     "NanoboardX — local-first Kanban board, timeline, whiteboard, pages, and sticky notes stored in your browser",
   siteUrl:
     import.meta.env.PUBLIC_SITE_URL ||
-    "https://sayfullahsayeb.github.io/NanoboardX",
+    "https://nanoboardx.pages.dev",
   appUrl:
     import.meta.env.PUBLIC_APP_URL ||
-    "https://sayfullahsayeb.github.io/NanoboardX/",
+    "https://nanoboardx.pages.dev/",
   githubUrl,
   githubIssuesUrl: `${githubUrl}/issues`,
   githubLicenseUrl: `${githubUrl}/blob/main/LICENSE`,
