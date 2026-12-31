@@ -50,6 +50,7 @@ import { getPriorityIcon } from "@/lib/priority";
 import { taskKey } from "@/lib/task-key";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
+import { useMask, usePrivacyHidden } from "@/store/privacy";
 import { SectionAddButton } from "./sections/section-add-button";
 import { SectionHeader } from "./sections/section-header";
 import { sectionRowClass } from "./sections/section-row-class";
@@ -84,6 +85,8 @@ export default function TaskSubtasks({
   onSelectTask: (taskId: string) => void;
 }) {
   const { t } = useTranslation("task");
+  const hidden = usePrivacyHidden();
+  const mask = useMask();
   const priorityNames: Record<TaskPriority, string> = {
     "no-priority": t("priority.noPriority"),
     low: t("priority.low"),
@@ -131,7 +134,7 @@ export default function TaskSubtasks({
   }, [quickAddOpen]);
 
   function handleToggleQuickAdd() {
-    if (disabled) return;
+    if (disabled || hidden) return;
     setQuickAddOpen((prev) => {
       const next = !prev;
       if (next) {
@@ -145,7 +148,7 @@ export default function TaskSubtasks({
 
   async function handleQuickAddSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (creating || disabled) return;
+    if (creating || disabled || hidden) return;
 
     const trimmed = quickAddTitle.trim();
     if (trimmed.length === 0) {
@@ -209,7 +212,7 @@ export default function TaskSubtasks({
   }
 
   async function handleDetach(subtaskId: string) {
-    if (detachingId || disabled) return;
+    if (detachingId || disabled || hidden) return;
     setDetachingId(subtaskId);
     try {
       await setTaskParent(db, subtaskId, null);
@@ -264,7 +267,7 @@ export default function TaskSubtasks({
               )
             }
             action={
-              !disabled && (
+              !disabled && !hidden && (
                 <div className="flex items-center gap-1">
                   <TaskParentPicker
                     mode="subtask"
@@ -328,7 +331,7 @@ export default function TaskSubtasks({
                               type="button"
                               disabled={disabled || subtaskArchived}
                               aria-label={t("subtasks.changeColumn", {
-                                title: subtask.title,
+                                title: mask(subtask.title),
                               })}
                               className="flex size-6 shrink-0 items-center justify-center rounded-md outline-none transition-colors hover:bg-background/60 focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-default disabled:opacity-60"
                             >
@@ -337,7 +340,7 @@ export default function TaskSubtasks({
                           </TaskColumnPopover>
 
                           <span className="shrink-0 font-mono text-xs text-muted-foreground/80">
-                            {taskKey(projectSlug, subtask.number)}
+                            {mask(taskKey(projectSlug, subtask.number))}
                           </span>
 
                           <button
@@ -350,7 +353,7 @@ export default function TaskSubtasks({
                                 : "text-foreground/90 hover:text-foreground",
                             )}
                           >
-                            {subtask.title}
+                            {mask(subtask.title)}
                           </button>
 
                           {subtaskArchived && (
@@ -394,7 +397,7 @@ export default function TaskSubtasks({
                             </span>
                           )}
 
-                          {!disabled && (
+                          {!disabled && !hidden && (
                             <DropdownMenu>
                               <DropdownMenuTrigger
                                 render={
@@ -449,7 +452,7 @@ export default function TaskSubtasks({
                   )
                 )}
 
-                {quickAddOpen && !disabled && (
+                {quickAddOpen && !disabled && !hidden && (
                   <form
                     onSubmit={(event) => void handleQuickAddSubmit(event)}
                     className="px-1 pt-0.5"
@@ -478,14 +481,14 @@ export default function TaskSubtasks({
         </section>
       </Collapsible>
 
-      {deleteTarget && (
+      {deleteTarget && !hidden && (
         <TaskDeleteDialog
           open
           onOpenChange={(open) => {
             if (!open) setDeleteTarget(null);
           }}
           taskId={deleteTarget.id}
-          taskTitle={deleteTarget.title}
+          taskTitle={mask(deleteTarget.title)}
           onDeleted={() => setDeleteTarget(null)}
         />
       )}

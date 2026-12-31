@@ -13,6 +13,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
+import { usePrivacyHidden } from "@/store/privacy";
 
 export interface PopoverOption {
   key: string;
@@ -39,7 +40,10 @@ export default function TaskOptionPopover({
   align?: "start" | "center" | "end";
   children: React.ReactNode;
 }) {
+  const hidden = usePrivacyHidden();
   const [open, setOpen] = useState(false);
+
+  if (hidden) return <>{children}</>;
 
   return (
     <Popover open={open} onOpenChange={setOpen}>

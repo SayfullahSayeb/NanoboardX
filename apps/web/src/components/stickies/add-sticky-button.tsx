@@ -2,6 +2,7 @@ import { Loader2, Plus } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { usePrivacyHidden } from "@/store/privacy";
 
 type Props = {
   onClick: () => void;
@@ -15,10 +16,13 @@ export function AddStickyButton({
   className,
 }: Props) {
   const { t } = useTranslation("stickies");
+  const hidden = usePrivacyHidden();
   return (
     <Button
-      onClick={onClick}
-      disabled={isCreating}
+      onClick={() => {
+        if (!hidden) onClick();
+      }}
+      disabled={isCreating || hidden}
       size="sm"
       className={cn("gap-1.5", className)}
     >

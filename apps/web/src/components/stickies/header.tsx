@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import Stickies from "@/icons/stickies";
 import { SidebarTriggerHeader } from "../common/sidebar-trigger-header";
 import Layout from "../common/layout";
+import { usePrivacyHidden } from "@/store/privacy";
 import { StickySearch } from "./sticky-search";
 
 type Props = {
@@ -20,6 +21,7 @@ export function StickyHeader({
   isCreating,
 }: Props) {
   const { t } = useTranslation("stickies");
+  const hidden = usePrivacyHidden();
   return (
     <Layout.Header>
       <div className="flex w-full items-center justify-between">
@@ -35,7 +37,12 @@ export function StickyHeader({
 
         <div className="flex items-center gap-2">
           <StickySearch value={searchQuery} onChange={onSearchChange} />
-          <Button onClick={onAddSticky} disabled={isCreating}>
+          <Button
+            onClick={() => {
+              if (!hidden) onAddSticky();
+            }}
+            disabled={isCreating || hidden}
+          >
             {isCreating && <Loader2 className="size-3.5 animate-spin" />}
             <span>{t("addSticky")}</span>
           </Button>

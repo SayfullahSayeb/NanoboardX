@@ -3,6 +3,7 @@ import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useClickOutside } from "@/hooks/use-click-outside";
 import { cn } from "@/lib/utils";
+import { useMask, usePrivacyHidden } from "@/store/privacy";
 
 type Props = {
   value: string;
@@ -12,6 +13,8 @@ type Props = {
 
 export function StickySearch({ value, onChange, className }: Props) {
   const { t } = useTranslation("stickies");
+  const hidden = usePrivacyHidden();
+  const mask = useMask();
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -62,8 +65,11 @@ export function StickySearch({ value, onChange, className }: Props) {
         <input
           ref={inputRef}
           type="text"
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
+          value={hidden ? mask(value) : value}
+          readOnly={hidden}
+          onChange={(e) => {
+            if (!hidden) onChange(e.target.value);
+          }}
           onKeyDown={handleKeyDown}
           placeholder={t("search.placeholder")}
           className="w-full max-w-[234px] border-none bg-transparent text-[13px] text-foreground placeholder:text-muted-foreground focus:outline-none"

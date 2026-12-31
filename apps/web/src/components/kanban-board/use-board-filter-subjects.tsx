@@ -10,6 +10,7 @@ import { getProjectLabels } from "@/lib/db/labels";
 import type { Column, Label, Task } from "@/lib/db/schema";
 import { resolveLabelColor } from "@/lib/label-color";
 import { getPriorityIcon } from "@/lib/priority";
+import { useMask } from "@/store/privacy";
 import {
   DUE_DATE_FILTER_VALUES,
   EMPTY_BOARD_FILTERS,
@@ -83,6 +84,7 @@ export function useBoardFilterSubjects(
 ): BoardFilterSubjectDef[] {
   const { t } = useTranslation("board");
   const { t: tCommon } = useTranslation("common");
+  const mask = useMask();
   const priorityLabels: Record<Task["priority"], string> = {
     urgent: tCommon("priority.urgent"),
     high: tCommon("priority.high"),
@@ -161,7 +163,7 @@ export function useBoardFilterSubjects(
       icon: <CircleDot />,
       options: columns.map((column) => ({
         value: column.id,
-        label: column.name,
+        label: mask(column.name),
         count: statusCounts.get(column.id) ?? 0,
         icon: getColumnIcon(column.slug, column.isFinal),
       })),
@@ -181,7 +183,7 @@ export function useBoardFilterSubjects(
       icon: <Tag />,
       options: (palette ?? []).map((label) => ({
         value: label.id,
-        label: label.name,
+        label: mask(label.name),
         count: labelCounts.get(label.id) ?? 0,
         icon: (
           <span

@@ -19,6 +19,7 @@ import { getDayPart } from "@/lib/day-part";
 import { formatLongDate } from "@/lib/format";
 import { getProjectIcon } from "@/lib/project-icons";
 import { SidebarTriggerHeader } from "@/components/common/sidebar-trigger-header";
+import { useMask } from "@/store/privacy";
 
 export const Route = createFileRoute("/_app/")({
   component: RouteComponent,
@@ -47,6 +48,7 @@ function ProjectCard({
   stats: ProjectStats | undefined;
 }) {
   const { t } = useTranslation("home");
+  const mask = useMask();
   const ProjectIcon = getProjectIcon(project.icon);
   const completionPercentage = stats?.completionPercentage ?? 0;
   const totalTasks = stats?.totalTasks ?? 0;
@@ -63,7 +65,7 @@ function ProjectCard({
           className="size-4 shrink-0 text-muted-foreground"
         />
         <span className="min-w-0 flex-1 truncate text-sm font-medium text-foreground">
-          {project.name}
+          {mask(project.name)}
         </span>
         <span className="text-xs tabular-nums text-muted-foreground">
           {completionPercentage}%

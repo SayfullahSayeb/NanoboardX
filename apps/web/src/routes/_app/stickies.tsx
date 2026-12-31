@@ -9,6 +9,7 @@ import { db } from "@/lib/db/db";
 import { getStickies } from "@/lib/db/stickies";
 import { i18n } from "@/lib/i18n";
 import { pageMeta } from "@/lib/seo";
+import { usePrivacyHidden } from "@/store/privacy";
 
 export const Route = createFileRoute("/_app/stickies")({
   component: RouteComponent,
@@ -21,10 +22,12 @@ export const Route = createFileRoute("/_app/stickies")({
 
 function RouteComponent() {
   const stickies = useLiveQuery(() => getStickies(db), []);
+  const hidden = usePrivacyHidden();
   const [searchQuery, setSearchQuery] = useState("");
   const { isCreating, addSticky } = useCreateSticky();
 
   const handleAddSticky = async () => {
+    if (hidden) return;
     const result = await addSticky();
     if (result.ok) setSearchQuery("");
   };

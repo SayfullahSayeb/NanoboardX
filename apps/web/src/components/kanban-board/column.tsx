@@ -27,6 +27,7 @@ import { getPriorityIcon } from "@/lib/priority";
 import { getChecklistStats } from "@/lib/task-checklist";
 import { resolveParentKey, taskKey } from "@/lib/task-key";
 import { cn } from "@/lib/utils";
+import { useMask, usePrivacyHidden } from "@/store/privacy";
 import { TaskLabels } from "@/components/task/task-labels";
 
 const dueDateTextColors = {
@@ -70,6 +71,7 @@ export const TaskCardView = memo(function TaskCardView({
   const isOverdue = dueDateStatus === "overdue";
   const { t } = useTranslation("board");
   const { t: tCommon } = useTranslation("common");
+  const mask = useMask();
   const priorityLabels: Record<Task["priority"], string> = {
     urgent: tCommon("priority.urgent"),
     high: tCommon("priority.high"),
@@ -97,15 +99,15 @@ export const TaskCardView = memo(function TaskCardView({
       )}
     >
       <div className="mb-2 flex items-center gap-1.5 font-medium text-[11px] text-muted-foreground/90">
-        <span className="truncate">{taskKey}</span>
+        <span className="truncate">{mask(taskKey)}</span>
         {parentKey && (
           <span
-            title={t("card.subtaskOf", { key: parentKey })}
-            aria-label={t("card.subtaskOf", { key: parentKey })}
+            title={t("card.subtaskOf", { key: mask(parentKey) })}
+            aria-label={t("card.subtaskOf", { key: mask(parentKey) })}
             className="inline-flex min-w-0 items-center gap-0.5 rounded bg-muted/70 px-1 py-0.5 font-mono text-[10px] font-medium text-muted-foreground"
           >
             <CornerLeftUp className="size-2.5 shrink-0" aria-hidden="true" />
-            <span className="truncate">{parentKey}</span>
+            <span className="truncate">{mask(parentKey)}</span>
           </span>
         )}
       </div>
@@ -123,7 +125,7 @@ export const TaskCardView = memo(function TaskCardView({
             hyphens: "auto",
           }}
         >
-          {task.title}
+          {mask(task.title)}
         </div>
       </div>
 
@@ -331,10 +333,13 @@ const BoardColumn = memo(function BoardColumn({
     disabled,
   });
   const { t } = useTranslation("board");
+  const hidden = usePrivacyHidden();
+  const mask = useMask();
   const showArchiveAction = column.isFinal && tasks.length > 0;
+  const columnName = mask(column.name);
   const archiveLabel = t("column.archiveLabel", {
     count: tasks.length,
-    columnName: column.name,
+    columnName,
   });
 
   return (
@@ -351,7 +356,7 @@ const BoardColumn = memo(function BoardColumn({
             {getColumnIcon(column.slug, column.isFinal)}
           </span>
           <h2 className="truncate text-sm font-medium text-foreground/95">
-            {column.name}
+            {columnName}
           </h2>
           <span className="shrink-0 rounded-md bg-muted px-1.5 py-0.5 text-xs font-medium tabular-nums text-muted-foreground">
             {tasks.length}
@@ -361,10 +366,13 @@ const BoardColumn = memo(function BoardColumn({
           {showArchiveAction && (
             <button
               type="button"
-              onClick={() => onArchiveColumn(column)}
+              disabled={hidden}
+              onClick={() => {
+                if (!hidden) onArchiveColumn(column);
+              }}
               title={archiveLabel}
               aria-label={archiveLabel}
-              className="flex size-6 items-center justify-center rounded-md text-muted-foreground outline-none transition-colors hover:bg-accent/50 focus-visible:ring-2 focus-visible:ring-ring"
+              className="flex size-6 items-center justify-center rounded-md text-muted-foreground outline-none transition-colors hover:bg-accent/50 focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-default disabled:opacity-50"
             >
               <Archive className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -372,11 +380,11 @@ const BoardColumn = memo(function BoardColumn({
           <button
             type="button"
             onClick={() => onCreateTask(column.id)}
-            title={t("column.addTaskToColumn", { columnName: column.name })}
+            title={t("column.addTaskToColumn", { columnName })}
             aria-label={t("column.addTaskToColumn", {
-              columnName: column.name,
+              columnName,
             })}
-            className="flex shrink-0 items-center rounded-md px-2 py-1 text-muted-foreground transition-colors hover:bg-accent/50"
+            className="flex shrink-0 items-center rounded-md px-2 py-1 text-muted-foreground transition-colors hover:bg-accent/50 disabled:cursor-default disabled:opacity-50"
           >
             <Plus className="h-4 w-4" aria-hidden="true" />
           </button>

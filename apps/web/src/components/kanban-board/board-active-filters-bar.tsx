@@ -2,6 +2,7 @@ import { X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import type { BoardFilterSubjectDef } from "./use-board-filter-subjects";
+import { useMask } from "@/store/privacy";
 
 export function BoardActiveFiltersBar({
   subjects,
@@ -19,6 +20,7 @@ export function BoardActiveFiltersBar({
   onClearAll: () => void;
 }) {
   const { t } = useTranslation("board");
+  const mask = useMask();
   const active = subjects.filter((subject) => subject.selected.length > 0);
   const query = searchQuery.trim();
   const searching = query !== "" && onClearSearch !== undefined;
@@ -40,12 +42,14 @@ export function BoardActiveFiltersBar({
               <span className="text-muted-foreground">
                 {t("activeFilters.searchPrefix")}{" "}
               </span>
-              {query}
+              {mask(query)}
             </span>
             <button
               type="button"
               onClick={onClearSearch}
-              aria-label={t("activeFilters.clearSearchFor", { query })}
+              aria-label={t("activeFilters.clearSearchFor", {
+                query: mask(query),
+              })}
               className="flex shrink-0 items-center rounded outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
             >
               <X className="size-3.5" aria-hidden="true" />
@@ -79,7 +83,7 @@ export function BoardActiveFiltersBar({
                 </span>
               )}
               <span className="min-w-0 truncate">
-                {labelFor(subject, value)}
+                {mask(labelFor(subject, value))}
               </span>
               <button
                 type="button"

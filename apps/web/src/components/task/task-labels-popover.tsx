@@ -22,6 +22,7 @@ import {
 import type { Label, Task } from "@/lib/db/schema";
 import { i18n } from "@/lib/i18n";
 import { toast } from "@/lib/toast";
+import { usePrivacyHidden } from "@/store/privacy";
 import TaskLabelDeleteDialog from "./task-label-delete-dialog";
 
 type PopoverStep = "select" | "color";
@@ -40,6 +41,7 @@ export default function TaskLabelsPopover({
   children: React.ReactNode;
 }) {
   const { t } = useTranslation("task");
+  const hidden = usePrivacyHidden();
   const colorNames: Record<LabelColorValue, string> = {
     gray: t("labels.color.gray"),
     "dark-gray": t("labels.color.darkGray"),
@@ -298,7 +300,7 @@ export default function TaskLabelsPopover({
     );
   }
 
-  if (disabled) return <>{children}</>;
+  if (disabled || hidden) return <>{children}</>;
 
   return (
     <>

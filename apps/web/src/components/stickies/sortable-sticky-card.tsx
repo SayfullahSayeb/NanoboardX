@@ -2,6 +2,7 @@ import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { memo } from "react";
 import type { Sticky } from "@/lib/db/schema";
+import { usePrivacyHidden } from "@/store/privacy";
 import { MasonryItem } from "./masonry";
 import { StickyCard } from "./sticky-card";
 import { cn } from "@/lib/utils";
@@ -15,6 +16,7 @@ export const SortableStickyCard = memo(function SortableStickyCard({
   sticky: Sticky;
   maxEditorHeight?: number;
 }) {
+  const hidden = usePrivacyHidden();
   const {
     attributes,
     listeners,
@@ -22,7 +24,7 @@ export const SortableStickyCard = memo(function SortableStickyCard({
     transform,
     transition,
     isDragging,
-  } = useSortable({ id: sticky.id });
+  } = useSortable({ id: sticky.id, disabled: hidden });
 
   return (
     <MasonryItem
@@ -39,7 +41,9 @@ export const SortableStickyCard = memo(function SortableStickyCard({
     >
       <StickyCard
         sticky={sticky}
-        dragHandleProps={{ ...attributes, ...listeners }}
+        dragHandleProps={
+          hidden ? undefined : { ...attributes, ...listeners }
+        }
         isDragging={isDragging}
         maxEditorHeight={maxEditorHeight}
       />

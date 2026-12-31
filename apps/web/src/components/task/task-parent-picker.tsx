@@ -18,6 +18,7 @@ import {
 import { i18n } from "@/lib/i18n";
 import { taskKey } from "@/lib/task-key";
 import { toast } from "@/lib/toast";
+import { useMask, usePrivacyHidden } from "@/store/privacy";
 import { filterCandidateTasks } from "./subtask-helpers";
 
 export type TaskPickerMode = "parent" | "subtask";
@@ -57,6 +58,8 @@ export default function TaskParentPicker({
   children?: React.ReactNode;
 }) {
   const { t } = useTranslation("task");
+  const hidden = usePrivacyHidden();
+  const mask = useMask();
   const [uncontrolledOpen, setUncontrolledOpen] = useState(false);
   const [searchValue, setSearchValue] = useState("");
   const [pending, setPending] = useState(false);
@@ -122,7 +125,7 @@ export default function TaskParentPicker({
     }
   }
 
-  if (disabled) {
+  if (disabled || hidden) {
     return children ? <>{children}</> : null;
   }
 
@@ -172,10 +175,10 @@ export default function TaskParentPicker({
                   )}
                 </span>
                 <span className="shrink-0 font-mono text-[11px] text-muted-foreground">
-                  {taskKey(projectSlug, candidate.number)}
+                  {mask(taskKey(projectSlug, candidate.number))}
                 </span>
                 <span className="min-w-0 flex-1 truncate text-xs text-foreground">
-                  {candidate.title}
+                  {mask(candidate.title)}
                 </span>
                 {selectedParentId === candidate.id && (
                   <Check

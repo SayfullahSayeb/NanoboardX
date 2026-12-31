@@ -1,7 +1,7 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useLiveQuery } from "dexie-react-hooks";
 import { Archive, ArchiveRestore, Trash2 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ProjectLayout } from "@/components/common/project-layout";
 import ArchiveCompletedTasksDialog from "@/components/task/archive-completed-tasks-dialog";
@@ -29,6 +29,7 @@ import { formatMediumDate } from "@/lib/format";
 import { i18n } from "@/lib/i18n";
 import { toast } from "@/lib/toast";
 import { taskKey } from "@/lib/task-key";
+import { useMask, usePrivacyHidden } from "@/store/privacy";
 
 export const Route = createFileRoute("/_app/project/$projectId/archives")({
   component: RouteComponent,
@@ -75,6 +76,8 @@ function ArchiveRow({
   onDelete: (task: Task) => void;
 }) {
   const { t } = useTranslation("project");
+  const hidden = usePrivacyHidden();
+  const mask = useMask();
   const archivedAt = task.archivedAt ?? 0;
   return (
     <div
@@ -90,10 +93,10 @@ function ArchiveRow({
       className="group flex h-11 cursor-pointer items-center gap-3 border-b border-border/50 px-4 outline-none transition-colors last:border-0 hover:bg-accent/60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
     >
       <span className="w-15 shrink-0 truncate font-mono text-xs text-muted-foreground">
-        {taskKey(projectSlug, task.number)}
+        {mask(taskKey(projectSlug, task.number))}
       </span>
       <span className="min-w-0 flex-1 truncate text-sm text-foreground">
-        {task.title}
+        {mask(task.title)}
       </span>
       <span
         title={t("archives.archivedOn", {
@@ -108,11 +111,12 @@ function ArchiveRow({
           type="button"
           aria-label={t("archives.restoreTask")}
           title={t("archives.restoreTask")}
+          disabled={hidden}
           onClick={(event) => {
             event.stopPropagation();
-            onRestore(task.id);
+            if (!hidden) onRestore(task.id);
           }}
-          className="rounded-md p-1.5 text-muted-foreground outline-none transition-colors hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+          className="rounded-md p-1.5 text-muted-foreground outline-none transition-colors hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-default disabled:opacity-50"
         >
           <ArchiveRestore className="size-4" aria-hidden="true" />
         </button>
@@ -120,11 +124,12 @@ function ArchiveRow({
           type="button"
           aria-label={t("archives.deleteTask")}
           title={t("archives.deleteTask")}
+          disabled={hidden}
           onClick={(event) => {
             event.stopPropagation();
-            onDelete(task);
+            if (!hidden) onDelete(task);
           }}
-          className="rounded-md p-1.5 text-muted-foreground outline-none transition-colors hover:bg-accent hover:text-destructive focus-visible:ring-2 focus-visible:ring-ring"
+          className="rounded-md p-1.5 text-muted-foreground outline-none transition-colors hover:bg-accent hover:text-destructive focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-default disabled:opacity-50"
         >
           <Trash2 className="size-4" aria-hidden="true" />
         </button>
@@ -147,8 +152,16 @@ function RouteComponent() {
     [projectId],
   );
   const { t } = useTranslation("project");
+  const hidden = usePrivacyHidden();
+  const mask = useMask();
   const [sweepOpen, setSweepOpen] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<Task | null>(null);
+
+  useEffect(() => {
+    if (!hidden) return;
+    setSweepOpen(false);
+    setDeleteTarget(null);
+  }, [hidden]);
 
   function openTask(taskId: string) {
     void navigate({
@@ -167,6 +180,7 @@ function RouteComponent() {
   }
 
   async function handleRestore(taskId: string) {
+    if (hidden) return;
     try {
       await restoreTask(db, taskId);
       const message = i18n.t("project:archives.restored");
@@ -202,7 +216,8 @@ function RouteComponent() {
       activeView="archives"
       archiveCount={archiveCount}
     >
-      {archiveCount === 0 ? (
+      <div className="h-full">
+        {archiveCount === 0 ? (
         <div className="flex h-full items-center justify-center bg-muted/20 p-6">
           <Empty>
             <EmptyHeader>
@@ -216,7 +231,13 @@ function RouteComponent() {
             </EmptyHeader>
             {(eligibleCount ?? 0) > 0 && (
               <EmptyContent>
-                <Button size="sm" onClick={() => setSweepOpen(true)}>
+                <Button
+                  size="sm"
+                  disabled={hidden}
+                  onClick={() => {
+                    if (!hidden) setSweepOpen(true);
+                  }}
+                >
                   <Archive />
                   {t("archives.archiveCompleted")}
                 </Button>
@@ -240,20 +261,23 @@ function RouteComponent() {
           </div>
         </div>
       )}
-      <ArchiveCompletedTasksDialog
-        open={sweepOpen}
-        onOpenChange={setSweepOpen}
-        projectId={projectId}
-        eligibleCount={eligibleCount ?? 0}
-      />
-      {deleteTarget && (
+      </div>
+      {!hidden && (
+        <ArchiveCompletedTasksDialog
+          open={sweepOpen}
+          onOpenChange={setSweepOpen}
+          projectId={projectId}
+          eligibleCount={eligibleCount ?? 0}
+        />
+      )}
+      {deleteTarget && !hidden && (
         <TaskDeleteDialog
           open
           onOpenChange={(open) => {
             if (!open) setDeleteTarget(null);
           }}
           taskId={deleteTarget.id}
-          taskTitle={deleteTarget.title}
+          taskTitle={mask(deleteTarget.title)}
           onDeleted={() => setDeleteTarget(null)}
         />
       )}

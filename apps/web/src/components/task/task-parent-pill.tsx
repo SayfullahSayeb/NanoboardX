@@ -18,6 +18,7 @@ import { i18n } from "@/lib/i18n";
 import { taskKey } from "@/lib/task-key";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
+import { useMask, usePrivacyHidden } from "@/store/privacy";
 import TaskParentPicker from "./task-parent-picker";
 
 /**
@@ -41,6 +42,8 @@ export default function TaskParentPill({
   onSelectTask: (taskId: string) => void;
 }) {
   const { t } = useTranslation("task");
+  const hidden = usePrivacyHidden();
+  const mask = useMask();
   const [pickerOpen, setPickerOpen] = useState(false);
   const [removing, setRemoving] = useState(false);
   const pillRef = useRef<HTMLDivElement>(null);
@@ -51,7 +54,7 @@ export default function TaskParentPill({
   const parentColumn = columns.find((column) => column.id === parent.columnId);
   const parentIsFinal = parentColumn?.isFinal ?? false;
   const parentArchived = isTaskArchived(parent);
-  const parentKeyText = taskKey(projectSlug, parent.number);
+  const parentKeyText = mask(taskKey(projectSlug, parent.number));
 
   async function handleChangeParent(nextParentId: string): Promise<boolean> {
     try {
@@ -92,7 +95,7 @@ export default function TaskParentPill({
         type="button"
         onClick={() => onSelectTask(parent.id)}
         aria-label={t("parentPill.openParent", { key: parentKeyText })}
-        title={parent.title}
+        title={mask(parent.title)}
         className={cn(
           "flex min-w-0 cursor-pointer items-center gap-1.5 rounded-sm px-2 py-0.5 text-left outline-none transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring",
         )}
@@ -104,7 +107,7 @@ export default function TaskParentPill({
           {parentKeyText}
         </span>
         <span className="min-w-0 truncate text-xs font-medium text-foreground/90">
-          {parent.title}
+          {mask(parent.title)}
         </span>
         {parentArchived && (
           <Badge
@@ -117,7 +120,7 @@ export default function TaskParentPill({
         )}
       </button>
 
-      {!disabled && (
+      {!disabled && !hidden && (
         <>
           <DropdownMenu>
             <DropdownMenuTrigger

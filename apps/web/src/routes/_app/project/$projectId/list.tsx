@@ -7,7 +7,7 @@ import {
   Plus,
   SquareCheck,
 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ProjectLayout } from "@/components/common/project-layout";
 import CreateTaskDialog from "@/components/task/create-task-dialog";
@@ -38,6 +38,7 @@ import { getChecklistStats } from "@/lib/task-checklist";
 import { formatMediumDate } from "@/lib/format";
 import { resolveParentKey, taskKey } from "@/lib/task-key";
 import { cn } from "@/lib/utils";
+import { useMask, usePrivacyHidden } from "@/store/privacy";
 
 export const Route = createFileRoute("/_app/project/$projectId/list")({
   component: RouteComponent,
@@ -93,6 +94,7 @@ function TaskRow({
 }) {
   const { t } = useTranslation("list");
   const { t: tCommon } = useTranslation("common");
+  const mask = useMask();
   const priorityLabels: Record<Task["priority"], string> = {
     urgent: tCommon("priority.urgent"),
     high: tCommon("priority.high"),
@@ -124,21 +126,21 @@ function TaskRow({
       </TaskPriorityPopover>
 
       <span className="w-15 shrink-0 truncate font-mono text-xs text-muted-foreground">
-        {taskKey(projectSlug, task.number)}
+        {mask(taskKey(projectSlug, task.number))}
       </span>
 
       <div className="flex min-w-0 flex-1 items-center gap-2">
         <span className="min-w-0 truncate text-sm text-foreground">
-          {task.title}
+          {mask(task.title)}
         </span>
         {parentKey && (
           <span
-            title={t("subtaskOf", { key: parentKey })}
-            aria-label={t("subtaskOf", { key: parentKey })}
+            title={t("subtaskOf", { key: mask(parentKey) })}
+            aria-label={t("subtaskOf", { key: mask(parentKey) })}
             className="inline-flex shrink-0 items-center gap-0.5 rounded bg-muted/70 px-1.5 py-0.5 font-mono text-[11px] font-medium text-muted-foreground"
           >
             <CornerLeftUp className="size-3 shrink-0" aria-hidden="true" />
-            {parentKey}
+            {mask(parentKey)}
           </span>
         )}
         {subtaskProgress && subtaskProgress.total > 0 && (
@@ -186,7 +188,7 @@ function TaskRow({
                   className="size-1.5 shrink-0 rounded-full"
                   style={{ backgroundColor: resolveLabelColor(label.color) }}
                 />
-                <span className="truncate">{label.name}</span>
+                <span className="truncate">{mask(label.name)}</span>
               </span>
             ))}
             {labels.length > 2 && (
@@ -224,6 +226,8 @@ function RouteComponent() {
   const { task: selectedTaskId } = Route.useSearch();
   const navigate = useNavigate();
   const { t } = useTranslation("list");
+  const mask = useMask();
+  const hidden = usePrivacyHidden();
   const project = useLiveQuery(() => getProject(db, projectId), [projectId]);
   const columns = useLiveQuery(
     () => getProjectColumns(db, projectId),
@@ -240,6 +244,10 @@ function RouteComponent() {
   );
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
   const [createColumn, setCreateColumn] = useState<Column | null>(null);
+
+  useEffect(() => {
+    if (hidden) setCreateColumn(null);
+  }, [hidden]);
 
   function openTask(taskId: string) {
     void navigate({
@@ -286,6 +294,7 @@ function RouteComponent() {
               .filter((task) => task.columnId === column.id)
               .sort((a, b) => a.position - b.position);
             const isExpanded = expanded[column.id] ?? true;
+            const columnName = mask(column.name);
             return (
               <section key={column.id} className="border-b border-border/50">
                 <div className="flex items-center justify-between border-b border-border/50 bg-muted/60 px-4 py-2">
@@ -309,7 +318,7 @@ function RouteComponent() {
                     />
                     <span className="flex h-4 items-center gap-2">
                       {getColumnIcon(column.slug, column.isFinal)}
-                      <span>{column.name}</span>
+                      <span>{columnName}</span>
                       <span className="text-xs text-muted-foreground">
                         {columnTasks.length}
                       </span>
@@ -317,9 +326,9 @@ function RouteComponent() {
                   </button>
                   <button
                     type="button"
-                    title={t("addTaskToColumn", { columnName: column.name })}
+                    title={t("addTaskToColumn", { columnName })}
                     aria-label={t("addTaskToColumn", {
-                      columnName: column.name,
+                      columnName,
                     })}
                     onClick={() => setCreateColumn(column)}
                     className="rounded p-1 text-muted-foreground outline-none transition-colors hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"

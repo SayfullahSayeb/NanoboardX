@@ -1,5 +1,7 @@
+import { useCallback } from "react";
 import { create } from "zustand";
 import {
+  maskText,
   PRIVACY_STORAGE_KEY,
   resolveStoredPrivacy,
   serializePrivacyState,
@@ -34,16 +36,17 @@ function persistHidden(hidden: boolean): void {
 }
 
 interface PrivacyStore {
-  /** Whether the full-screen privacy curtain hides the workspace. */
+  /** Whether the workspace text is masked and editing is locked. */
   hidden: boolean;
   setHidden: (hidden: boolean) => void;
   toggle: () => void;
 }
 
 /**
- * "Hide content" privacy mode: one click replaces the workspace with an
- * opaque curtain until the eye control is clicked again. Persisted so a
- * reload while hidden never flashes content; fresh users start visible.
+ * "Hide content" privacy mode: like Kagaz, the workspace stays on screen and
+ * navigable, but every piece of user text is rendered as asterisks and
+ * editing is locked. Persisted so a reload while hidden never flashes
+ * content; fresh users start visible.
  */
 export const usePrivacyStore = create<PrivacyStore>()((set, get) => ({
   hidden: readInitialHidden(),
@@ -56,3 +59,25 @@ export const usePrivacyStore = create<PrivacyStore>()((set, get) => ({
     get().setHidden(!get().hidden);
   },
 }));
+
+if (typeof document !== "undefined") {
+  applyPrivacyClass(usePrivacyStore.getState().hidden);
+}
+
+/** True while privacy mode is hiding content. */
+export function usePrivacyHidden(): boolean {
+  return usePrivacyStore((state) => state.hidden);
+}
+
+/**
+ * Returns a `mask(text)` helper that replaces every character with `*`
+ * (preserving whitespace) while privacy mode is on, and returns text
+ * unchanged otherwise. Use it for every user-authored string.
+ */
+export function useMask(): (text: string) => string {
+  const hidden = usePrivacyStore((state) => state.hidden);
+  return useCallback(
+    (text: string) => (hidden ? maskText(text) : text),
+    [hidden],
+  );
+}

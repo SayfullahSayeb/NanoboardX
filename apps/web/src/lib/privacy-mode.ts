@@ -9,6 +9,19 @@
 /** localStorage key holding whether the workspace content is hidden. */
 export const PRIVACY_STORAGE_KEY = "nanoboard-x-privacy-mode";
 
+/**
+ * Replace every visible character with `*` while keeping whitespace
+ * (space, newline, carriage return, tab) intact. Mirrors Kagaz's privacy
+ * mask, so masked titles and paragraphs keep their length and word shape.
+ */
+export function maskText(text: string): string {
+  return Array.from(text, (char) =>
+    char === " " || char === "\n" || char === "\r" || char === "\t"
+      ? char
+      : "*",
+  ).join("");
+}
+
 /** Parse a raw stored envelope; missing, corrupt, or foreign data is visible. */
 export function resolveStoredPrivacy(
   raw: string | null | undefined,

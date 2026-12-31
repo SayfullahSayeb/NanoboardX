@@ -13,6 +13,8 @@ import {
   useState,
   type CSSProperties,
 } from "react";
+import { usePrivacyHidden } from "@/store/privacy";
+import { maskText } from "@/lib/privacy-mode";
 import { db } from "@/lib/db/db";
 import type { Sticky, StickyColorKey } from "@/lib/db/schema";
 import { deleteSticky, isStickyEmpty, updateSticky } from "@/lib/db/stickies";
@@ -35,6 +37,18 @@ type Props = {
   maxEditorHeight?: number;
 };
 
+/** Plain-text projection of a note's HTML for privacy masking. */
+function stickyPlainText(html: string): string {
+  const withBreaks = html
+    .replace(/<\/(p|div|li|h[1-6]|blockquote|pre)>/gi, "$&\n")
+    .replace(/<br\s*\/?>/gi, "\n");
+  if (typeof DOMParser === "undefined") {
+    return withBreaks.replace(/<[^>]*>/g, " ");
+  }
+  const doc = new DOMParser().parseFromString(withBreaks, "text/html");
+  return (doc.body.textContent ?? "").replace(/\n+$/g, "");
+}
+
 /**
  * A note renders its HTML statically and mounts a tiptap editor only while
  * focused, so a board of N notes keeps at most one ProseMirror instance
@@ -50,15 +64,22 @@ export const StickyCard = memo(function StickyCard({
   maxEditorHeight = 540,
 }: Props) {
   const { t } = useTranslation("stickies");
+  const hidden = usePrivacyHidden();
   const [isEditing, setIsEditing] = useState(false);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [activeEditor, setActiveEditor] = useState<Editor | null>(null);
 
   const backgroundColor = stickyBackgroundColor(sticky.backgroundColor);
 
+  useEffect(() => {
+    if (!hidden) return;
+    setIsEditing(false);
+    setDeleteDialogOpen(false);
+  }, [hidden]);
+
   const handleEditStart = useCallback(() => {
-    setIsEditing(true);
-  }, []);
+    if (!hidden) setIsEditing(true);
+  }, [hidden]);
 
   const handleEditEnd = useCallback(() => {
     setIsEditing(false);
@@ -91,11 +112,13 @@ export const StickyCard = memo(function StickyCard({
 
   return (
     <>
-      <StickyDeleteDialog
-        open={deleteDialogOpen}
-        onOpenChange={setDeleteDialogOpen}
-        onConfirm={handleDeleteConfirm}
-      />
+      {!hidden && (
+        <StickyDeleteDialog
+          open={deleteDialogOpen}
+          onOpenChange={setDeleteDialogOpen}
+          onConfirm={handleDeleteConfirm}
+        />
+      )}
 
       <div
         className={cn(
@@ -135,7 +158,15 @@ export const StickyCard = memo(function StickyCard({
 
         {/* Note body: static HTML until focused, then a live editor. */}
         <div className="nb-sticky-editor flex-1">
-          {isEditing ? (
+          {hidden ? (
+            isStickyEmpty(sticky.contentHtml) ? (
+              <p className="is-editor-empty" />
+            ) : (
+              <div className="tiptap nb-sticky-static whitespace-pre-wrap">
+                {maskText(stickyPlainText(sticky.contentHtml))}
+              </div>
+            )
+          ) : isEditing ? (
             <StickyEditor
               sticky={sticky}
               onEditorReady={handleEditorReady}
@@ -156,9 +187,9 @@ export const StickyCard = memo(function StickyCard({
         </div>
 
         {showToolbar && (
-          <div className="h-15 origin-top px-4">
+          <div className="h-15 origin-top px-4" inert={hidden || undefined}>
             <StickyToolbar
-              editor={activeEditor}
+              editor={hidden ? null : activeEditor}
               currentColor={sticky.backgroundColor}
               onColorChange={handleColorChange}
               onDelete={() => setDeleteDialogOpen(true)}

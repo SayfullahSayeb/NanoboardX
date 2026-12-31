@@ -1,4 +1,6 @@
 import { i18n } from "@/lib/i18n";
+import { maskText } from "@/lib/privacy-mode";
+import { usePrivacyStore } from "@/store/privacy";
 
 const MAX_PROJECT_NAME_LENGTH = 34;
 const MAX_PAGE_TITLE_LENGTH = 50;
@@ -36,11 +38,17 @@ export type ProjectSection =
   | "timeline"
   | "settings";
 
+/** Hide-content privacy mode also masks names shown in the browser tab. */
+function privacyName(value: string | undefined): string | undefined {
+  if (value === undefined) return undefined;
+  return usePrivacyStore.getState().hidden ? maskText(value) : value;
+}
+
 export function projectPageMeta(
   section: ProjectSection,
   projectName: string | undefined,
 ) {
-  const project = displayProjectName(projectName);
+  const project = privacyName(displayProjectName(projectName));
   if (project === undefined) {
     const title = i18n.t("seo:fallbackTitle");
     const description = i18n.t("seo:defaultDescription");
@@ -98,13 +106,13 @@ export function projectPageDetailMeta(
   projectName: string | undefined,
   pageTitle: string | undefined,
 ) {
-  const project = displayProjectName(projectName);
+  const project = privacyName(displayProjectName(projectName));
   if (project === undefined) {
     const title = i18n.t("seo:fallbackTitle");
     const description = i18n.t("seo:defaultDescription");
     return pageMeta(title, description);
   }
-  const page = displayPageTitle(pageTitle);
+  const page = privacyName(displayPageTitle(pageTitle));
   if (page === undefined) {
     return projectPageMeta("pages", projectName);
   }

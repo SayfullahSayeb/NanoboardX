@@ -19,6 +19,7 @@ import { formatMediumDate } from "@/lib/format";
 import type { PagesDirectoryFolder } from "@/lib/pages/list-model";
 import { getProjectIcon } from "@/lib/project-icons";
 import { cn } from "@/lib/utils";
+import { useMask } from "@/store/privacy";
 
 type PagesDirectoryTreeProps = {
   folders: readonly PagesDirectoryFolder[];
@@ -61,7 +62,8 @@ type DirectoryPageRowProps = {
 
 function DirectoryPageRow({ projectId, page }: DirectoryPageRowProps) {
   const { t } = useTranslation("pages");
-  const displayTitle = page.title.trim() || t("untitled");
+  const mask = useMask();
+  const displayTitle = mask(page.title.trim() || t("untitled"));
   const updatedDate = formatMediumDate(new Date(page.updatedAt));
 
   return (
@@ -120,13 +122,15 @@ function DirectoryFolderRow({
   onCreatePage,
 }: DirectoryFolderRowProps) {
   const { t } = useTranslation("pages");
+  const mask = useMask();
   const { project, pages, pageCount, isOpen } = folder;
   const ProjectIcon = getProjectIcon(project.icon);
+  const projectName = mask(project.name);
   const openProjectLabel = t("directory.openProjectPages", {
-    project: project.name,
+    project: projectName,
   });
   const createInProjectLabel = t("directory.createPageInProject", {
-    project: project.name,
+    project: projectName,
   });
 
   return (
@@ -148,7 +152,7 @@ function DirectoryFolderRow({
             className="size-4 shrink-0 text-muted-foreground"
           />
           <span className="min-w-0 truncate font-medium text-foreground">
-            {project.name}
+            {projectName}
           </span>
           <span className="shrink-0 rounded-md bg-muted px-1.5 py-0.5 text-[11px] font-medium tabular-nums text-muted-foreground">
             <span aria-hidden="true">{pageCount}</span>

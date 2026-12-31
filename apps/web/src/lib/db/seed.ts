@@ -1,4 +1,5 @@
 import { createId } from "@paralleldrive/cuid2";
+import type { ExcalidrawElement } from "@excalidraw/excalidraw/element/types";
 import type { JSONContent } from "@tiptap/core";
 import type { Table } from "dexie";
 import { extractContentText } from "../pages/document";
@@ -24,9 +25,13 @@ import type {
   PageAsset,
   PageContent,
   Project,
+  Sticky,
+  StickyColorKey,
   Task,
   TaskLabel,
   TaskPriority,
+  Whiteboard,
+  WhiteboardPreview,
 } from "./schema";
 
 /** Minimal surface seed routines need; the connection module satisfies this. */
@@ -39,6 +44,9 @@ export interface SeedableDb {
   pages: Table<Page, string>;
   pageContents: Table<PageContent, string>;
   pageAssets: Table<PageAsset, string>;
+  stickies: Table<Sticky, string>;
+  whiteboards: Table<Whiteboard, string>;
+  whiteboardPreviews: Table<WhiteboardPreview, string>;
 }
 
 export interface SeedRows {
@@ -49,6 +57,9 @@ export interface SeedRows {
   taskLabels: TaskLabel[];
   pages: Page[];
   pageContents: PageContent[];
+  stickies: Sticky[];
+  whiteboards: Whiteboard[];
+  whiteboardPreviews: WhiteboardPreview[];
 }
 
 function headingNode(level: 1 | 2 | 3, text: string): JSONContent {
@@ -325,6 +336,7 @@ export function buildSeedRows(now: number = Date.now()): SeedRows {
     column: string;
     parentKey?: string;
     title: string;
+    description?: string;
     priority: TaskPriority;
     startDaysFromNow?: number;
     dueDaysFromNow?: number;
@@ -334,6 +346,8 @@ export function buildSeedRows(now: number = Date.now()): SeedRows {
       projectId: websiteId,
       column: "to-do",
       title: "Draft new homepage copy",
+      description:
+        "Write the hero headline, subheadline, and call-to-action for the relaunch.\n\n- Keep the hero under 120 words\n- Mention that all data stays local",
       priority: "medium",
       dueDaysFromNow: 2,
     },
@@ -408,6 +422,8 @@ export function buildSeedRows(now: number = Date.now()): SeedRows {
       projectId: mobileId,
       column: "in-progress",
       title: "Implement push notifications",
+      description:
+        "Wire up push permission prompts and deep links.\n\n- Test cold-start delivery\n- Add a retry queue for offline devices",
       priority: "high",
       dueDaysFromNow: 1,
     },
@@ -446,7 +462,7 @@ export function buildSeedRows(now: number = Date.now()): SeedRows {
       columnId,
       status: columnSlug(def.column),
       title: def.title,
-      description: "",
+      description: def.description ?? "",
       position,
       number,
       priority: def.priority,
@@ -585,6 +601,130 @@ export function buildSeedRows(now: number = Date.now()): SeedRows {
     },
   ];
 
+  // Demo stickies so a fresh workspace also shows the notes surface (and its
+  // hide-content masking) without the visitor having to create one first.
+  const stickyDefs: { contentHtml: string; backgroundColor: StickyColorKey }[] =
+    [
+      {
+        contentHtml:
+          "<p>Freeze marketing copy 48 hours before launch.</p>",
+        backgroundColor: "light-blue",
+      },
+      {
+        contentHtml: "<p>Ask design about pricing table spacing</p>",
+        backgroundColor: "peach",
+      },
+      {
+        contentHtml:
+          "<p>Offline sync retry: cap backoff at 30 seconds</p>",
+        backgroundColor: "green",
+      },
+      {
+        contentHtml:
+          "<p>Release checklist</p><ul><li>Smoke-test Android 14</li><li>Verify redirects</li></ul>",
+        backgroundColor: "pink",
+      },
+    ];
+  const stickies: Sticky[] = stickyDefs.map((def, index) => ({
+    id: createId(),
+    contentHtml: def.contentHtml,
+    backgroundColor: def.backgroundColor,
+    position: index * 1000,
+    createdAt: now,
+    updatedAt: now,
+  }));
+
+  // One demo whiteboard for the Website relaunch project (a frame-like
+  // rectangle plus a text label). The preview row lets the gallery list it.
+  const whiteboardBase = {
+    angle: 0,
+    strokeColor: "#1e1e1e",
+    backgroundColor: "transparent",
+    fillStyle: "solid" as const,
+    strokeWidth: 2,
+    strokeStyle: "solid" as const,
+    roundness: null,
+    roughness: 1,
+    opacity: 100,
+    version: 1,
+    versionNonce: 1,
+    index: null,
+    isDeleted: false,
+    groupIds: [],
+    frameId: null,
+    boundElements: null,
+    updated: now,
+    link: null,
+    locked: false,
+  };
+  const whiteboardElements = [
+    {
+      ...whiteboardBase,
+      id: createId(),
+      type: "rectangle",
+      x: 80,
+      y: 80,
+      width: 420,
+      height: 220,
+      backgroundColor: "#dbeafe",
+      seed: 11,
+    },
+    {
+      ...whiteboardBase,
+      id: createId(),
+      type: "text",
+      x: 120,
+      y: 130,
+      width: 320,
+      height: 35,
+      fontSize: 28,
+      fontFamily: 1,
+      text: "Website relaunch roadmap",
+      originalText: "Website relaunch roadmap",
+      textAlign: "left",
+      verticalAlign: "top",
+      containerId: null,
+      autoResize: true,
+      lineHeight: 1.25,
+      backgroundColor: "transparent",
+      seed: 12,
+    },
+    {
+      ...whiteboardBase,
+      id: createId(),
+      type: "text",
+      x: 120,
+      y: 180,
+      width: 300,
+      height: 24,
+      fontSize: 20,
+      fontFamily: 1,
+      text: "Launch checklist and owners",
+      originalText: "Launch checklist and owners",
+      textAlign: "left",
+      verticalAlign: "top",
+      containerId: null,
+      autoResize: true,
+      lineHeight: 1.25,
+      backgroundColor: "transparent",
+      seed: 13,
+    },
+  ] as unknown as ExcalidrawElement[];
+  const whiteboards: Whiteboard[] = [
+    {
+      id: createId(),
+      projectId: websiteId,
+      elements: whiteboardElements,
+      appState: { viewBackgroundColor: "#ffffff" },
+      files: {},
+      createdAt: now,
+      updatedAt: now,
+    },
+  ];
+  const whiteboardPreviews: WhiteboardPreview[] = [
+    { projectId: websiteId, dataUrl: "", updatedAt: now },
+  ];
+
   return {
     projects,
     columns,
@@ -593,6 +733,9 @@ export function buildSeedRows(now: number = Date.now()): SeedRows {
     taskLabels,
     pages,
     pageContents,
+    stickies,
+    whiteboards,
+    whiteboardPreviews,
   };
 }
 
@@ -604,6 +747,9 @@ async function addSeedRows(db: SeedableDb, rows: SeedRows): Promise<void> {
   await db.taskLabels.bulkAdd(rows.taskLabels);
   await db.pages.bulkAdd(rows.pages);
   await db.pageContents.bulkAdd(rows.pageContents);
+  await db.stickies.bulkAdd(rows.stickies);
+  await db.whiteboards.bulkAdd(rows.whiteboards);
+  await db.whiteboardPreviews.bulkAdd(rows.whiteboardPreviews);
 }
 
 /** Runs inside the `populate` transaction on database creation. */

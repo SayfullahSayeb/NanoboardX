@@ -79,9 +79,7 @@
     "whiteboard": "Whiteboard",
     "privacy": {
       "hide": "Hide content",
-      "show": "Show content",
-      "hiddenTitle": "Content hidden",
-      "hiddenDescription": "Your workspace is hidden from view. Use the eye button to show it again."
+      "show": "Show content"
     },
     "screenLock": {
       "label": "Screen lock",

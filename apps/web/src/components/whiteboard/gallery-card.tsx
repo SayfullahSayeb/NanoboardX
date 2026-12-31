@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import type { WhiteboardGalleryEntry } from "@/lib/db/whiteboard-previews";
 import { getProjectIcon } from "@/lib/project-icons";
+import { useMask, usePrivacyHidden } from "@/store/privacy";
 
 type GalleryCardProps = {
   entry: WhiteboardGalleryEntry;
@@ -15,6 +16,8 @@ type GalleryCardProps = {
  */
 export function GalleryCard({ entry }: GalleryCardProps) {
   const ProjectIcon = getProjectIcon(entry.projectIcon);
+  const hidden = usePrivacyHidden();
+  const mask = useMask();
 
   return (
     <Link
@@ -22,7 +25,7 @@ export function GalleryCard({ entry }: GalleryCardProps) {
       params={{ projectId: entry.projectId }}
       className="flex flex-col overflow-hidden rounded-lg border border-border outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring"
     >
-      {entry.dataUrl ? (
+      {entry.dataUrl && !hidden ? (
         // Thumbnails bake in the board's own background color, so they sit
         // on their own surface; contain keeps every element visible.
         <img
@@ -44,7 +47,7 @@ export function GalleryCard({ entry }: GalleryCardProps) {
           className="size-4 shrink-0 text-muted-foreground"
         />
         <span className="min-w-0 flex-1 truncate text-sm font-medium text-foreground">
-          {entry.projectName}
+          {mask(entry.projectName)}
         </span>
       </div>
     </Link>

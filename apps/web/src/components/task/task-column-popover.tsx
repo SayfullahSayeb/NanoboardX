@@ -10,6 +10,7 @@ import {
 import type { Column, Task } from "@/lib/db/schema";
 import { i18n } from "@/lib/i18n";
 import { toast } from "@/lib/toast";
+import { usePrivacyHidden } from "@/store/privacy";
 import TaskOptionPopover from "./task-option-popover";
 
 export default function TaskColumnPopover({
@@ -24,6 +25,7 @@ export default function TaskColumnPopover({
   children: React.ReactNode;
 }) {
   const { t } = useTranslation("task");
+  const hidden = usePrivacyHidden();
   const project = useLiveQuery(
     () => (!task.parentId ? getProject(db, task.projectId) : null),
     [task.projectId, task.parentId],
@@ -68,7 +70,7 @@ export default function TaskColumnPopover({
     }
   }
 
-  if (disabled) return <>{children}</>;
+  if (disabled || hidden) return <>{children}</>;
 
   return (
     <TaskOptionPopover

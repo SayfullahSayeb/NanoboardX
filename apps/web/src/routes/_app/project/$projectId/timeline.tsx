@@ -20,6 +20,7 @@ import {
 import { projectRouteHead } from "@/lib/seo";
 import { db } from "@/lib/db/db";
 import { resolveParentKey, taskKey } from "@/lib/task-key";
+import { useMask } from "@/store/privacy";
 
 export const Route = createFileRoute("/_app/project/$projectId/timeline")({
   component: RouteComponent,
@@ -35,6 +36,7 @@ function RouteComponent() {
   const { projectId } = Route.useParams();
   const { task: selectedTaskId } = Route.useSearch();
   const navigate = useNavigate();
+  const mask = useMask();
   const tasks = useLiveQuery(() => getProjectTasks(db, projectId), [projectId]);
   const columns = useLiveQuery(
     () => getProjectColumns(db, projectId),
@@ -55,24 +57,23 @@ function RouteComponent() {
       const column = columnsBySlug.get(String(task.status));
       return {
         id: task.id,
-        title: task.title,
+        title: mask(task.title),
         status: task.status,
-        statusName: column?.name ?? String(task.status),
+        statusName: mask(column?.name ?? String(task.status)),
         isFinal: column?.isFinal ?? false,
         priority: task.priority,
-        key: taskKey(slug, task.number),
-        parentKey: resolveParentKey(
-          task.parentId,
-          hierarchy?.parentSummaries,
-          slug,
-        ),
+        key: mask(taskKey(slug, task.number)),
+        parentKey: mask(
+          resolveParentKey(task.parentId, hierarchy?.parentSummaries, slug) ??
+            "",
+        ) || undefined,
         subtaskProgress: hierarchy?.subtaskStats.get(task.id),
         startDate: task.startDate,
         dueDate: task.dueDate,
         position: task.position,
       };
     });
-  }, [tasks, columns, slug, hierarchy]);
+  }, [tasks, columns, slug, hierarchy, mask]);
 
   const [rangeState, setRangeState] = useState(() => ({
     projectId,

@@ -11,7 +11,6 @@ import { initI18n, i18n } from "@/lib/i18n/index";
 import { I18nProvider } from "@/lib/i18n/provider";
 import { Toaster } from "@/components/ui/toast";
 import { LockScreen } from "@/components/screen-lock/lock-screen";
-import { PrivacyCurtain } from "@/components/privacy/privacy-curtain";
 import { SCREEN_LOCK_STORAGE_KEY } from "@/lib/screen-lock";
 import { PRIVACY_STORAGE_KEY, resolveStoredPrivacy } from "@/lib/privacy-mode";
 import { usePrivacyStore } from "@/store/privacy";
@@ -63,6 +62,7 @@ if (typeof window !== "undefined") {
       usePrivacyStore
         .getState()
         .setHidden(resolveStoredPrivacy(event.newValue));
+      void router.invalidate();
     }
     if (event.key === SCREEN_LOCK_STORAGE_KEY || event.key === null) {
       useScreenLockStore.getState().syncFromStorage();
@@ -85,7 +85,6 @@ if (import.meta.env.DEV) {
 
 function App() {
   const locked = useScreenLockStore((state) => state.locked);
-  const hidden = usePrivacyStore((state) => state.hidden);
 
   // A locked tab paints only the lock screen: the workspace (and its local
   // data) is not mounted until the PIN is entered.
@@ -94,18 +93,9 @@ function App() {
   }
 
   return (
-    <>
-      <div
-        aria-hidden={hidden || undefined}
-        className="contents"
-        inert={hidden || undefined}
-      >
-        <Toaster>
-          <RouterProvider router={router} />
-        </Toaster>
-      </div>
-      {hidden && <PrivacyCurtain />}
-    </>
+    <Toaster>
+      <RouterProvider router={router} />
+    </Toaster>
   );
 }
 

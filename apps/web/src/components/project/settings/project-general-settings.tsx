@@ -1,5 +1,5 @@
 import { ArrowUpFromLine, FileDown, Trash2 } from "lucide-react";
-import { lazy, type ReactNode, Suspense, useState } from "react";
+import { lazy, type ReactNode, Suspense, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import ProjectDeleteDialog from "@/components/project/project-delete-dialog";
 import ProjectIconPicker from "@/components/project/project-icon-picker";
@@ -14,6 +14,7 @@ import { i18n } from "@/lib/i18n";
 import { PROJECT_SLUG_MAX } from "@/lib/task-key";
 import { toast } from "@/lib/toast";
 import { errorMessage } from "@/lib/utils";
+import { useMask, usePrivacyHidden } from "@/store/privacy";
 import {
   buildGeneralProjectPatch,
   canSaveGeneralDraft,
@@ -81,20 +82,23 @@ function SettingsActionRow({
 
 function ProjectDetailsSection({ project }: { project: Project }) {
   const { t } = useTranslation("project");
+  const hidden = usePrivacyHidden();
+  const mask = useMask();
   const [draft, setDraft] = useState(() => draftFromProject(project));
   const [saving, setSaving] = useState(false);
 
   const dirty = isGeneralDraftDirty(project, draft);
   const canSave = canSaveGeneralDraft(project, draft);
-  const keyPreview = draft.slug.trim().toUpperCase() || project.slug;
+  const keyPreview = mask(draft.slug.trim().toUpperCase() || project.slug);
 
   function handleReset() {
+    if (hidden) return;
     setDraft(draftFromProject(project));
   }
 
   async function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
-    if (saving || !canSave) return;
+    if (saving || !canSave || hidden) return;
     setSaving(true);
     try {
       await updateProject(db, project.id, buildGeneralProjectPatch(draft));
@@ -126,7 +130,9 @@ function ProjectDetailsSection({ project }: { project: Project }) {
               </span>
               <ProjectIconPicker
                 selected={draft.icon}
-                onSelect={(icon) => setDraft((prev) => ({ ...prev, icon }))}
+                onSelect={(icon) => {
+                  if (!hidden) setDraft((prev) => ({ ...prev, icon }));
+                }}
               />
             </div>
 
@@ -139,11 +145,21 @@ function ProjectDetailsSection({ project }: { project: Project }) {
               </label>
               <Input
                 id="project-settings-name"
-                value={draft.name}
-                onChange={(event) =>
-                  setDraft((prev) => ({ ...prev, name: event.target.value }))
+                value={hidden ? mask(draft.name) : draft.name}
+                readOnly={hidden}
+                onChange={(event) => {
+                  if (!hidden) {
+                    setDraft((prev) => ({
+                      ...prev,
+                      name: event.target.value,
+                    }));
+                  }
+                }}
+                placeholder={
+                  hidden
+                    ? undefined
+                    : t("settings.general.details.namePlaceholder")
                 }
-                placeholder={t("settings.general.details.namePlaceholder")}
                 maxLength={PROJECT_NAME_MAX}
                 className="text-sm"
                 required
@@ -160,10 +176,13 @@ function ProjectDetailsSection({ project }: { project: Project }) {
             </label>
             <Input
               id="project-settings-key"
-              value={draft.slug}
-              onChange={(event) =>
-                setDraft((prev) => ({ ...prev, slug: event.target.value }))
-              }
+              value={hidden ? mask(draft.slug) : draft.slug}
+              readOnly={hidden}
+              onChange={(event) => {
+                if (!hidden) {
+                  setDraft((prev) => ({ ...prev, slug: event.target.value }));
+                }
+              }}
               maxLength={PROJECT_SLUG_MAX}
               className="max-w-36 font-mono text-sm uppercase"
               required
@@ -182,15 +201,22 @@ function ProjectDetailsSection({ project }: { project: Project }) {
             </label>
             <textarea
               id="project-settings-description"
-              value={draft.description}
-              onChange={(event) =>
-                setDraft((prev) => ({
-                  ...prev,
-                  description: event.target.value,
-                }))
-              }
+              value={hidden ? mask(draft.description) : draft.description}
+              readOnly={hidden}
+              onChange={(event) => {
+                if (!hidden) {
+                  setDraft((prev) => ({
+                    ...prev,
+                    description: event.target.value,
+                  }));
+                }
+              }}
               rows={3}
-              placeholder={t("settings.general.details.descriptionPlaceholder")}
+              placeholder={
+                hidden
+                  ? undefined
+                  : t("settings.general.details.descriptionPlaceholder")
+              }
               className="w-full resize-y rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground outline-none placeholder:text-muted-foreground focus:border-ring"
             />
           </div>
@@ -201,12 +227,16 @@ function ProjectDetailsSection({ project }: { project: Project }) {
             type="button"
             variant="outline"
             size="sm"
-            disabled={!dirty || saving}
+            disabled={!dirty || saving || hidden}
             onClick={handleReset}
           >
             {t("settings.general.details.reset")}
           </Button>
-          <Button type="submit" size="sm" disabled={!canSave || saving}>
+          <Button
+            type="submit"
+            size="sm"
+            disabled={!canSave || saving || hidden}
+          >
             {saving
               ? t("settings.general.details.saving")
               : t("settings.general.details.save")}
@@ -219,10 +249,11 @@ function ProjectDetailsSection({ project }: { project: Project }) {
 
 function TaskBehaviorSection({ project }: { project: Project }) {
   const { t } = useTranslation("project");
+  const hidden = usePrivacyHidden();
   const [updating, setUpdating] = useState(false);
 
   async function handleBlockParentCompletionChange(checked: boolean) {
-    if (updating) return;
+    if (hidden || updating) return;
     setUpdating(true);
     try {
       await updateProject(db, project.id, { blockParentCompletion: checked });
@@ -256,10 +287,10 @@ function TaskBehaviorSection({ project }: { project: Project }) {
           <Switch
             id="project-settings-block-parent"
             checked={Boolean(project.blockParentCompletion)}
-            disabled={updating}
-            onCheckedChange={(checked) =>
-              void handleBlockParentCompletionChange(checked)
-            }
+            disabled={hidden || updating}
+            onCheckedChange={(checked) => {
+              if (!hidden) void handleBlockParentCompletionChange(checked);
+            }}
           />
         </div>
       </div>
@@ -269,10 +300,18 @@ function TaskBehaviorSection({ project }: { project: Project }) {
 
 function TaskTransferSection({ project }: { project: Project }) {
   const { t } = useTranslation("project");
+  const hidden = usePrivacyHidden();
+  const mask = useMask();
   const [exportOpen, setExportOpen] = useState(false);
   const [importOpen, setImportOpen] = useState(false);
   const [hasOpenedExport, setHasOpenedExport] = useState(false);
   const [hasOpenedImport, setHasOpenedImport] = useState(false);
+
+  useEffect(() => {
+    if (!hidden) return;
+    setExportOpen(false);
+    setImportOpen(false);
+  }, [hidden]);
 
   return (
     <section className="space-y-3">
@@ -290,7 +329,9 @@ function TaskTransferSection({ project }: { project: Project }) {
               variant="outline"
               size="sm"
               className="shrink-0"
+              disabled={hidden}
               onClick={() => {
+                if (hidden) return;
                 setHasOpenedExport(true);
                 setExportOpen(true);
               }}
@@ -310,7 +351,9 @@ function TaskTransferSection({ project }: { project: Project }) {
               variant="outline"
               size="sm"
               className="shrink-0"
+              disabled={hidden}
               onClick={() => {
+                if (hidden) return;
                 setHasOpenedImport(true);
                 setImportOpen(true);
               }}
@@ -322,21 +365,21 @@ function TaskTransferSection({ project }: { project: Project }) {
         />
       </div>
 
-      {hasOpenedExport && (
+      {hasOpenedExport && !hidden && (
         <Suspense fallback={null}>
           <ExportTasksDialog
             projectId={project.id}
-            projectName={project.name}
+            projectName={mask(project.name)}
             open={exportOpen}
             onOpenChange={setExportOpen}
           />
         </Suspense>
       )}
-      {hasOpenedImport && (
+      {hasOpenedImport && !hidden && (
         <Suspense fallback={null}>
           <ImportTasksDialog
             projectId={project.id}
-            projectName={project.name}
+            projectName={mask(project.name)}
             open={importOpen}
             onOpenChange={setImportOpen}
           />
@@ -354,7 +397,13 @@ function DangerZoneSection({
   onDeleted: () => void;
 }) {
   const { t } = useTranslation("project");
+  const hidden = usePrivacyHidden();
+  const mask = useMask();
   const [deleteOpen, setDeleteOpen] = useState(false);
+
+  useEffect(() => {
+    if (hidden) setDeleteOpen(false);
+  }, [hidden]);
 
   return (
     <section className="space-y-3">
@@ -373,7 +422,10 @@ function DangerZoneSection({
               variant="destructive"
               size="sm"
               className="shrink-0"
-              onClick={() => setDeleteOpen(true)}
+              disabled={hidden}
+              onClick={() => {
+                if (!hidden) setDeleteOpen(true);
+              }}
             >
               <Trash2 className="size-4" aria-hidden="true" />
               {t("settings.general.dangerZone.deleteButton")}
@@ -382,13 +434,15 @@ function DangerZoneSection({
         />
       </div>
 
-      <ProjectDeleteDialog
-        open={deleteOpen}
-        onOpenChange={setDeleteOpen}
-        projectId={project.id}
-        projectName={project.name}
-        onDeleted={onDeleted}
-      />
+      {!hidden && (
+        <ProjectDeleteDialog
+          open={deleteOpen}
+          onOpenChange={setDeleteOpen}
+          projectId={project.id}
+          projectName={mask(project.name)}
+          onDeleted={onDeleted}
+        />
+      )}
     </section>
   );
 }

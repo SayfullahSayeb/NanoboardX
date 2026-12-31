@@ -40,6 +40,7 @@ import { insertPageTable } from "@/lib/pages/extensions/table-extension";
 import { createPageAssetUrlCache } from "@/lib/pages/object-url-cache";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
+import { useMask, usePrivacyHidden } from "@/store/privacy";
 import { PageAssetUrlProvider } from "./page-asset-url-context";
 import { PageBlockDragHandle } from "./page-block-drag-handle";
 import { PageBubbleMenu } from "./page-bubble-menu";
@@ -113,8 +114,12 @@ export default function PageEditorWorkspace({
   onPaneTabChange,
 }: PageEditorWorkspaceProps) {
   const { t } = useTranslation("pages");
+  const hidden = usePrivacyHidden();
+  const mask = useMask();
   const readOnly = page.isLocked || page.archivedAt !== undefined;
+  const editable = !readOnly && !hidden;
   const readOnlyRef = useRef(readOnly);
+  const hiddenRef = useRef(hidden);
   const pageId = page.id;
 
   const assetUrlCache = useMemo(() => createPageAssetUrlCache(), [pageId]);
@@ -255,7 +260,8 @@ export default function PageEditorWorkspace({
       },
       onUpdate: ({ editor: updated }) => {
         scheduleLiveDocSync(updated);
-        if (!isHydratedRef.current || readOnlyRef.current) return;
+        if (!isHydratedRef.current || readOnlyRef.current || hiddenRef.current)
+          return;
         contentSaver.schedule();
       },
     },
@@ -293,15 +299,17 @@ export default function PageEditorWorkspace({
 
   useEffect(() => {
     const becameReadOnly = readOnly && !readOnlyRef.current;
-    if (becameReadOnly) {
-      // Flush edits typed immediately before locking or archiving so nothing
-      // within the debounce window is lost.
+    const becameHidden = hidden && !hiddenRef.current;
+    if (becameReadOnly || becameHidden) {
+      // Flush edits typed immediately before locking, archiving, or hiding so
+      // nothing within the debounce window is lost.
       void flushPendingSaves();
     }
     readOnlyRef.current = readOnly;
+    hiddenRef.current = hidden;
     if (!editor) return;
-    editor.setEditable(!readOnly, false);
-  }, [editor, readOnly, flushPendingSaves]);
+    editor.setEditable(editable, false);
+  }, [editor, editable, readOnly, hidden, flushPendingSaves]);
 
   // Auto-size the H1 title textarea to fit wrapped lines cleanly without scrollbars.
   const syncTitleHeight = useCallback(() => {
@@ -362,7 +370,7 @@ export default function PageEditorWorkspace({
   }, [titleSaver, contentSaver, pageId]);
 
   function handleTitleChange(event: ChangeEvent<HTMLTextAreaElement>) {
-    if (readOnly) return;
+    if (!editable) return;
     // Title is logically single-line; strip newlines from pasted text.
     const nextTitle = event.target.value.replace(/[\r\n]+/g, " ");
     setTitle(nextTitle);
@@ -377,7 +385,7 @@ export default function PageEditorWorkspace({
     const firstIsEmptyParagraph =
       firstChild?.type.name === "paragraph" && firstChild.content.size === 0;
 
-    if (insertParagraphIfNonEmpty && !firstIsEmptyParagraph && !readOnly) {
+    if (insertParagraphIfNonEmpty && !firstIsEmptyParagraph && editable) {
       editor.chain().insertContentAt(0, { type: "paragraph" }).focus(1).run();
       return;
     }
@@ -422,13 +430,27 @@ export default function PageEditorWorkspace({
     const target = event.target as HTMLElement;
     const clickedBlankCanvas =
       target === event.currentTarget || target.dataset.pageCanvas === "true";
-    if (!clickedBlankCanvas || !editor || readOnly) return;
+    if (!clickedBlankCanvas || !editor || !editable) return;
     editor.commands.focus("end");
   }
 
   const headings = useMemo(() => extractHeadings(liveDoc), [liveDoc]);
   const stats = useMemo(() => computePageStats(liveDoc), [liveDoc]);
   const images = useMemo(() => extractPageImages(liveDoc), [liveDoc]);
+  // Privacy mode shows a single masked, read-only text stream instead of the
+  // rich document (which could reveal images, tables, or formatting) and masks
+  // outline/asset names so nothing leaks through navigation chrome.
+  const displayHeadings = useMemo(
+    () =>
+      hidden
+        ? headings.map((heading) => ({ ...heading, text: mask(heading.text) }))
+        : headings,
+    [headings, hidden, mask],
+  );
+  const displayImages = hidden ? [] : images;
+  const maskedBody = hidden
+    ? mask(editor && !editor.isDestroyed ? editor.getText() : initialContent.contentText)
+    : "";
 
   const handleSelectHeading = useCallback(
     (heading: PageHeadingEntry) => {
@@ -473,7 +495,7 @@ export default function PageEditorWorkspace({
         <div className="relative flex min-w-0 flex-1 flex-col overflow-hidden">
           <PageStickyToolbar
             editor={editor}
-            isEditable={!readOnly}
+            isEditable={editable}
             isFullWidth={isFullWidth}
             isStickyToolbarEnabled={isStickyToolbarEnabled}
             onInsertTable={insertPageTable}
@@ -500,32 +522,32 @@ export default function PageEditorWorkspace({
                   <PageHeaderLogoPicker
                     page={page}
                     isTitleEmpty={title.trim() === ""}
-                    disabled={readOnly}
+                    disabled={!editable}
                   />
                   <textarea
                     ref={titleInputRef}
                     rows={1}
-                    value={title}
-                    readOnly={readOnly}
-                    aria-readonly={readOnly}
+                    value={hidden ? mask(title) : title}
+                    readOnly={!editable}
+                    aria-readonly={!editable}
                     onChange={handleTitleChange}
-                    onKeyDown={handleTitleKeyDown}
+                    onKeyDown={hidden ? undefined : handleTitleKeyDown}
                     onBlur={flushTitle}
-                    placeholder={t("untitled")}
+                    placeholder={hidden ? undefined : t("untitled")}
                     aria-label={t("editor.titleAriaLabel")}
                     className={cn(
                       "block w-full resize-none overflow-hidden bg-transparent text-[2rem] leading-[2.375rem] font-bold tracking-[-0.02em] text-foreground outline-none placeholder:text-muted-foreground/50",
-                      readOnly && "cursor-default",
+                      !editable && "cursor-default",
                     )}
                   />
                 </div>
 
-                <PageEditorEditableContext.Provider value={!readOnly}>
+                <PageEditorEditableContext.Provider value={editable}>
                   <div
                     ref={editorWrapperRef}
                     className="nb-page-editor relative"
                   >
-                    {editor && !readOnly && (
+                    {editor && editable && (
                       <>
                         <PageBubbleMenu
                           editor={editor}
@@ -538,16 +560,26 @@ export default function PageEditorWorkspace({
                         <PageBlockDragHandle editor={editor} />
                       </>
                     )}
-                    {editor && (
+                    {editor && editable && (
                       <PageLinkPopover
                         editor={editor}
                         containerRef={editorWrapperRef}
                       />
                     )}
-                    <EditorContent
-                      editor={editor}
-                      aria-label={t("editor.bodyAriaLabel")}
-                    />
+                    {hidden ? (
+                      <div
+                        role="document"
+                        aria-label={t("editor.bodyAriaLabel")}
+                        className="tiptap min-h-64 whitespace-pre-wrap break-words"
+                      >
+                        <p>{maskedBody}</p>
+                      </div>
+                    ) : (
+                      <EditorContent
+                        editor={editor}
+                        aria-label={t("editor.bodyAriaLabel")}
+                      />
+                    )}
                   </div>
                 </PageEditorEditableContext.Provider>
               </div>
@@ -555,7 +587,7 @@ export default function PageEditorWorkspace({
 
             {onPaneTabChange && !isPaneOpen && (
               <PageFloatingOutline
-                headings={headings}
+                headings={displayHeadings}
                 onSelectHeading={handleSelectHeading}
                 onOpenOutlinePane={() => onPaneTabChange("outline")}
               />
@@ -567,9 +599,9 @@ export default function PageEditorWorkspace({
           <PageNavigationPane
             page={page}
             activeTab={activePaneTab}
-            headings={headings}
+            headings={displayHeadings}
             stats={stats}
-            images={images}
+            images={displayImages}
             onTabChange={onPaneTabChange}
             onSelectHeading={handleSelectHeading}
             onSelectImage={handleSelectImage}

@@ -25,6 +25,7 @@ import { SidebarTriggerHeader } from "@/components/common/sidebar-trigger-header
 import { db } from "@/lib/db/db";
 import { getProject } from "@/lib/db/projects";
 import { cn } from "@/lib/utils";
+import { useMask } from "@/store/privacy";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -68,6 +69,7 @@ export function ProjectLayout({
 }: ProjectLayoutProps) {
   const navigate = useNavigate();
   const { t } = useTranslation("project");
+  const mask = useMask();
   const views: ViewMeta[] = [
     { key: "board", title: t("toolbar.board"), icon: SquareKanban },
     { key: "calendar", title: t("toolbar.calendar"), icon: Calendar },
@@ -106,7 +108,7 @@ export function ProjectLayout({
                     params={{ projectId }}
                     className="max-w-44 truncate text-xs font-semibold text-card-foreground transition-colors hover:text-foreground"
                   >
-                    {project?.name ?? t("toolbar.fallbackProject")}
+                    {project ? mask(project.name) : t("toolbar.fallbackProject")}
                   </Link>
                 </BreadcrumbItem>
                 <BreadcrumbSeparator className="hidden shrink-0 sm:inline-flex" />

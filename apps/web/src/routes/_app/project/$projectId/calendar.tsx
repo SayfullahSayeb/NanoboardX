@@ -15,6 +15,7 @@ import { projectRouteHead } from "@/lib/seo";
 import { db } from "@/lib/db/db";
 import { parseLocalDate } from "@/lib/due-date-status";
 import { resolveParentKey, taskKey } from "@/lib/task-key";
+import { useMask } from "@/store/privacy";
 
 export const Route = createFileRoute("/_app/project/$projectId/calendar")({
   component: RouteComponent,
@@ -53,6 +54,7 @@ function RouteComponent() {
   const { projectId } = Route.useParams();
   const { task: selectedTaskId } = Route.useSearch();
   const navigate = useNavigate();
+  const mask = useMask();
   const tasks = useLiveQuery(() => getProjectTasks(db, projectId), [projectId]);
   const project = useLiveQuery(() => getProject(db, projectId), [projectId]);
   const hierarchy = useLiveQuery(
@@ -83,21 +85,23 @@ function RouteComponent() {
         return [
           {
             id: task.id,
-            title: task.title,
+            title: mask(task.title),
             status: task.status,
-            key: taskKey(slug, task.number),
-            parentKey: resolveParentKey(
-              task.parentId,
-              hierarchy?.parentSummaries,
-              slug,
-            ),
+            key: mask(taskKey(slug, task.number)),
+            parentKey: mask(
+              resolveParentKey(
+                task.parentId,
+                hierarchy?.parentSummaries,
+                slug,
+              ) ?? "",
+            ) || undefined,
             subtaskProgress: hierarchy?.subtaskStats.get(task.id),
             scheduleStart: earlier,
             scheduleEnd: later,
           },
         ];
       }),
-    [tasks, slug, hierarchy],
+    [tasks, slug, hierarchy, mask],
   );
 
   const weeks = useMemo(

@@ -11,6 +11,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
+import { useMask, usePrivacyHidden } from "@/store/privacy";
 import { useToolbarShortcut } from "./use-toolbar-shortcut";
 
 export function BoardSearch({
@@ -22,6 +23,8 @@ export function BoardSearch({
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const { t } = useTranslation("board");
+  const hidden = usePrivacyHidden();
+  const mask = useMask();
   const [forceOpen, setForceOpen] = useState(false);
   const expanded = forceOpen || value !== "";
 
@@ -71,7 +74,8 @@ export function BoardSearch({
       <Input
         ref={inputRef}
         type="search"
-        value={value}
+        value={mask(value)}
+        readOnly={hidden}
         maxLength={256}
         aria-label={t("search.inputLabel")}
         placeholder={t("search.placeholder")}

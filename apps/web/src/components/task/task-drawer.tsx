@@ -27,6 +27,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { isTaskArchived, restoreTask } from "@/lib/db/archive";
+import { useMask, usePrivacyHidden } from "@/store/privacy";
 import { getTaskLabels } from "@/lib/db/labels";
 import { getProject } from "@/lib/db/projects";
 import {
@@ -171,6 +172,8 @@ export default function TaskDrawer({
   onSelectTask: (taskId: string) => void;
 }) {
   const { t } = useTranslation("task");
+  const hidden = usePrivacyHidden();
+  const mask = useMask();
   const priorityNames: Record<TaskPriority, string> = {
     "no-priority": t("priority.noPriority"),
     low: t("priority.low"),
@@ -188,6 +191,12 @@ export default function TaskDrawer({
   const [descriptionStatus, setDescriptionStatus] =
     useState<DescriptionSaveStatus>("idle");
   const descriptionRetryRef = useRef<(() => void) | null>(null);
+
+  useEffect(() => {
+    if (!hidden) return;
+    setDeleteOpen(false);
+    setArchiveOpen(false);
+  }, [hidden]);
 
   useEffect(() => {
     setDescriptionStatus("idle");
@@ -234,7 +243,7 @@ export default function TaskDrawer({
   }, [archived]);
 
   async function handleDuplicate() {
-    if (!task || duplicating || archived) return;
+    if (!task || duplicating || archived || hidden) return;
     setDuplicating(true);
     try {
       const id = await duplicateTask(db, task.id);
@@ -251,7 +260,7 @@ export default function TaskDrawer({
   }
 
   async function handleRestore() {
-    if (!task || restoring) return;
+    if (!task || restoring || hidden) return;
     setRestoring(true);
     try {
       await restoreTask(db, task.id);
@@ -298,10 +307,11 @@ export default function TaskDrawer({
         ? CalendarClock
         : Calendar;
 
-  const taskKeyText =
+  const taskKeyText = mask(
     project && task
       ? taskKey(project.slug, task.number)
-      : (project?.slug.toUpperCase() ?? "");
+      : (project?.slug.toUpperCase() ?? ""),
+  );
 
   return (
     <Sheet
@@ -359,7 +369,7 @@ export default function TaskDrawer({
                   size="sm"
                   aria-label={t("drawer.duplicate")}
                   title={t("drawer.duplicate")}
-                  disabled={!task || duplicating}
+                  disabled={!task || duplicating || hidden}
                   onClick={() => void handleDuplicate()}
                   className="text-foreground"
                 >
@@ -372,7 +382,7 @@ export default function TaskDrawer({
                   size="sm"
                   aria-label={t("drawer.restore")}
                   title={t("drawer.restore")}
-                  disabled={!task || restoring}
+                  disabled={!task || restoring || hidden}
                   onClick={() => void handleRestore()}
                   className="text-foreground"
                 >
@@ -384,7 +394,7 @@ export default function TaskDrawer({
                   size="sm"
                   aria-label={t("drawer.archive")}
                   title={t("drawer.archive")}
-                  disabled={!task}
+                  disabled={!task || hidden}
                   onClick={() => setArchiveOpen(true)}
                   className="text-foreground"
                 >
@@ -410,7 +420,7 @@ export default function TaskDrawer({
                 size="sm"
                 aria-label={t("drawer.delete")}
                 title={t("drawer.delete")}
-                disabled={!task}
+                disabled={!task || hidden}
                 onClick={() => setDeleteOpen(true)}
                 className="text-foreground"
               >
@@ -430,23 +440,23 @@ export default function TaskDrawer({
           </TooltipProvider>
         </div>
 
-        {currentTaskId && (
+        {currentTaskId && !hidden && (
           <TaskArchiveDialog
             key={currentTaskId}
             open={archiveOpen}
             onOpenChange={setArchiveOpen}
             taskId={currentTaskId}
             taskKeyText={taskKeyText}
-            taskTitle={task?.title ?? ""}
+            taskTitle={task ? mask(task.title) : ""}
           />
         )}
-        {currentTaskId && (
+        {currentTaskId && !hidden && (
           <TaskDeleteDialog
             key={currentTaskId}
             open={deleteOpen}
             onOpenChange={setDeleteOpen}
             taskId={currentTaskId}
-            taskTitle={task?.title ?? ""}
+            taskTitle={task ? mask(task.title) : ""}
             onDeleted={onClose}
           />
         )}
@@ -465,26 +475,29 @@ export default function TaskDrawer({
                   <TaskColumnPopover
                     task={task}
                     columns={columns}
-                    disabled={archived}
+                    disabled={archived || hidden}
                   >
                     <Button
                       variant="ghost"
                       size="sm"
                       className="h-7 justify-start gap-1.5 px-1.5"
-                      disabled={archived}
+                      disabled={archived || hidden}
                     >
                       {getColumnIcon(task.status, taskIsFinal)}
                       <span className="truncate text-xs font-semibold">
-                        {taskColumn?.name ?? task.status}
+                        {mask(taskColumn?.name ?? task.status)}
                       </span>
                     </Button>
                   </TaskColumnPopover>
-                  <TaskPriorityPopover task={task} disabled={archived}>
+                  <TaskPriorityPopover
+                    task={task}
+                    disabled={archived || hidden}
+                  >
                     <Button
                       variant="ghost"
                       size="sm"
                       className="h-7 justify-start gap-1.5 px-1.5"
-                      disabled={archived}
+                      disabled={archived || hidden}
                     >
                       {getPriorityIcon(task.priority)}
                       <span className="truncate text-xs font-semibold">
@@ -492,12 +505,15 @@ export default function TaskDrawer({
                       </span>
                     </Button>
                   </TaskPriorityPopover>
-                  <TaskStartDatePopover task={task} disabled={archived}>
+                  <TaskStartDatePopover
+                    task={task}
+                    disabled={archived || hidden}
+                  >
                     <Button
                       variant="ghost"
                       size="sm"
                       className="h-7 justify-start gap-1.5 px-1.5"
-                      disabled={archived}
+                      disabled={archived || hidden}
                     >
                       <CalendarDays
                         className="h-3.5 w-3.5 text-muted-foreground"
@@ -515,12 +531,15 @@ export default function TaskDrawer({
                       </span>
                     </Button>
                   </TaskStartDatePopover>
-                  <TaskDueDatePopover task={task} disabled={archived}>
+                  <TaskDueDatePopover
+                    task={task}
+                    disabled={archived || hidden}
+                  >
                     <Button
                       variant="ghost"
                       size="sm"
                       className="h-7 justify-start gap-1.5 px-1.5"
-                      disabled={archived}
+                      disabled={archived || hidden}
                     >
                       {task.dueDate && dueStatus ? (
                         <>
@@ -556,11 +575,14 @@ export default function TaskDrawer({
                       {t("drawer.labelsHeading")}
                     </span>
                     <div className="flex flex-wrap items-center gap-1.5 px-2">
-                      <TaskLabelsPopover task={task} disabled={archived}>
+                      <TaskLabelsPopover
+                        task={task}
+                        disabled={archived || hidden}
+                      >
                         <span
                           className={cn(
                             "flex min-w-0 flex-wrap items-center gap-1.5",
-                            !archived && "cursor-pointer",
+                            !archived && !hidden && "cursor-pointer",
                           )}
                         >
                           {taskLabels.map((label) => (
@@ -581,7 +603,7 @@ export default function TaskDrawer({
                                 }}
                               />
                               <span className="max-w-15 truncate">
-                                {label.name}
+                                {mask(label.name)}
                               </span>
                             </span>
                           ))}
@@ -590,7 +612,7 @@ export default function TaskDrawer({
                               {t("drawer.noLabels")}
                             </span>
                           )}
-                          {!archived && (
+                          {!archived && !hidden && (
                             <span
                               aria-hidden="true"
                               className="flex h-5 w-5 items-center justify-center rounded-full transition-colors hover:bg-accent/50"
@@ -615,7 +637,7 @@ export default function TaskDrawer({
                       status={descriptionStatus}
                       onRetry={() => descriptionRetryRef.current?.()}
                     />
-                    {canAddParent && (
+                    {canAddParent && !hidden && (
                       <TaskParentPicker
                         mode="parent"
                         projectId={task.projectId}
@@ -655,27 +677,38 @@ export default function TaskDrawer({
                     parentId={task.parentId}
                     projectSlug={project.slug}
                     columns={columns}
-                    disabled={archived}
+                    disabled={archived || hidden}
                     onSelectTask={onSelectTask}
                   />
                 )}
                 <TaskTitle task={task} disabled={archived} />
-                <TaskDescription
-                  task={task}
-                  disabled={archived}
-                  onStatusChange={setDescriptionStatus}
-                  retryRef={descriptionRetryRef}
-                />
+                {hidden ? (
+                  task.description.trim() ? (
+                    <p className="whitespace-pre-wrap text-sm text-foreground/85">
+                      {mask(task.description)}
+                    </p>
+                  ) : null
+                ) : (
+                  <TaskDescription
+                    task={task}
+                    disabled={archived}
+                    onStatusChange={setDescriptionStatus}
+                    retryRef={descriptionRetryRef}
+                  />
+                )}
                 {!task.parentId && project && (
                   <TaskSubtasks
                     task={task}
                     projectSlug={project.slug}
                     columns={columns}
-                    disabled={archived}
+                    disabled={archived || hidden}
                     onSelectTask={onSelectTask}
                   />
                 )}
-                <TaskResources taskId={task.id} disabled={archived} />
+                <TaskResources
+                  taskId={task.id}
+                  disabled={archived || hidden}
+                />
               </div>
             </div>
           )}

@@ -79,9 +79,7 @@
     "whiteboard": "Tableau blanc",
     "privacy": {
       "hide": "Masquer le contenu",
-      "show": "Afficher le contenu",
-      "hiddenTitle": "Contenu masqué",
-      "hiddenDescription": "Votre espace de travail est masqué. Utilisez le bouton œil pour l'afficher à nouveau."
+      "show": "Afficher le contenu"
     },
     "screenLock": {
       "label": "Verrouillage de l'écran",

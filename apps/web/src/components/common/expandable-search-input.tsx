@@ -2,6 +2,7 @@ import { Search, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { useMask, usePrivacyHidden } from "@/store/privacy";
 
 type ExpandableSearchInputProps = {
   value: string;
@@ -24,6 +25,8 @@ export function ExpandableSearchInput({
   placeholder,
   clearLabel,
 }: ExpandableSearchInputProps) {
+  const hidden = usePrivacyHidden();
+  const mask = useMask();
   const [isOpen, setIsOpen] = useState(value.length > 0);
   const containerRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
@@ -86,8 +89,11 @@ export function ExpandableSearchInput({
       <input
         ref={inputRef}
         type="text"
-        value={value}
-        onChange={(event) => onChange(event.target.value)}
+        value={hidden ? mask(value) : value}
+        readOnly={hidden}
+        onChange={(event) => {
+          if (!hidden) onChange(event.target.value);
+        }}
         onKeyDown={(event) => {
           if (event.key !== "Escape") return;
           event.preventDefault();

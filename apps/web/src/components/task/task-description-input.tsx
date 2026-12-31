@@ -18,10 +18,12 @@ export default function TaskDescriptionInput({
   onMarkdown,
   placeholder,
   className,
+  editable = true,
 }: {
   onMarkdown: (markdown: string) => void;
   placeholder?: string;
   className?: string;
+  editable?: boolean;
 }) {
   const { t } = useTranslation("task");
   const slashItems = useSlashItems();
@@ -38,11 +40,12 @@ export default function TaskDescriptionInput({
     {
       extensions,
       content: "",
+      editable,
       onUpdate: ({ editor: next }) => {
         onMarkdown(formatMarkdown(next.getMarkdown()));
       },
     },
-    [extensions],
+    [extensions, editable],
   );
 
   return (

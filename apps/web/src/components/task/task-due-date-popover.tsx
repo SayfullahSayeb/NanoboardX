@@ -14,6 +14,7 @@ import type { DueDateString, Task } from "@/lib/db/schema";
 import { parseDayString, toDayString } from "@/lib/due-date-status";
 import { i18n } from "@/lib/i18n";
 import { toast } from "@/lib/toast";
+import { usePrivacyHidden } from "@/store/privacy";
 
 function toISODate(date: Date): DueDateString {
   return toDayString(date) as DueDateString;
@@ -37,6 +38,7 @@ export default function TaskDueDatePopover({
   children: React.ReactNode;
 }) {
   const { t } = useTranslation("task");
+  const hidden = usePrivacyHidden();
   const [open, setOpen] = useState(false);
 
   async function handleDateChange(date: Date | undefined) {
@@ -52,7 +54,7 @@ export default function TaskDueDatePopover({
     }
   }
 
-  if (disabled) return <>{children}</>;
+  if (disabled || hidden) return <>{children}</>;
 
   return (
     <Popover open={open} onOpenChange={setOpen}>

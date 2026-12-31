@@ -30,6 +30,7 @@ import { i18n } from "@/lib/i18n";
 import { getProjectIcon } from "@/lib/project-icons";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
+import { useMask, usePrivacyHidden } from "@/store/privacy";
 
 type CreatePageDialogProps = {
   open: boolean;
@@ -66,6 +67,8 @@ export function CreatePageDialog({
   onCreated,
 }: CreatePageDialogProps) {
   const { t } = useTranslation("pages");
+  const hidden = usePrivacyHidden();
+  const mask = useMask();
   const [title, setTitle] = useState("");
   const [logo, setLogo] = useState<PageLogo | null>(null);
   const [selectedProjectId, setSelectedProjectId] = useState<string | null>(
@@ -103,7 +106,7 @@ export function CreatePageDialog({
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
-    if (submitting || !resolvedProjectId) return;
+    if (hidden || submitting || !resolvedProjectId) return;
     setSubmitting(true);
     try {
       const pageId = await createPage(db, resolvedProjectId, {
@@ -163,7 +166,7 @@ export function CreatePageDialog({
                           aria-hidden="true"
                         />
                         <span className="truncate text-foreground">
-                          {selectedProject.name}
+                          {mask(selectedProject.name)}
                         </span>
                       </>
                     ) : null}
@@ -188,7 +191,9 @@ export function CreatePageDialog({
                               className="size-3.5 shrink-0 text-muted-foreground"
                               aria-hidden="true"
                             />
-                            <span className="truncate">{project.name}</span>
+                            <span className="truncate">
+                              {mask(project.name)}
+                            </span>
                           </span>
                         </SelectItem>
                       );
@@ -229,7 +234,7 @@ export function CreatePageDialog({
                     value={logo}
                     onChange={setLogo}
                     onRemove={logo ? () => setLogo(null) : undefined}
-                    disabled={submitting}
+                    disabled={submitting || hidden}
                     align="start"
                     trigger={
                       <button
@@ -274,8 +279,11 @@ export function CreatePageDialog({
 
                 <Input
                   unstyled
-                  value={title}
-                  onChange={(event) => setTitle(event.target.value)}
+                  value={hidden ? mask(title) : title}
+                  readOnly={hidden}
+                  onChange={(event) => {
+                    if (!hidden) setTitle(event.target.value);
+                  }}
                   autoFocus
                   disabled={submitting}
                   aria-label={t("directory.createDialog.titleLabel")}
@@ -286,7 +294,7 @@ export function CreatePageDialog({
                 <div className="flex items-center gap-2 font-mono text-[11px] text-muted-foreground">
                   {selectedProject && (
                     <span className="rounded bg-muted/80 px-1.5 py-0.5 text-[10px] font-medium tracking-wider text-foreground/75">
-                      {selectedProject.slug}
+                      {mask(selectedProject.slug)}
                     </span>
                   )}
                   <span aria-hidden="true" className="text-muted-foreground/40">
@@ -317,7 +325,7 @@ export function CreatePageDialog({
               </Button>
               <Button
                 type="submit"
-                disabled={!resolvedProjectId || submitting}
+                disabled={hidden || !resolvedProjectId || submitting}
                 size="sm"
                 className="gap-1.5 bg-primary hover:bg-primary/90 disabled:opacity-50"
               >

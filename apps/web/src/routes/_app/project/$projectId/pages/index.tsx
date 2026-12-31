@@ -38,6 +38,7 @@ import {
 import { projectRouteHead } from "@/lib/seo";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
+import { useMask, usePrivacyHidden } from "@/store/privacy";
 
 export const Route = createFileRoute("/_app/project/$projectId/pages/")({
   component: RouteComponent,
@@ -80,6 +81,8 @@ function RouteComponent() {
   const { tab: rawTab } = Route.useSearch();
   const navigate = useNavigate();
   const { t } = useTranslation("pages");
+  const hidden = usePrivacyHidden();
+  const mask = useMask();
 
   const activeTab = parsePagesTab(rawTab);
   const [isCreating, setIsCreating] = useState(false);
@@ -117,6 +120,10 @@ function RouteComponent() {
     setDeleteTarget(null);
   }, [projectId, resetSearchState]);
 
+  useEffect(() => {
+    if (hidden) setDeleteTarget(null);
+  }, [hidden]);
+
   const visiblePages = useMemo(() => {
     if (!pages) return [];
     return filterAndSortPages(pages, {
@@ -153,7 +160,7 @@ function RouteComponent() {
   }
 
   async function handleCreatePage() {
-    if (isCreating) return;
+    if (isCreating || hidden) return;
     setIsCreating(true);
     try {
       const pageId = await createPage(db, projectId);
@@ -175,7 +182,7 @@ function RouteComponent() {
   const addPageButton = (
     <Button
       size="sm"
-      disabled={isCreating}
+      disabled={isCreating || hidden}
       onClick={() => void handleCreatePage()}
     >
       <Plus className="size-3.5" aria-hidden="true" />
@@ -206,7 +213,7 @@ function RouteComponent() {
             <EmptyContent>
               <Button
                 size="sm"
-                disabled={isCreating}
+                disabled={isCreating || hidden}
                 onClick={() => void handleCreatePage()}
               >
                 <Plus className="size-3.5" aria-hidden="true" />
@@ -300,7 +307,7 @@ function RouteComponent() {
                   <EmptyContent>
                     <Button
                       size="sm"
-                      disabled={isCreating}
+                      disabled={isCreating || hidden}
                       onClick={() => void handleCreatePage()}
                     >
                       <Plus className="size-3.5" aria-hidden="true" />
@@ -325,14 +332,14 @@ function RouteComponent() {
         </div>
       )}
 
-      {deleteTarget && (
+      {deleteTarget && !hidden && (
         <PageDeleteDialog
           open
           onOpenChange={(open) => {
             if (!open) setDeleteTarget(null);
           }}
           pageId={deleteTarget.id}
-          pageTitle={deleteTarget.title}
+          pageTitle={mask(deleteTarget.title)}
           onDeleted={() => setDeleteTarget(null)}
         />
       )}

@@ -1,6 +1,6 @@
 import { useLiveQuery } from "dexie-react-hooks";
 import { ChevronRight, X } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import {
@@ -26,6 +26,7 @@ import {
 } from "@/lib/db/resources";
 import { i18n } from "@/lib/i18n";
 import { toast } from "@/lib/toast";
+import { useMask, usePrivacyHidden } from "@/store/privacy";
 import { linkHost } from "./link-host";
 import { getResourceIcon } from "./resource-icon";
 import { SectionAddButton } from "./sections/section-add-button";
@@ -47,6 +48,8 @@ export default function TaskResources({
   disabled?: boolean;
 }) {
   const { t } = useTranslation("task");
+  const hidden = usePrivacyHidden();
+  const mask = useMask();
   const [isOpen, setIsOpen] = useState(true);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [url, setUrl] = useState("");
@@ -55,6 +58,10 @@ export default function TaskResources({
   const [deleting, setDeleting] = useState(false);
 
   const resources = useLiveQuery(() => getTaskResources(db, taskId), [taskId]);
+
+  useEffect(() => {
+    if (hidden) setDialogOpen(false);
+  }, [hidden]);
 
   function resetForm() {
     setUrl("");
@@ -136,7 +143,7 @@ export default function TaskResources({
               )
             }
             action={
-              !disabled && (
+              !disabled && !hidden && (
                 <SectionAddButton
                   data-task-action="addLink"
                   aria-label={t("resources.add")}
@@ -156,6 +163,9 @@ export default function TaskResources({
                       href={resource.url}
                       target="_blank"
                       rel="noopener noreferrer"
+                      onClick={(event) => {
+                        if (hidden) event.preventDefault();
+                      }}
                       className="flex min-w-0 flex-1 items-center gap-2.5 self-stretch outline-none focus-visible:underline"
                     >
                       {(() => {
@@ -168,17 +178,17 @@ export default function TaskResources({
                         );
                       })()}
                       <span className="min-w-0 shrink truncate text-[13px] text-foreground/85 group-hover:text-foreground">
-                        {resource.title || resource.url}
+                        {mask(resource.title || resource.url)}
                       </span>
                       <span className="min-w-0 flex-1 truncate text-muted-foreground/70 text-xs">
-                        {linkHost(resource.url)}
+                        {mask(linkHost(resource.url) ?? "")}
                       </span>
                     </a>
-                    {!disabled && (
+                    {!disabled && !hidden && (
                       <button
                         type="button"
                         aria-label={t("resources.remove", {
-                          name: resource.title || resource.url,
+                          name: mask(resource.title || resource.url),
                         })}
                         disabled={deleting}
                         onClick={() => void handleDelete(resource.id)}
@@ -199,7 +209,8 @@ export default function TaskResources({
         </section>
       </Collapsible>
 
-      <Dialog open={dialogOpen} onOpenChange={handleDialogChange}>
+      {!hidden && (
+        <Dialog open={dialogOpen} onOpenChange={handleDialogChange}>
         <DialogContent showCloseButton={false}>
           <form onSubmit={(event) => void handleSubmit(event)}>
             <DialogHeader>
@@ -258,7 +269,8 @@ export default function TaskResources({
             </DialogFooter>
           </form>
         </DialogContent>
-      </Dialog>
+        </Dialog>
+      )}
     </>
   );
 }

@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useLiveQuery } from "dexie-react-hooks";
 import { Plus } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ExpandableSearchInput } from "@/components/common/expandable-search-input";
 import Layout from "@/components/common/layout";
@@ -28,6 +28,7 @@ import { listWhiteboardGalleryData } from "@/lib/db/whiteboard-previews";
 import { getActiveLocale } from "@/lib/format";
 import { i18n } from "@/lib/i18n";
 import { pageMeta } from "@/lib/seo";
+import { usePrivacyHidden } from "@/store/privacy";
 
 const EMPTY_PROJECTS: readonly Project[] = [];
 
@@ -49,6 +50,11 @@ function RouteComponent() {
   const [searchQuery, setSearchQuery] = useState("");
   const [sort, setSort] = useState<GallerySort>(DEFAULT_GALLERY_SORT);
   const [dialogOpen, setDialogOpen] = useState(false);
+  const hidden = usePrivacyHidden();
+
+  useEffect(() => {
+    if (hidden) setDialogOpen(false);
+  }, [hidden]);
 
   const { t } = useTranslation("whiteboard");
   const activeLocale = getActiveLocale();

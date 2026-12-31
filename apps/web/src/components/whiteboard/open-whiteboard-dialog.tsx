@@ -14,6 +14,7 @@ import { Kbd } from "@/components/ui/kbd";
 import type { Project } from "@/lib/db/schema";
 import { getProjectIcon } from "@/lib/project-icons";
 import { cn } from "@/lib/utils";
+import { useMask, usePrivacyHidden } from "@/store/privacy";
 import {
   partitionProjectsForWhiteboard,
   type PartitionedWhiteboardProjects,
@@ -44,6 +45,8 @@ export function OpenWhiteboardDialog({
 }: OpenWhiteboardDialogProps) {
   const { t } = useTranslation("whiteboard");
   const { t: tCommon } = useTranslation("common");
+  const hidden = usePrivacyHidden();
+  const mask = useMask();
   const navigate = useNavigate();
   const [query, setQuery] = useState("");
   const [activeIndex, setActiveIndex] = useState(0);
@@ -172,8 +175,10 @@ export function OpenWhiteboardDialog({
                 aria-controls={listboxId}
                 aria-activedescendant={activeOptionId}
                 aria-autocomplete="list"
-                value={query}
+                value={hidden ? mask(query) : query}
+                readOnly={hidden}
                 onChange={(event) => {
+                  if (hidden) return;
                   setQuery(event.target.value);
                   setActiveIndex(0);
                 }}
@@ -314,6 +319,7 @@ function ProjectPickerRow({
   onSelect,
 }: ProjectPickerRowProps) {
   const ProjectIcon = getProjectIcon(project.icon);
+  const mask = useMask();
 
   return (
     <button
@@ -336,7 +342,7 @@ function ProjectPickerRow({
         aria-hidden="true"
       />
       <span className="min-w-0 flex-1 truncate font-medium">
-        {project.name}
+        {mask(project.name)}
       </span>
       {statusLabel && (
         <span className="shrink-0 text-[11px] text-muted-foreground/80">
@@ -344,7 +350,7 @@ function ProjectPickerRow({
         </span>
       )}
       <span className="shrink-0 font-mono text-[11px] text-muted-foreground">
-        {project.slug}
+        {mask(project.slug)}
       </span>
       <CornerDownLeft
         className={cn(

@@ -40,6 +40,7 @@ import { isPageArchived } from "@/lib/db/pages";
 import type { Page } from "@/lib/db/schema";
 import { formatMediumDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { useMask, usePrivacyHidden } from "@/store/privacy";
 import {
   archivePageWithToast,
   copyPageLink,
@@ -61,10 +62,12 @@ type RowMenuAction = {
   label: string;
   icon: LucideIcon;
   onClick: () => void;
+  disabled?: boolean;
 };
 
 type MenuItemComponent = ComponentType<{
   onClick?: () => void;
+  disabled?: boolean;
   variant?: "default" | "destructive";
   children?: ReactNode;
 }>;
@@ -74,6 +77,7 @@ function PageRowMenuItems({
   archived,
   deleteLabel,
   onDelete,
+  deleteDisabled,
   Item,
   Separator,
 }: {
@@ -81,6 +85,7 @@ function PageRowMenuItems({
   archived: boolean;
   deleteLabel: string;
   onDelete: () => void;
+  deleteDisabled: boolean;
   Item: MenuItemComponent;
   Separator: ComponentType;
 }) {
@@ -89,7 +94,11 @@ function PageRowMenuItems({
       {actions.map((action) => {
         const Icon = action.icon;
         return (
-          <Item key={action.key} onClick={action.onClick}>
+          <Item
+            key={action.key}
+            disabled={action.disabled}
+            onClick={action.onClick}
+          >
             <Icon aria-hidden="true" />
             {action.label}
           </Item>
@@ -98,7 +107,13 @@ function PageRowMenuItems({
       {archived && (
         <>
           <Separator />
-          <Item variant="destructive" onClick={onDelete}>
+          <Item
+            variant="destructive"
+            disabled={deleteDisabled}
+            onClick={() => {
+              if (!deleteDisabled) onDelete();
+            }}
+          >
             <Trash2 aria-hidden="true" />
             {deleteLabel}
           </Item>
@@ -120,8 +135,10 @@ export function PagesListRow({
   onRequestDelete,
 }: PagesListRowProps) {
   const { t } = useTranslation("pages");
+  const hidden = usePrivacyHidden();
+  const mask = useMask();
   const archived = isPageArchived(page);
-  const displayTitle = page.title.trim() || t("untitled");
+  const displayTitle = mask(page.title.trim() || t("untitled"));
   const createdDate = formatMediumDate(new Date(page.createdAt));
 
   const rowActions: RowMenuAction[] = [
@@ -143,23 +160,27 @@ export function PagesListRow({
       key: "duplicate",
       label: t("actions.makeCopy"),
       icon: Copy,
+      disabled: hidden,
       onClick: () => {
-        void duplicatePageWithToast(page);
+        if (!hidden) void duplicatePageWithToast(page);
       },
     },
     {
       key: "lock",
       label: page.isLocked ? t("actions.unlock") : t("actions.lock"),
       icon: page.isLocked ? LockOpen : Lock,
+      disabled: hidden,
       onClick: () => {
-        void togglePageLockedWithToast(page);
+        if (!hidden) void togglePageLockedWithToast(page);
       },
     },
     {
       key: "archive",
       label: archived ? t("actions.restore") : t("actions.archive"),
       icon: archived ? ArchiveRestore : Archive,
+      disabled: hidden,
       onClick: () => {
+        if (hidden) return;
         if (archived) {
           void restorePageWithToast(page.id);
         } else {
@@ -234,10 +255,11 @@ export function PagesListRow({
                       : t("actions.addFavorite")
                   }
                   aria-pressed={page.isFavorite}
+                  disabled={hidden}
                   onClick={(event) => {
                     event.preventDefault();
                     event.stopPropagation();
-                    void togglePageFavoriteWithToast(page);
+                    if (!hidden) void togglePageFavoriteWithToast(page);
                   }}
                   className="inline-flex size-7 cursor-pointer items-center justify-center rounded-md text-muted-foreground outline-none transition-colors hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
                 >
@@ -278,6 +300,7 @@ export function PagesListRow({
                 archived={archived}
                 deleteLabel={t("actions.delete")}
                 onDelete={() => onRequestDelete(page)}
+                deleteDisabled={hidden}
                 Item={DropdownMenuItem}
                 Separator={DropdownMenuSeparator}
               />
@@ -292,6 +315,7 @@ export function PagesListRow({
           archived={archived}
           deleteLabel={t("actions.delete")}
           onDelete={() => onRequestDelete(page)}
+          deleteDisabled={hidden}
           Item={ContextMenuItem}
           Separator={ContextMenuSeparator}
         />

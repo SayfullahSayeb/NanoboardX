@@ -5,6 +5,7 @@ import { TASK_PRIORITIES, type Task, type TaskPriority } from "@/lib/db/schema";
 import { i18n } from "@/lib/i18n";
 import { getPriorityIcon } from "@/lib/priority";
 import { toast } from "@/lib/toast";
+import { usePrivacyHidden } from "@/store/privacy";
 import TaskOptionPopover from "./task-option-popover";
 
 export default function TaskPriorityPopover({
@@ -17,6 +18,7 @@ export default function TaskPriorityPopover({
   children: React.ReactNode;
 }) {
   const { t } = useTranslation("task");
+  const hidden = usePrivacyHidden();
   const priorityNames: Record<TaskPriority, string> = {
     "no-priority": t("priority.noPriority"),
     low: t("priority.low"),
@@ -36,7 +38,7 @@ export default function TaskPriorityPopover({
     }
   }
 
-  if (disabled) return <>{children}</>;
+  if (disabled || hidden) return <>{children}</>;
 
   return (
     <TaskOptionPopover

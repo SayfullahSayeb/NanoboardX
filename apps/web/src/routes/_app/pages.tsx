@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useLiveQuery } from "dexie-react-hooks";
 import { Plus } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import Layout from "@/components/common/layout";
 import { CreatePageDialog } from "@/components/pages/directory/create-page-dialog";
@@ -25,6 +25,7 @@ import {
   type PageListFilters,
 } from "@/lib/pages/list-model";
 import { pageMeta } from "@/lib/seo";
+import { usePrivacyHidden } from "@/store/privacy";
 
 export const Route = createFileRoute("/_app/pages")({
   component: RouteComponent,
@@ -37,6 +38,7 @@ export const Route = createFileRoute("/_app/pages")({
 
 function RouteComponent() {
   const { t } = useTranslation("pages");
+  const hidden = usePrivacyHidden();
   const directory = useLiveQuery(() => listPagesDirectory(db), []);
   // Manual expand/collapse state stays strictly in memory for the current
   // visit so each arrival starts from the predictable default (non-empty open,
@@ -51,6 +53,10 @@ function RouteComponent() {
   const [createProjectId, setCreateProjectId] = useState<string | undefined>(
     undefined,
   );
+
+  useEffect(() => {
+    if (hidden) setCreateDialogOpen(false);
+  }, [hidden]);
 
   const untitledLabel = t("untitled");
   const activeLocale = getActiveLocale();

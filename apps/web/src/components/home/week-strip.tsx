@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { formatDayNumber, formatWeekdayShort } from "@/lib/format";
 import { taskKey } from "@/lib/task-key";
 import { cn } from "@/lib/utils";
+import { useMask } from "@/store/privacy";
 import { buildWeek, type WeekStripTask } from "./build-week";
 
 type WeekStripProps = {
@@ -16,6 +17,7 @@ const VISIBLE_TASKS_PER_DAY = 2;
 
 export function WeekStrip({ tasks, day }: WeekStripProps) {
   const { t } = useTranslation("home");
+  const mask = useMask();
   const week = useMemo(() => buildWeek(tasks, new Date(day)), [tasks, day]);
   const scrollerRef = useRef<HTMLDivElement>(null);
   const todayRef = useRef<HTMLLIElement>(null);
@@ -96,10 +98,10 @@ export function WeekStrip({ tasks, day }: WeekStripProps) {
                   >
                     {day.isPast
                       ? t("weekStrip.overdue")
-                      : taskKey(task.projectSlug, task.number)}
+                      : mask(taskKey(task.projectSlug, task.number))}
                   </span>
                   <span className="truncate text-foreground text-xs">
-                    {task.title}
+                    {mask(task.title)}
                   </span>
                 </Link>
               ))}

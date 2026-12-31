@@ -45,6 +45,7 @@ import { useBoardTaskView } from "./use-board-task-view";
 import { boardCollisionDetection } from "./collision";
 import { type DropTarget, type Pointer, locateFromPointer } from "./locate";
 import { computeMove } from "./move";
+import { useMask, usePrivacyHidden } from "@/store/privacy";
 
 function groupTasks(tasks: Task[]): Map<string, Task[]> {
   const grouping = new Map<string, Task[]>();
@@ -115,6 +116,16 @@ export default function KanbanBoard({
   const [writing, setWriting] = useState(false);
   const [createColumnId, setCreateColumnId] = useState<string | null>(null);
   const [archiveColumn, setArchiveColumn] = useState<Column | null>(null);
+  const hidden = usePrivacyHidden();
+  const mask = useMask();
+
+  // Privacy mode is read-only: close any create/archive flow the moment it
+  // turns on so no dialog can reveal or mutate content.
+  useEffect(() => {
+    if (!hidden) return;
+    setCreateColumnId(null);
+    setArchiveColumn(null);
+  }, [hidden]);
   const archiveCounts = useLiveQuery(
     () => countArchivableTasksByFinalColumn(db, projectId),
     [projectId],
@@ -395,7 +406,7 @@ export default function KanbanBoard({
                   subtaskStatsByParent={subtaskStatsByParent}
                   parentSummaries={parentSummaries}
                   filterActive={filterActive}
-                  disabled={disableDragDrop}
+                  disabled={disableDragDrop || hidden}
                   justDraggedRef={justDraggedRef}
                   onOpenTask={onOpenTask}
                   onCreateTask={setCreateColumnId}
@@ -425,7 +436,7 @@ export default function KanbanBoard({
           }}
           projectId={projectId}
           eligibleCount={archiveColumnTaskCount}
-          columnName={archiveColumn.name}
+          columnName={mask(archiveColumn.name)}
           columnId={archiveColumn.id}
         />
       )}
@@ -440,8 +451,8 @@ export default function KanbanBoard({
                   columns.find((column) => column.id === activeTask.columnId)
                     ?.isFinal ?? false
                 }
-                taskKey={taskKey(projectSlug, activeTask.number)}
-                parentKey={activeParentKey}
+                taskKey={mask(taskKey(projectSlug, activeTask.number))}
+                parentKey={activeParentKey ? mask(activeParentKey) : undefined}
                 subtaskProgress={subtaskStatsByParent.get(activeTask.id)}
               />
             </div>

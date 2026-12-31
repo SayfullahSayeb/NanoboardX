@@ -9,7 +9,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { useLiveQuery } from "dexie-react-hooks";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   DropdownMenu,
@@ -40,6 +40,7 @@ import { db } from "@/lib/db/db";
 import type { Project } from "@/lib/db/schema";
 import { getProjectIcon } from "@/lib/project-icons";
 import { cn } from "@/lib/utils";
+import { useMask, usePrivacyHidden } from "@/store/privacy";
 
 function ProjectRow({
   project,
@@ -57,6 +58,9 @@ function ProjectRow({
   const [menuOpen, setMenuOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const ProjectIcon = getProjectIcon(project.icon);
+  const hidden = usePrivacyHidden();
+  const mask = useMask();
+  const projectName = mask(project.name);
 
   function openBoard() {
     void navigate({
@@ -79,7 +83,12 @@ function ProjectRow({
     });
   }
 
+  useEffect(() => {
+    if (hidden) setDeleteOpen(false);
+  }, [hidden]);
+
   function handleDeleteRequest() {
+    if (hidden) return;
     setMenuOpen(false);
     setDeleteOpen(true);
   }
@@ -93,7 +102,7 @@ function ProjectRow({
         onClick={openBoard}
       >
         <ProjectIcon aria-hidden="true" />
-        <span className="min-w-0 flex-1 truncate">{project.name}</span>
+        <span className="min-w-0 flex-1 truncate">{projectName}</span>
         {/* Gives way to the row menu, which sits here on hover. */}
         <ProjectProgress
           percentage={stats?.completionPercentage ?? 0}
@@ -103,7 +112,7 @@ function ProjectRow({
 
       <DropdownMenu open={menuOpen} onOpenChange={setMenuOpen}>
         <DropdownMenuTrigger
-          aria-label={t("projects.moreActions", { name: project.name })}
+          aria-label={t("projects.moreActions", { name: projectName })}
           className="absolute top-1.5 right-1 cursor-pointer flex aspect-square w-5 items-center justify-center rounded-md p-0 text-sidebar-foreground ring-sidebar-ring transition-transform outline-hidden hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 peer-hover/menu-button:text-sidebar-accent-foreground peer-data-[active=true]/menu-button:text-sidebar-accent-foreground data-popup-open:opacity-100 group-focus-within/menu-item:opacity-100 group-hover/menu-item:opacity-100 md:opacity-0"
         >
           <MoreHorizontal className="size-4" />
@@ -137,7 +146,11 @@ function ProjectRow({
             <span>{t("projects.settings")}</span>
           </DropdownMenuItem>
           <DropdownMenuSeparator />
-          <DropdownMenuItem variant="destructive" onClick={handleDeleteRequest}>
+          <DropdownMenuItem
+            variant="destructive"
+            disabled={hidden}
+            onClick={handleDeleteRequest}
+          >
             <Trash2 className="size-4 shrink-0" />
             <span>{t("projects.delete")}</span>
           </DropdownMenuItem>
@@ -148,7 +161,7 @@ function ProjectRow({
         open={deleteOpen}
         onOpenChange={setDeleteOpen}
         projectId={project.id}
-        projectName={project.name}
+        projectName={projectName}
         onDeleted={() => onDeleted(project.id)}
       />
     </SidebarMenuItem>

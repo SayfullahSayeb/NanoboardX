@@ -30,6 +30,7 @@ import { isPageArchived } from "@/lib/db/pages";
 import type { Page } from "@/lib/db/schema";
 import { formatMediumDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { useMask, usePrivacyHidden } from "@/store/privacy";
 import {
   archivePageWithToast,
   copyPageLink,
@@ -85,11 +86,17 @@ export function PageDetailHeaderActions({
 }: PageDetailHeaderActionsProps) {
   const navigate = useNavigate();
   const { t } = useTranslation("pages");
+  const hidden = usePrivacyHidden();
+  const mask = useMask();
   const archived = isPageArchived(page);
 
   const [justUnlocked, setJustUnlocked] = useState(false);
   const [copied, setCopied] = useState(false);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+
+  useEffect(() => {
+    if (hidden) setDeleteDialogOpen(false);
+  }, [hidden]);
 
   const unlockTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -116,6 +123,7 @@ export function PageDetailHeaderActions({
   }, []);
 
   async function handleToggleLock() {
+    if (hidden) return;
     const wasLocked = page.isLocked;
     if (!wasLocked) {
       await onFlushPendingSaves?.();
@@ -151,6 +159,7 @@ export function PageDetailHeaderActions({
   }
 
   async function handleDuplicate() {
+    if (hidden) return;
     await onFlushPendingSaves?.();
     const newPageId = await duplicatePageWithToast(page, {
       title: displayTitle,
@@ -163,6 +172,7 @@ export function PageDetailHeaderActions({
   }
 
   async function handleArchiveToggle() {
+    if (hidden) return;
     if (archived) {
       await restorePageWithToast(page.id);
     } else {
@@ -191,6 +201,7 @@ export function PageDetailHeaderActions({
               page.isLocked ? (
                 <button
                   type="button"
+                  disabled={hidden}
                   onClick={() => void handleToggleLock()}
                   aria-label={t("actions.unlock")}
                   className="inline-flex h-6 cursor-pointer items-center gap-1 rounded-sm bg-brand-100/80 px-2 text-[11px] font-medium text-brand-800 transition-colors hover:bg-brand-200/80 dark:bg-brand-900/40 dark:text-brand-300 dark:hover:bg-brand-900/60"
@@ -201,6 +212,7 @@ export function PageDetailHeaderActions({
               ) : justUnlocked ? (
                 <button
                   type="button"
+                  disabled={hidden}
                   onClick={() => void handleToggleLock()}
                   aria-label={t("actions.lock")}
                   className="inline-flex h-6 cursor-pointer items-center gap-1 rounded-sm bg-muted px-2 text-[11px] font-medium text-muted-foreground transition-opacity"
@@ -214,6 +226,7 @@ export function PageDetailHeaderActions({
                   variant="ghost"
                   size="icon-xs"
                   aria-label={t("actions.lock")}
+                  disabled={hidden}
                   onClick={() => void handleToggleLock()}
                   className="size-7 text-muted-foreground hover:text-foreground"
                 >
@@ -267,7 +280,10 @@ export function PageDetailHeaderActions({
                     : t("actions.addFavorite")
                 }
                 aria-pressed={page.isFavorite}
-                onClick={() => void togglePageFavoriteWithToast(page)}
+                disabled={hidden}
+                onClick={() => {
+                  if (!hidden) void togglePageFavoriteWithToast(page);
+                }}
                 className="size-7 text-muted-foreground hover:text-foreground"
               >
                 <Star
@@ -309,11 +325,17 @@ export function PageDetailHeaderActions({
               </>
             )}
             {optionsBeforeCopySlot}
-            <DropdownMenuItem onClick={() => void handleDuplicate()}>
+            <DropdownMenuItem
+              disabled={hidden}
+              onClick={() => void handleDuplicate()}
+            >
               <Copy aria-hidden="true" />
               {t("actions.makeCopy")}
             </DropdownMenuItem>
-            <DropdownMenuItem onClick={() => void handleArchiveToggle()}>
+            <DropdownMenuItem
+              disabled={hidden}
+              onClick={() => void handleArchiveToggle()}
+            >
               {archived ? (
                 <ArchiveRestore aria-hidden="true" />
               ) : (
@@ -324,7 +346,10 @@ export function PageDetailHeaderActions({
             {archived && (
               <DropdownMenuItem
                 variant="destructive"
-                onClick={() => setDeleteDialogOpen(true)}
+                disabled={hidden}
+                onClick={() => {
+                  if (!hidden) setDeleteDialogOpen(true);
+                }}
               >
                 <Trash2 aria-hidden="true" />
                 {t("actions.delete")}
@@ -339,7 +364,7 @@ export function PageDetailHeaderActions({
         open={deleteDialogOpen}
         onOpenChange={setDeleteDialogOpen}
         pageId={page.id}
-        pageTitle={displayTitle ?? page.title}
+        pageTitle={mask(displayTitle ?? page.title)}
         onDeleted={() => {
           void navigate({
             to: "/project/$projectId/pages",

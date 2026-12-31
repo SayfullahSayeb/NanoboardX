@@ -49,6 +49,7 @@ import { i18n } from "@/lib/i18n";
 import { getPriorityIcon } from "@/lib/priority";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
+import { useMask, usePrivacyHidden } from "@/store/privacy";
 import TaskDescriptionInput from "./task-description-input";
 
 function toISODate(date: Date): DueDateString {
@@ -79,6 +80,8 @@ export default function CreateTaskDialog({
   onClose: () => void;
 }) {
   const { t } = useTranslation("task");
+  const hidden = usePrivacyHidden();
+  const mask = useMask();
   const priorityNames: Record<TaskPriority, string> = {
     "no-priority": t("priority.noPriority"),
     low: t("priority.low"),
@@ -195,7 +198,7 @@ export default function CreateTaskDialog({
 
   async function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
-    if (submitting || !title.trim()) return;
+    if (hidden || submitting || !title.trim()) return;
     setSubmitting(true);
     try {
       await createTask(db, {
@@ -267,7 +270,9 @@ export default function CreateTaskDialog({
             <Breadcrumb>
               <BreadcrumbList>
                 <BreadcrumbItem className="font-semibold tracking-wider text-muted-foreground">
-                  {project?.slug.toUpperCase() ?? t("create.fallbackSlug")}
+                  {project
+                    ? mask(project.slug.toUpperCase())
+                    : t("create.fallbackSlug")}
                 </BreadcrumbItem>
                 <BreadcrumbSeparator />
                 <BreadcrumbItem className="font-medium text-foreground">
@@ -289,8 +294,11 @@ export default function CreateTaskDialog({
           <div className="min-h-0 flex-1 space-y-6 overflow-y-auto px-6">
             <Input
               unstyled
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
+              value={hidden ? mask(title) : title}
+              readOnly={hidden}
+              onChange={(e) => {
+                if (!hidden) setTitle(e.target.value);
+              }}
               autoFocus
               placeholder={t("create.titlePlaceholder")}
               className="w-full [&_[data-slot=input]]:h-auto [&_[data-slot=input]]:px-0 [&_[data-slot=input]]:py-3 [&_[data-slot=input]]:text-2xl [&_[data-slot=input]]:font-semibold [&_[data-slot=input]]:leading-tight [&_[data-slot=input]]:tracking-tight [&_[data-slot=input]]:text-foreground [&_[data-slot=input]]:outline-none [&_[data-slot=input]]:placeholder:text-muted-foreground"
@@ -300,6 +308,7 @@ export default function CreateTaskDialog({
               <TaskDescriptionInput
                 key={descKey}
                 onMarkdown={setDescription}
+                editable={!hidden}
                 placeholder={t("create.descriptionPlaceholder")}
                 className="[&_.tiptap]:min-h-[11rem] [&_.tiptap]:px-0 [&_.tiptap]:pt-1 [&_.tiptap]:pb-2"
               />
@@ -321,7 +330,9 @@ export default function CreateTaskDialog({
                         backgroundColor: resolveLabelColor(label.color),
                       }}
                     />
-                    <span className="max-w-20 truncate">{label.name}</span>
+                    <span className="max-w-20 truncate">
+                      {mask(label.name)}
+                    </span>
                   </Badge>
                 ))}
               </div>
@@ -330,7 +341,7 @@ export default function CreateTaskDialog({
             <div className="flex flex-wrap items-center gap-2 py-2">
               <div className="flex items-center gap-1.5 rounded-md border border-border bg-accent/50 px-2.5 py-1.5 text-xs font-medium text-foreground">
                 {getColumnIcon(column.slug, column.isFinal)}
-                {column.name}
+                {mask(column.name)}
               </div>
 
               <Popover open={startDateOpen} onOpenChange={setStartDateOpen}>
@@ -485,8 +496,11 @@ export default function CreateTaskDialog({
                         <Search className="h-3 w-3 text-muted-foreground" />
                         <Input
                           ref={searchInputRef}
-                          value={searchValue}
-                          onChange={(e) => setSearchValue(e.target.value)}
+                          value={hidden ? mask(searchValue) : searchValue}
+                          readOnly={hidden}
+                          onChange={(e) => {
+                            if (!hidden) setSearchValue(e.target.value);
+                          }}
                           placeholder={t("create.searchLabels")}
                           className="h-auto border-none bg-transparent p-0 shadow-none focus-visible:ring-0"
                         />
@@ -513,15 +527,15 @@ export default function CreateTaskDialog({
                             </div>
                             <LabelDot color={label.color} />
                             <span className="max-w-20 truncate">
-                              {label.name}
+                              {mask(label.name)}
                             </span>
                           </button>
                         ))}
 
-                        {isCreatingNewLabel && (
+                        {!hidden && isCreatingNewLabel && (
                           <div className="my-1 border-t border-border" />
                         )}
-                        {isCreatingNewLabel && (
+                        {!hidden && isCreatingNewLabel && (
                           <button
                             type="button"
                             className="flex w-full items-center gap-2 px-2 py-1.5 text-left text-xs hover:bg-accent/50"
@@ -595,6 +609,7 @@ export default function CreateTaskDialog({
                 <input
                   type="checkbox"
                   checked={createMore}
+                  disabled={hidden}
                   onChange={(e) => setCreateMore(e.target.checked)}
                   className="rounded border-border bg-background text-primary transition-[border-color,box-shadow] focus:ring-2 focus:ring-ring focus:ring-offset-0"
                 />
@@ -612,7 +627,7 @@ export default function CreateTaskDialog({
             </Button>
             <Button
               type="submit"
-              disabled={!title.trim() || submitting}
+              disabled={hidden || !title.trim() || submitting}
               size="sm"
               className="disabled:opacity-50"
             >

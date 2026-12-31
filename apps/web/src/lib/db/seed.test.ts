@@ -51,6 +51,17 @@ describe("demo seed rows", () => {
     expect(rows.taskLabels).toHaveLength(6);
     expect(rows.pages).toHaveLength(2);
     expect(rows.pageContents).toHaveLength(2);
+    expect(rows.stickies).toHaveLength(4);
+    expect(rows.whiteboards).toHaveLength(1);
+    expect(rows.whiteboardPreviews).toHaveLength(1);
+    expect(rows.whiteboards[0]!.projectId).toBe(rows.projects[0]!.id);
+    expect(rows.whiteboardPreviews[0]!.projectId).toBe(rows.projects[0]!.id);
+    // Whiteboard text elements give hide-content mode visible demo lines.
+    expect(
+      rows.whiteboards[0]!.elements.some(
+        (element) => element.type === "text" && element.text.length > 0,
+      ),
+    ).toBe(true);
 
     const projectIds = new Set(rows.projects.map((p) => p.id));
     const columnIds = new Set(rows.columns.map((c) => c.id));
@@ -235,6 +246,11 @@ describe("demo seed rows", () => {
     expect(await db.pages.count()).toBe(rows.pages.length);
     expect(await db.pageContents.count()).toBe(rows.pageContents.length);
     expect(await db.pageAssets.count()).toBe(0);
+    expect(await db.stickies.count()).toBe(rows.stickies.length);
+    expect(await db.whiteboards.count()).toBe(rows.whiteboards.length);
+    expect(await db.whiteboardPreviews.count()).toBe(
+      rows.whiteboardPreviews.length,
+    );
 
     // Add extra user page, content, and binary asset rows — resetToSeed must
     // wipe all three page tables and reseed cleanly without leaving leftovers.
@@ -262,6 +278,11 @@ describe("demo seed rows", () => {
     expect(await db.pages.count()).toBe(rows.pages.length);
     expect(await db.pageContents.count()).toBe(rows.pageContents.length);
     expect(await db.pageAssets.count()).toBe(0);
+    expect(await db.stickies.count()).toBe(rows.stickies.length);
+    expect(await db.whiteboards.count()).toBe(rows.whiteboards.length);
+    expect(await db.whiteboardPreviews.count()).toBe(
+      rows.whiteboardPreviews.length,
+    );
     expect(await db.pages.get("user-page")).toBeUndefined();
     expect(await db.pageContents.get("user-page")).toBeUndefined();
     expect(await db.pageAssets.get("user-asset")).toBeUndefined();
@@ -286,10 +307,16 @@ describe("demo seed rows", () => {
 
     await resetToSeed(db, { storage });
 
+    const rows = buildSeedRows();
     expect(await db.taskResources.count()).toBe(0);
-    expect(await db.stickies.count()).toBe(0);
-    expect(await db.whiteboards.count()).toBe(0);
-    expect(await db.whiteboardPreviews.count()).toBe(0);
+    expect(await db.stickies.count()).toBe(rows.stickies.length);
+    expect(await db.whiteboards.count()).toBe(rows.whiteboards.length);
+    expect(await db.whiteboardPreviews.count()).toBe(
+      rows.whiteboardPreviews.length,
+    );
+    expect(await db.stickies.get("sticky-stale")).toBeUndefined();
+    expect(await db.whiteboards.get("wb-stale")).toBeUndefined();
+    expect(await db.whiteboardPreviews.get("project-1")).toBeUndefined();
     expect(storage.entries.has(boardFiltersStorageKey("project-1"))).toBe(
       false,
     );

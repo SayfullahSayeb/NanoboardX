@@ -8,7 +8,14 @@ import {
   MoveHorizontal,
   PanelTop,
 } from "lucide-react";
-import { lazy, Suspense, useCallback, useRef, useState } from "react";
+import {
+  lazy,
+  Suspense,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import { useTranslation } from "react-i18next";
 import { ProjectLayout } from "@/components/common/project-layout";
 import type { PageEditorWorkspaceHandle } from "@/components/pages/editor/page-editor-workspace";
@@ -40,6 +47,7 @@ import {
 } from "@/lib/db/pages";
 import { getProject } from "@/lib/db/projects";
 import { projectPageDetailRouteHead } from "@/lib/seo";
+import { useMask, usePrivacyHidden } from "@/store/privacy";
 
 // The TipTap v3 document editor and its extensions/CSS are heavy; lazy-loading
 // keeps them strictly out of the app shell and every non-Pages route bundle.
@@ -87,6 +95,8 @@ function RouteComponent() {
   const { paneTab } = Route.useSearch();
   const navigate = useNavigate();
   const { t } = useTranslation("pages");
+  const hidden = usePrivacyHidden();
+  const mask = useMask();
   const {
     isFullWidth,
     isStickyToolbarEnabled,
@@ -100,6 +110,9 @@ function RouteComponent() {
   const [exportModalPageId, setExportModalPageId] = useState<string | null>(
     null,
   );
+  useEffect(() => {
+    if (hidden) setExportModalPageId(null);
+  }, [hidden]);
   const editorRef = useRef<{ pageId: string; editor: Editor } | null>(null);
   const workspaceRef = useRef<PageEditorWorkspaceHandle | null>(null);
 
@@ -172,6 +185,7 @@ function RouteComponent() {
   };
 
   async function handleCopyMarkdown() {
+    if (hidden) return;
     const { copyPageMarkdownToClipboard } =
       await import("@/lib/pages/export-page");
     await copyPageMarkdownToClipboard(db, pageId, getCurrentContentJson());
@@ -230,14 +244,14 @@ function RouteComponent() {
     </>
   );
 
-  const optionsBeforeCopySlot = (
+  const optionsBeforeCopySlot = hidden ? null : (
     <DropdownMenuItem onClick={() => void handleCopyMarkdown()}>
       <Clipboard aria-hidden="true" />
       {t("detail.copyMarkdown")}
     </DropdownMenuItem>
   );
 
-  const optionsBottomSlot = (
+  const optionsBottomSlot = hidden ? null : (
     <DropdownMenuItem onClick={() => setExportModalPageId(pageId)}>
       <Download aria-hidden="true" />
       {t("detail.export")}
@@ -292,13 +306,13 @@ function RouteComponent() {
           onEditorReady={handleEditorReady}
         />
       </Suspense>
-      {exportModalOpen && (
+      {exportModalOpen && !hidden && (
         <Suspense fallback={null}>
           <ExportPageModal
             open={exportModalOpen}
             onOpenChange={(open) => setExportModalPageId(open ? pageId : null)}
             pageId={pageId}
-            pageTitle={displayTitle}
+            pageTitle={mask(displayTitle)}
             getContentJson={getCurrentContentJson}
           />
         </Suspense>

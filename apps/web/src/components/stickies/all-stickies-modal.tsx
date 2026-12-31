@@ -11,6 +11,7 @@ import { useCreateSticky } from "@/hooks/use-create-sticky";
 import Stickies from "@/icons/stickies";
 import type { Sticky } from "@/lib/db/schema";
 import { stickySearchIndex } from "@/lib/db/stickies";
+import { usePrivacyHidden } from "@/store/privacy";
 import { AddStickyButton } from "./add-sticky-button";
 import { EmptySearchState, EmptyStickiesState } from "./empty-states";
 import { MasonryGrid, MasonryItem } from "./masonry";
@@ -25,6 +26,7 @@ type Props = {
 
 export function AllStickiesModal({ open, onOpenChange, stickies }: Props) {
   const { t } = useTranslation("stickies");
+  const hidden = usePrivacyHidden();
   const [searchQuery, setSearchQuery] = useState("");
   const { isCreating, addSticky } = useCreateSticky();
 
@@ -44,6 +46,7 @@ export function AllStickiesModal({ open, onOpenChange, stickies }: Props) {
   );
 
   const handleAddSticky = async () => {
+    if (hidden) return;
     const result = await addSticky();
     if (result.ok) setSearchQuery("");
   };

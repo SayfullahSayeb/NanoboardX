@@ -9,6 +9,7 @@ import {
 import type { Task } from "@/lib/db/schema";
 import { i18n } from "@/lib/i18n";
 import { toast } from "@/lib/toast";
+import { useMask, usePrivacyHidden } from "@/store/privacy";
 
 export default function TaskTitle({
   task,
@@ -18,6 +19,8 @@ export default function TaskTitle({
   disabled?: boolean;
 }) {
   const { t } = useTranslation("task");
+  const hidden = usePrivacyHidden();
+  const mask = useMask();
   const [value, setValue] = useState(task.title);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const pendingRef = useRef<string | null>(null);
@@ -44,6 +47,7 @@ export default function TaskTitle({
   );
 
   function handleChange(next: string) {
+    if (hidden) return;
     setValue(next);
     if (timerRef.current) clearTimeout(timerRef.current);
     const trimmed = next.trim();
@@ -65,10 +69,11 @@ export default function TaskTitle({
   return (
     <input
       type="text"
-      value={value}
+      value={hidden ? mask(value) : value}
       maxLength={QUICK_ADD_TITLE_MAX}
-      placeholder={t("title.placeholder")}
+      placeholder={hidden ? undefined : t("title.placeholder")}
       aria-label={t("title.ariaLabel")}
+      readOnly={hidden}
       disabled={disabled}
       onChange={(event) => handleChange(event.target.value)}
       className="block h-auto w-full appearance-none border-0 bg-transparent p-0 font-heading text-[2rem] font-semibold leading-[1.15] tracking-[-0.02em] text-foreground outline-none placeholder:text-foreground/45 disabled:cursor-default disabled:text-foreground/80"

@@ -14,6 +14,7 @@ import {
   filterSwitcherPages,
 } from "@/lib/pages/list-model";
 import { cn } from "@/lib/utils";
+import { useMask, usePrivacyHidden } from "@/store/privacy";
 import { PageLogoIcon } from "./page-logo";
 
 type PageSwitcherProps = {
@@ -37,12 +38,15 @@ export function PageSwitcher({
 }: PageSwitcherProps) {
   const navigate = useNavigate();
   const { t } = useTranslation("pages");
+  const hidden = usePrivacyHidden();
+  const mask = useMask();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
 
   const untitledLabel = t("untitled");
-  const activeTitle =
-    (displayTitle ?? currentPage.title).trim() || untitledLabel;
+  const activeTitle = mask(
+    (displayTitle ?? currentPage.title).trim() || untitledLabel,
+  );
   const isQueryActive = query.trim().length > 0;
 
   const searchIndex = useMemo(() => {
@@ -109,8 +113,11 @@ export function PageSwitcher({
             />
             <input
               type="text"
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
+              value={mask(query)}
+              readOnly={hidden}
+              onChange={(event) => {
+                if (!hidden) setQuery(event.target.value);
+              }}
               placeholder={t("switcher.searchPlaceholder")}
               autoFocus
               className="w-full min-w-0 bg-transparent text-xs text-foreground outline-none placeholder:text-muted-foreground"
@@ -124,11 +131,12 @@ export function PageSwitcher({
             ) : (
               filteredPages.map((page) => {
                 const isCurrent = page.id === currentPage.id;
-                const label =
+                const label = mask(
                   (isCurrent
                     ? (displayTitle ?? page.title)
                     : page.title
-                  ).trim() || untitledLabel;
+                  ).trim() || untitledLabel,
+                );
                 return (
                   <button
                     key={page.id}

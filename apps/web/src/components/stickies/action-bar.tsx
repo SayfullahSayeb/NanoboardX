@@ -21,6 +21,7 @@ import { db } from "@/lib/db/db";
 import { getStickies } from "@/lib/db/stickies";
 import { sanitizeHtml } from "@/lib/sanitize";
 import { cn } from "@/lib/utils";
+import { useMask, usePrivacyHidden } from "@/store/privacy";
 import { stickyBackgroundColor } from "./color-palette";
 
 // The action bar renders on every authenticated page, so the card and modal
@@ -38,6 +39,8 @@ const AllStickiesModal = lazy(() =>
 export function StickyActionBar() {
   const { t } = useTranslation("stickies");
   const location = useLocation();
+  const hidden = usePrivacyHidden();
+  const mask = useMask();
   const stickies = useLiveQuery(() => getStickies(db), []);
   const { addSticky } = useCreateSticky();
 
@@ -76,6 +79,7 @@ export function StickyActionBar() {
   if (isStickiesPage) return null;
 
   const handleQuickAdd = async () => {
+    if (hidden) return;
     const result = await addSticky();
     if (result.ok) {
       setActivePopupStickyId(result.sticky.id);
@@ -185,14 +189,25 @@ export function StickyActionBar() {
                     className="w-64 overflow-hidden p-0 shadow-lg pointer-events-none"
                   >
                     <div className="relative max-h-35 overflow-hidden p-3 text-xs">
-                      <div
-                        className="font-medium line-clamp-4"
-                        dangerouslySetInnerHTML={{
-                          __html: recentSticky.contentHtml
-                            ? sanitizeHtml(recentSticky.contentHtml)
-                            : `<p class='italic text-muted-foreground'>${t("emptyNote")}</p>`,
-                        }}
-                      />
+                      {hidden ? (
+                        <div className="font-medium line-clamp-4 whitespace-pre-wrap">
+                          {mask(
+                            recentSticky.contentHtml.replace(
+                              /<\/(p|div|li|h[1-6])>/gi,
+                              "$& ",
+                            ).replace(/<[^>]*>/g, " "),
+                          )}
+                        </div>
+                      ) : (
+                        <div
+                          className="font-medium line-clamp-4"
+                          dangerouslySetInnerHTML={{
+                            __html: recentSticky.contentHtml
+                              ? sanitizeHtml(recentSticky.contentHtml)
+                              : `<p class='italic text-muted-foreground'>${t("emptyNote")}</p>`,
+                          }}
+                        />
+                      )}
                       <div className="absolute inset-0 bg-linear-to-t from-background/90 via-transparent to-transparent pointer-events-none" />
                     </div>
                   </PopoverContent>
@@ -205,8 +220,9 @@ export function StickyActionBar() {
                   <button
                     type="button"
                     aria-label={t("addSticky")}
+                    disabled={hidden}
                     onClick={handleQuickAdd}
-                    className="flex size-10 items-center justify-center rounded-full border border-border bg-card text-muted-foreground shadow-sm transition-colors hover:bg-muted hover:text-foreground focus:outline-none"
+                    className="flex size-10 items-center justify-center rounded-full border border-border bg-card text-muted-foreground shadow-sm transition-colors hover:bg-muted hover:text-foreground focus:outline-none disabled:cursor-default disabled:opacity-50"
                   >
                     <Plus className="size-4.5" />
                   </button>
