@@ -98,7 +98,7 @@ export function LockScreen() {
               aria-invalid={error || undefined}
               autoComplete="off"
               autoFocus
-              className="h-12 rounded-xl p-0 sm:h-12 **:data-[slot=input]:h-[calc(3rem-2px)] **:data-[slot=input]:px-0 **:data-[slot=input]:pl-[0.5em] **:data-[slot=input]:text-center **:data-[slot=input]:text-2xl **:data-[slot=input]:leading-[calc(3rem-2px)] **:data-[slot=input]:tracking-[0.5em] **:data-[slot=input]:tabular-nums"
+              className="h-12 rounded-xl p-0 sm:h-12 **:data-[slot=input]:h-[calc(3rem-2px)] **:data-[slot=input]:px-0 **:data-[slot=input]:pl-[0.5em] **:data-[slot=input]:text-center **:data-[slot=input]:text-2xl **:data-[slot=input]:leading-[calc(3rem-2px)] **:data-[slot=input]:tracking-[0.5em] **:data-[slot=input]:tabular-nums **:data-[slot=input]:[-webkit-text-security:disc]"
               disabled={busy}
               id="lock-screen-pin"
               inputMode="numeric"
@@ -107,7 +107,7 @@ export function LockScreen() {
               onChange={handleChange}
               pattern="[0-9]*"
               placeholder="••••"
-              type="password"
+              type="text"
               value={pin}
             />
             {error && (

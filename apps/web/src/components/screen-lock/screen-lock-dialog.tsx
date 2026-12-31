@@ -43,7 +43,7 @@ function PinField({
       <Input
         autoComplete="off"
         autoFocus={autoFocus}
-        className="h-10 p-0 sm:h-10 **:data-[slot=input]:h-[calc(2.5rem-2px)] **:data-[slot=input]:px-0 **:data-[slot=input]:pl-[0.5em] **:data-[slot=input]:text-center **:data-[slot=input]:text-lg **:data-[slot=input]:leading-[calc(2.5rem-2px)] **:data-[slot=input]:tracking-[0.5em] **:data-[slot=input]:tabular-nums"
+        className="h-10 p-0 sm:h-10 **:data-[slot=input]:h-[calc(2.5rem-2px)] **:data-[slot=input]:px-0 **:data-[slot=input]:pl-[0.5em] **:data-[slot=input]:text-center **:data-[slot=input]:text-lg **:data-[slot=input]:leading-[calc(2.5rem-2px)] **:data-[slot=input]:tracking-[0.5em] **:data-[slot=input]:tabular-nums **:data-[slot=input]:[-webkit-text-security:disc]"
         disabled={disabled}
         id={id}
         inputMode="numeric"
@@ -51,7 +51,7 @@ function PinField({
         name={id}
         onChange={(event) => onChange(sanitizePinInput(event.target.value))}
         placeholder="••••"
-        type="password"
+        type="text"
         value={value}
       />
     </div>
