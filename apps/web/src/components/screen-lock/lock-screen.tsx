@@ -1,4 +1,3 @@
-import { LockKeyhole } from "lucide-react";
 import {
   type ChangeEvent,
   type ClipboardEvent,
@@ -134,15 +133,12 @@ export function LockScreen() {
       role="dialog"
     >
       <div className="flex w-full max-w-sm flex-col items-center rounded-2xl border border-border bg-card px-6 py-9 text-center shadow-lg sm:px-8 sm:py-10">
-        <div className="flex size-12 items-center justify-center rounded-xl border border-border bg-background/60 text-foreground shadow-xs">
-          <LockKeyhole aria-hidden="true" className="size-5" />
-        </div>
-        <div className="mt-4 flex items-center gap-2 font-heading text-lg font-semibold tracking-tight text-primary">
+        <div className="flex items-center gap-2 font-heading text-lg font-semibold tracking-tight text-primary">
           <BackgroundLogo aria-hidden="true" />
           NanoboardX
         </div>
         <h1
-          className="mt-2 text-2xl font-semibold tracking-tight text-foreground"
+          className="mt-3 text-2xl font-semibold tracking-tight text-foreground"
           id="lock-screen-title"
         >
           {t("lockScreen.title")}
