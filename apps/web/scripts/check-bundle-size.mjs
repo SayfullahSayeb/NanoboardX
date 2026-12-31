@@ -39,7 +39,7 @@ if (!fs.existsSync(indexPath)) {
 const html = fs.readFileSync(indexPath, "utf8");
 
 // The built app is served from a subpath on GitHub Pages (Vite base
-// "/Nanoboard-X/"), so asset URLs look like "/Nanoboard-X/assets/index-*.js".
+// "/NanoboardX/"), so asset URLs look like "/NanoboardX/assets/index-*.js".
 // Strip the base prefix and keep the "/assets/..." path used under dist/.
 const assets = new Set();
 for (const match of html.matchAll(

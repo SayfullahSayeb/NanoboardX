@@ -14,8 +14,8 @@ corepack enable
 ## Getting started
 
 ```bash
-git clone https://github.com/SayfullahSayeb/Nanoboard-X.git
-cd Nanoboard-X
+git clone https://github.com/SayfullahSayeb/NanoboardX.git
+cd NanoboardX
 pnpm install
 ```
 
@@ -97,7 +97,7 @@ Every push to `main` is built and deployed automatically to Cloudflare Pages. Ma
 
 ## Reporting bugs and requesting features
 
-Open an issue at [issues](https://github.com/SayfullahSayeb/Nanoboard-X/issues). Include a clear description, reproduction steps, and any relevant screenshots or console output.
+Open an issue at [issues](https://github.com/SayfullahSayeb/NanoboardX/issues). Include a clear description, reproduction steps, and any relevant screenshots or console output.
 
 ## License
 

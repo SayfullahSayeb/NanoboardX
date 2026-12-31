@@ -1,7 +1,7 @@
 # Build the web app on every push to main and deploy it to GitHub Pages:
-#   https://sayfullahsayeb.github.io/Nanoboard-X/
+#   https://sayfullahsayeb.github.io/NanoboardX/
 # Requires Pages to be enabled with "Source: GitHub Actions" in the repository
-# settings. The production build uses the /Nanoboard-X/ base path (see
+# settings. The production build uses the /NanoboardX/ base path (see
 # apps/web/vite.config.ts), which must match the repository name.
 name: Deploy
 
@@ -44,7 +44,7 @@ jobs:
         run: pnpm --filter web check:bundle
 
       # GitHub Pages has no SPA rewrite rules: serve index.html as 404.html so
-      # deep links like /Nanoboard-X/project/... bootstrap the client router.
+      # deep links like /NanoboardX/project/... bootstrap the client router.
       - name: Prepare Pages artifact
         run: |
           cp apps/web/dist/index.html apps/web/dist/404.html

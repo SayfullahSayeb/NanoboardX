@@ -1,4 +1,4 @@
-const githubUrl = "https://github.com/SayfullahSayeb/Nanoboard-X";
+const githubUrl = "https://github.com/SayfullahSayeb/NanoboardX";
 
 export const siteConfig = {
   name: "NanoboardX",
@@ -11,10 +11,10 @@ export const siteConfig = {
     "NanoboardX — local-first Kanban board, timeline, whiteboard, pages, and sticky notes stored in your browser",
   siteUrl:
     import.meta.env.PUBLIC_SITE_URL ||
-    "https://sayfullahsayeb.github.io/Nanoboard-X",
+    "https://sayfullahsayeb.github.io/NanoboardX",
   appUrl:
     import.meta.env.PUBLIC_APP_URL ||
-    "https://sayfullahsayeb.github.io/Nanoboard-X/",
+    "https://sayfullahsayeb.github.io/NanoboardX/",
   githubUrl,
   githubIssuesUrl: `${githubUrl}/issues`,
   githubLicenseUrl: `${githubUrl}/blob/main/LICENSE`,

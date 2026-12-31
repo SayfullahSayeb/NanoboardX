@@ -10,8 +10,8 @@ export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, import.meta.dirname, "");
 
   // Production builds are served from the GitHub Pages project site:
-  // https://sayfullahsayeb.github.io/Nanoboard-X/ - dev and tests stay at "/".
-  const base = mode === "production" ? "/Nanoboard-X/" : "/";
+  // https://sayfullahsayeb.github.io/NanoboardX/ - dev and tests stay at "/".
+  const base = mode === "production" ? "/NanoboardX/" : "/";
 
   return {
     base,

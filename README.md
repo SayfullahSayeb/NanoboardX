@@ -3,8 +3,8 @@
 </p>
 
 <h4 align="center">
-  <a href="https://github.com/SayfullahSayeb/Nanoboard-X">GitHub &amp; Docs</a> |
-  <a href="https://sayfullahsayeb.github.io/Nanoboard-X/">Open the app</a> |
+  <a href="https://github.com/SayfullahSayeb/NanoboardX">GitHub &amp; Docs</a> |
+  <a href="https://sayfullahsayeb.github.io/NanoboardX/">Open the app</a> |
   <a href="#features">Features</a> |
   <a href="#project-structure">Project structure</a> |
   <a href="#built-with">Built with</a> |
@@ -23,8 +23,8 @@
 <p align="center">
   <a href="LICENSE">
     <img alt="nanoboardX is released under the MIT license." src="https://img.shields.io/badge/license-MIT-blue.svg?style=flat" /></a>
-  <a href="https://github.com/SayfullahSayeb/Nanoboard-X/actions/workflows/deploy.yml">
-    <img alt="Deploy status" src="https://github.com/SayfullahSayeb/Nanoboard-X/actions/workflows/deploy.yml/badge.svg" /></a>
+  <a href="https://github.com/SayfullahSayeb/NanoboardX/actions/workflows/deploy.yml">
+    <img alt="Deploy status" src="https://github.com/SayfullahSayeb/NanoboardX/actions/workflows/deploy.yml/badge.svg" /></a>
   <a href="#contributing">
     <img alt="PRs welcome!" src="https://img.shields.io/badge/PRs-welcome-brightgreen.svg?style=flat" /></a>
   <a href="#features">
@@ -36,7 +36,7 @@
 
 <div align="center">
   <figure>
-    <a href="https://sayfullahsayeb.github.io/Nanoboard-X/" target="_blank" rel="noopener">
+    <a href="https://sayfullahsayeb.github.io/NanoboardX/" target="_blank" rel="noopener">
       <img alt="nanoboard-x" src="apps/web/public/og-image.jpg" width="100%" />
     </a>
     <figcaption>
@@ -89,7 +89,7 @@ nanoboardX is a pnpm + Turborepo monorepo:
 
 ## Contributing
 
-See [CONTRIBUTING.md](./CONTRIBUTING.md) for local setup, development commands, project guidelines, and how to submit a pull request. For bugs and feature requests, [open an issue](https://github.com/SayfullahSayeb/Nanoboard-X/issues).
+See [CONTRIBUTING.md](./CONTRIBUTING.md) for local setup, development commands, project guidelines, and how to submit a pull request. For bugs and feature requests, [open an issue](https://github.com/SayfullahSayeb/NanoboardX/issues).
 
 ## License
 

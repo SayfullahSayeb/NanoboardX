@@ -40,7 +40,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
             nativeButton={false}
             render={
               <a
-                href="https://github.com/SayfullahSayeb/Nanoboard-X"
+                href="https://github.com/SayfullahSayeb/NanoboardX"
                 target="_blank"
                 rel="noreferrer"
                 aria-label={t("githubLabel")}
