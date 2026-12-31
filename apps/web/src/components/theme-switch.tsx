@@ -3,7 +3,7 @@ import type * as React from "react";
 import { useTranslation } from "react-i18next";
 import { revealEndRadius, shouldUseRevealTransition } from "@/lib/theme-reveal";
 import { cn } from "@/lib/utils";
-import { useThemeStore } from "@/store/theme";
+import { useIsDarkTheme, useThemeStore } from "@/store/theme";
 
 type ViewTransition = {
   ready: Promise<void>;
@@ -20,9 +20,10 @@ type ViewTransitionDocument = Document & {
  * instant swap. A native button keeps it keyboard-operable with visible focus.
  */
 export function ThemeSwitch({ className }: { className?: string }) {
-  const theme = useThemeStore((state) => state.theme);
   const toggleTheme = useThemeStore((state) => state.toggleTheme);
-  const isDark = theme === "dark";
+  // Follows the resolved palette so `system` and the named dark themes show
+  // the switch in the correct position.
+  const isDark = useIsDarkTheme();
   const { t } = useTranslation("navigation");
 
   const handleClick = (event: React.MouseEvent<HTMLButtonElement>) => {

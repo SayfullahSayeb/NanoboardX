@@ -76,7 +76,25 @@
       "toDark": "Switch to dark theme (currently light)",
       "toLight": "Switch to light theme (currently dark)"
     },
-    "whiteboard": "Whiteboard"
+    "whiteboard": "Whiteboard",
+    "privacy": {
+      "hide": "Hide content",
+      "show": "Show content",
+      "hiddenTitle": "Content hidden",
+      "hiddenDescription": "Your workspace is hidden from view. Use the eye button to show it again."
+    },
+    "screenLock": {
+      "label": "Screen lock",
+      "lockNow": "Lock now",
+      "settings": "Screen lock settings…"
+    },
+    "lockScreen": {
+      "title": "Enter PIN",
+      "description": "NanoboardX is locked. Enter your 4-digit PIN to continue.",
+      "pinLabel": "4-digit PIN",
+      "wrongPin": "Incorrect PIN. Try again.",
+      "footnote": "Your PIN is checked on this device and never sent anywhere."
+    }
   },
   "home": {
     "greeting": {
@@ -1219,7 +1237,49 @@
       "description": "Select or customize your interface color scheme.",
       "light": "Light",
       "systemPreference": "System preference",
-      "title": "Theme"
+      "title": "Theme",
+      "paper": "Paper",
+      "sepia": "Sepia",
+      "forest": "Forest",
+      "rose": "Rose",
+      "contrast": "High contrast (light)",
+      "contrastDark": "High contrast (dark)",
+      "grey": "Grey",
+      "midnight": "Midnight"
+    },
+    "screenLock": {
+      "title": "Screen lock",
+      "descriptionOn": "A 4-digit PIN is required when NanoboardX opens in a new tab.",
+      "descriptionOff": "Lock NanoboardX with a 4-digit PIN. Your data stays on this device.",
+      "lockNow": "Lock now",
+      "manage": "Manage",
+      "setUp": "Set up",
+      "dialogTitle": "Screen lock",
+      "dialogDescriptionOff": "Create a 4-digit PIN to lock NanoboardX. You will enter it when opening the app in a new tab.",
+      "dialogDescriptionOn": "Screen lock is on. You can lock now, change your PIN, or turn the lock off.",
+      "warning": "If you forget your PIN, clear site data for this app or restore from a backup. There is no recovery server. DO NOT FORGET THE PIN.",
+      "newPin": "New PIN",
+      "confirmPin": "Confirm PIN",
+      "currentPin": "Current PIN",
+      "createPin": "Create PIN",
+      "enableLock": "Enable lock",
+      "cancel": "Cancel",
+      "back": "Back",
+      "changePin": "Change PIN",
+      "turnOff": "Turn off",
+      "turnOffConfirm": "Turn off screen lock",
+      "error": {
+        "incomplete": "Enter all 4 digits.",
+        "mismatch": "The PINs do not match.",
+        "wrongPin": "Incorrect PIN.",
+        "unavailable": "Screen lock is unavailable in this browser or context.",
+        "generic": "Something went wrong. Try again."
+      },
+      "toast": {
+        "enabled": "Screen lock turned on",
+        "disabled": "Screen lock turned off",
+        "pinChanged": "PIN changed"
+      }
     }
   },
   "seo": {

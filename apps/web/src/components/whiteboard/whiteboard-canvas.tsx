@@ -20,7 +20,7 @@ import {
   saveWhiteboardPreview,
 } from "@/lib/db/whiteboard-previews";
 import type { Whiteboard } from "@/lib/db/schema";
-import { useThemeStore } from "@/store/theme";
+import { useIsDarkTheme } from "@/store/theme";
 import { getResolvedLocale, useLocaleStore } from "@/store/locale";
 import { buildScenePayload } from "./persistence";
 import { decideWhiteboardPreview } from "./preview";
@@ -55,7 +55,7 @@ type PendingScene = Pick<Whiteboard, "elements" | "appState" | "files">;
  * component per project (key={projectId}), so refs never outlive their scene.
  */
 export default function WhiteboardCanvas({ projectId }: { projectId: string }) {
-  const theme = useThemeStore((state) => state.theme);
+  const darkTheme = useIsDarkTheme();
   const localePreference = useLocaleStore((state) => state.locale);
   const resolvedLocale = getResolvedLocale(localePreference);
   const { t } = useTranslation("whiteboard");
@@ -202,9 +202,9 @@ export default function WhiteboardCanvas({ projectId }: { projectId: string }) {
     }
   }, []);
 
-  // The app's class-flip treats only "dark" as dark ("system" renders light),
-  // so the canvas mirrors that exact resolution.
-  const appTheme = theme === "dark" ? "dark" : "light";
+  // Mirror the concrete palette (including `system` and the named dark
+  // themes) so the canvas matches the rest of the interface.
+  const appTheme = darkTheme ? "dark" : "light";
   const fullscreenLabel = isFullscreen
     ? t("canvas.exitFullscreen")
     : t("canvas.enterFullscreen");

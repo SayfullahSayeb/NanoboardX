@@ -17,16 +17,27 @@ export default function DefaultSettingPreferencesList() {
   const setTheme = useThemeStore((state) => state.setTheme);
   const { t } = useTranslation("settings");
 
-  function labelFor(value: Theme): string {
-    if (value === "dark") return t("theme.dark");
-    if (value === "light") return t("theme.light");
-    return t("theme.systemPreference");
-  }
+  // Static keys so the i18n usage report can verify every label.
+  const labels: Record<Theme, string> = {
+    system: t("theme.systemPreference"),
+    light: t("theme.light"),
+    paper: t("theme.paper"),
+    sepia: t("theme.sepia"),
+    forest: t("theme.forest"),
+    rose: t("theme.rose"),
+    contrast: t("theme.contrast"),
+    "contrast-dark": t("theme.contrastDark"),
+    dark: t("theme.dark"),
+    grey: t("theme.grey"),
+    midnight: t("theme.midnight"),
+  };
 
-  const items: { value: Theme; label: string }[] = [
-    { value: "light", label: t("theme.light") },
-    { value: "dark", label: t("theme.dark") },
-  ];
+  const items: { value: Theme; label: string }[] = THEME_OPTIONS.map(
+    (option) => ({ value: option.value, label: labels[option.value] }),
+  );
+  const selectedOption =
+    THEME_OPTIONS.find((option) => option.value === theme) ??
+    THEME_OPTIONS[0]!;
 
   return (
     <div className="flex flex-col gap-y-1">
@@ -39,26 +50,26 @@ export default function DefaultSettingPreferencesList() {
             value={theme}
             onValueChange={(value) => setTheme(parseTheme(value))}
           >
-            <SelectTrigger className="w-full max-w-48 rounded-sm">
+            <SelectTrigger className="w-full max-w-60 rounded-sm">
               <SelectValue>
-                <ThemeOptionIcon
-                  option={THEME_OPTIONS.find((o) => o.value === theme)!}
-                />
-                {labelFor(theme)}
+                <ThemeOptionIcon option={selectedOption} />
+                {labels[theme]}
               </SelectValue>
             </SelectTrigger>
             <SelectContent
-              align={"start"}
+              align="end"
               alignItemWithTrigger={false}
-              className={"rounded-sm"}
+              className="min-w-56 rounded-sm"
             >
               <SelectGroup>
                 {items.map((item) => (
                   <SelectItem key={item.value} value={item.value}>
                     <ThemeOptionIcon
-                      option={THEME_OPTIONS.find(
-                        (o) => o.value === item.value,
-                      )!}
+                      option={
+                        THEME_OPTIONS.find(
+                          (option) => option.value === item.value,
+                        )!
+                      }
                     />
                     {item.label}
                   </SelectItem>

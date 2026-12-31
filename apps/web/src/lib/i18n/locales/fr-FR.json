@@ -76,7 +76,25 @@
       "toDark": "Passer au thème sombre (actuellement clair)",
       "toLight": "Passer au thème clair (actuellement sombre)"
     },
-    "whiteboard": "Tableau blanc"
+    "whiteboard": "Tableau blanc",
+    "privacy": {
+      "hide": "Masquer le contenu",
+      "show": "Afficher le contenu",
+      "hiddenTitle": "Contenu masqué",
+      "hiddenDescription": "Votre espace de travail est masqué. Utilisez le bouton œil pour l'afficher à nouveau."
+    },
+    "screenLock": {
+      "label": "Verrouillage de l'écran",
+      "lockNow": "Verrouiller maintenant",
+      "settings": "Paramètres de verrouillage…"
+    },
+    "lockScreen": {
+      "title": "Saisissez le code PIN",
+      "description": "NanoboardX est verrouillé. Saisissez votre code PIN à 4 chiffres pour continuer.",
+      "pinLabel": "Code PIN à 4 chiffres",
+      "wrongPin": "Code PIN incorrect. Réessayez.",
+      "footnote": "Votre code PIN est vérifié sur cet appareil et n'est jamais envoyé."
+    }
   },
   "home": {
     "greeting": {
@@ -1219,7 +1237,49 @@
       "description": "Sélectionnez ou personnalisez le thème de couleurs de votre interface.",
       "light": "Clair",
       "systemPreference": "Préférence système",
-      "title": "Thème"
+      "title": "Thème",
+      "paper": "Papier",
+      "sepia": "Sépia",
+      "forest": "Forêt",
+      "rose": "Rose",
+      "contrast": "Contraste élevé (clair)",
+      "contrastDark": "Contraste élevé (sombre)",
+      "grey": "Gris",
+      "midnight": "Minuit"
+    },
+    "screenLock": {
+      "title": "Verrouillage de l'écran",
+      "descriptionOn": "Un code PIN à 4 chiffres est demandé à l'ouverture de NanoboardX dans un nouvel onglet.",
+      "descriptionOff": "Verrouillez NanoboardX avec un code PIN à 4 chiffres. Vos données restent sur cet appareil.",
+      "lockNow": "Verrouiller maintenant",
+      "manage": "Gérer",
+      "setUp": "Configurer",
+      "dialogTitle": "Verrouillage de l'écran",
+      "dialogDescriptionOff": "Créez un code PIN à 4 chiffres pour verrouiller NanoboardX. Vous le saisirez à l'ouverture de l'application dans un nouvel onglet.",
+      "dialogDescriptionOn": "Le verrouillage est activé. Vous pouvez verrouiller maintenant, modifier votre code PIN ou désactiver le verrouillage.",
+      "warning": "Si vous oubliez votre code PIN, effacez les données du site pour cette application ou restaurez une sauvegarde. Il n'existe aucun serveur de récupération. N'OUBLIEZ PAS VOTRE CODE PIN.",
+      "newPin": "Nouveau code PIN",
+      "confirmPin": "Confirmer le code PIN",
+      "currentPin": "Code PIN actuel",
+      "createPin": "Créer un code PIN",
+      "enableLock": "Activer le verrouillage",
+      "cancel": "Annuler",
+      "back": "Retour",
+      "changePin": "Modifier le code PIN",
+      "turnOff": "Désactiver",
+      "turnOffConfirm": "Désactiver le verrouillage",
+      "error": {
+        "incomplete": "Saisissez les 4 chiffres.",
+        "mismatch": "Les codes PIN ne correspondent pas.",
+        "wrongPin": "Code PIN incorrect.",
+        "unavailable": "Le verrouillage de l'écran n'est pas disponible dans ce navigateur ou ce contexte.",
+        "generic": "Une erreur s'est produite. Réessayez."
+      },
+      "toast": {
+        "enabled": "Verrouillage de l'écran activé",
+        "disabled": "Verrouillage de l'écran désactivé",
+        "pinChanged": "Code PIN modifié"
+      }
     }
   },
   "seo": {

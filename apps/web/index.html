@@ -56,11 +56,30 @@
     <!-- declared explicitly or the image renders as a small summary tile. -->
     <meta name="twitter:card" content="summary_large_image" />
     <!--------------------------------------------------------------------->
-    <!-- persisted theme before first paint: stored-dark users never see -->
-    <!-- a flash of light. Parses the zustand-persist envelope and fails -->
-    <!-- closed to light on missing, corrupt, or foreign values.         -->
+    <!-- persisted theme before first paint: stored theme users never see -->
+    <!-- a flash of the default palette. Parses the zustand-persist      -->
+    <!-- envelope, resolves "system" via prefers-color-scheme, and fails -->
+    <!-- closed to light on missing, corrupt, or foreign values.        -->
     <script>
       try {
+        var themeMetaColors = {
+          light: "#ffffff",
+          dark: "#0a0a0a",
+          paper: "#fbfaf6",
+          sepia: "#f3ebd7",
+          forest: "#ebf8eb",
+          rose: "#fff3f8",
+          contrast: "#ffffff",
+          "contrast-dark": "#000000",
+          grey: "#1a1d23",
+          midnight: "#060c1d",
+        };
+        var darkThemes = {
+          dark: true,
+          "contrast-dark": true,
+          grey: true,
+          midnight: true,
+        };
         var storedTheme = (function () {
           try {
             var raw = window.localStorage.getItem("nanoboard-x-theme");
@@ -69,21 +88,34 @@
             var state =
               parsed && typeof parsed === "object" ? parsed.state : null;
             var value = state && typeof state === "object" ? state.theme : null;
-            return value === "dark" || value === "light" ? value : "light";
+            var known =
+              typeof value === "string" &&
+              (value === "system" ||
+                Object.prototype.hasOwnProperty.call(themeMetaColors, value));
+            if (!known) return "light";
+            if (value === "system") {
+              return window.matchMedia &&
+                window.matchMedia("(prefers-color-scheme: dark)").matches
+                ? "dark"
+                : "light";
+            }
+            return value;
           } catch (e) {
             return "light";
           }
         })();
-        if (storedTheme === "dark") {
-          document.documentElement.classList.add("dark");
+        var root = document.documentElement;
+        if (darkThemes[storedTheme]) {
+          root.classList.add("dark");
         } else {
-          document.documentElement.classList.remove("dark");
+          root.classList.remove("dark");
         }
+        root.setAttribute("data-theme", storedTheme);
         var themeColor = document.querySelector('meta[name="theme-color"]');
         if (themeColor) {
           themeColor.setAttribute(
             "content",
-            storedTheme === "dark" ? "#0a0a0a" : "#ffffff",
+            themeMetaColors[storedTheme] || "#ffffff",
           );
         }
       } catch (e) {

@@ -10,6 +10,12 @@ import { applyLocale, getResolvedLocale, useLocaleStore } from "@/store/locale";
 import { initI18n, i18n } from "@/lib/i18n/index";
 import { I18nProvider } from "@/lib/i18n/provider";
 import { Toaster } from "@/components/ui/toast";
+import { LockScreen } from "@/components/screen-lock/lock-screen";
+import { PrivacyCurtain } from "@/components/privacy/privacy-curtain";
+import { SCREEN_LOCK_STORAGE_KEY } from "@/lib/screen-lock";
+import { PRIVACY_STORAGE_KEY, resolveStoredPrivacy } from "@/lib/privacy-mode";
+import { usePrivacyStore } from "@/store/privacy";
+import { useScreenLockStore } from "@/store/screen-lock";
 import { routeTree } from "./routeTree.gen";
 
 // TanStack Router strips this basepath from location.pathname and prepends it
@@ -34,11 +40,35 @@ registerSW({ immediate: true });
 
 // The inline pre-paint script in index.html applies the persisted theme before
 // first paint; keep the root class in sync for hydration and runtime flips.
-useThemeStore.subscribe((state) => applyThemeClass(state.theme));
+useThemeStore.subscribe((state) =>
+  applyThemeClass(state.theme, state.systemDark),
+);
+
+// Follow OS color-scheme changes live while the preference is `system`.
+if (typeof window !== "undefined" && typeof window.matchMedia === "function") {
+  const colorScheme = window.matchMedia("(prefers-color-scheme: dark)");
+  colorScheme.addEventListener?.("change", (event) => {
+    useThemeStore.getState().setSystemDark(event.matches);
+  });
+}
 
 // Same for the locale: keep the resolved language and document.lang in sync
 // with the persisted preference for the app's whole lifetime.
 useLocaleStore.subscribe((state) => applyLocale(state.locale));
+
+// Keep privacy mode and screen-lock settings in sync across tabs.
+if (typeof window !== "undefined") {
+  window.addEventListener("storage", (event) => {
+    if (event.key === PRIVACY_STORAGE_KEY) {
+      usePrivacyStore
+        .getState()
+        .setHidden(resolveStoredPrivacy(event.newValue));
+    }
+    if (event.key === SCREEN_LOCK_STORAGE_KEY || event.key === null) {
+      useScreenLockStore.getState().syncFromStorage();
+    }
+  });
+}
 
 i18n.on("languageChanged", () => {
   void router.invalidate();
@@ -54,10 +84,28 @@ if (import.meta.env.DEV) {
 }
 
 function App() {
+  const locked = useScreenLockStore((state) => state.locked);
+  const hidden = usePrivacyStore((state) => state.hidden);
+
+  // A locked tab paints only the lock screen: the workspace (and its local
+  // data) is not mounted until the PIN is entered.
+  if (locked) {
+    return <LockScreen />;
+  }
+
   return (
-    <Toaster>
-      <RouterProvider router={router} />
-    </Toaster>
+    <>
+      <div
+        aria-hidden={hidden || undefined}
+        className="contents"
+        inert={hidden || undefined}
+      >
+        <Toaster>
+          <RouterProvider router={router} />
+        </Toaster>
+      </div>
+      {hidden && <PrivacyCurtain />}
+    </>
   );
 }
 

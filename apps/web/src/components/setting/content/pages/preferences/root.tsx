@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next";
+import { ScreenLockPreference } from "@/components/screen-lock/screen-lock-preference";
 import { SettingsHeading } from "../../../heading";
 import DefaultSettingPreferencesList from "./default-preferences-list";
 // import InstallAppList from "./install-app-list";
@@ -15,6 +16,7 @@ export const PreferencesSettings = () => {
       <div className="mt-7 flex w-full flex-col gap-6">
         <section>
           <DefaultSettingPreferencesList />
+          <ScreenLockPreference />
         </section>
         <section className="flex flex-col gap-y-3">
           <div className="font-medium text-primary">
