@@ -16,3 +16,5 @@ examples/
 
 # Local issues tracker
 .scratch/
+# Copied from node_modules at build time (vite.config.ts)
+apps/web/public/excalidraw/

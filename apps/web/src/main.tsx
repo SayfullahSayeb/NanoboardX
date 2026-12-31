@@ -37,6 +37,12 @@ declare module "@tanstack/react-router" {
 
 registerSW({ immediate: true });
 
+// Excalidraw loads its fonts from `${EXCALIDRAW_ASSET_PATH}fonts/...`; point it
+// at our own copy (see copy-excalidraw-fonts in vite.config.ts) so fonts are
+// same-origin and cached for offline use instead of fetched from esm.sh.
+(window as unknown as { EXCALIDRAW_ASSET_PATH: string }).EXCALIDRAW_ASSET_PATH =
+  import.meta.env.BASE_URL + "excalidraw/";
+
 // The inline pre-paint script in index.html applies the persisted theme before
 // first paint; keep the root class in sync for hydration and runtime flips.
 useThemeStore.subscribe((state) =>

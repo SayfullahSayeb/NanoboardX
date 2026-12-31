@@ -1,4 +1,5 @@
 import { defineConfig, loadEnv } from "vite";
+import fs from "fs";
 import path from "path";
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
@@ -23,6 +24,26 @@ export default defineConfig(({ mode }) => {
       __APP_VERSION__: JSON.stringify(pkg.version),
     },
     plugins: [
+      // Serve Excalidraw's fonts from our own origin (instead of esm.sh) so the
+      // whiteboard renders its hand-drawn fonts offline. Copied from
+      // node_modules at build/dev start (refreshed each time, so an
+      // Excalidraw upgrade brings its new fonts); the folder is git-ignored.
+      {
+        name: "copy-excalidraw-fonts",
+        buildStart() {
+          const src = path.resolve(
+            import.meta.dirname,
+            "node_modules/@excalidraw/excalidraw/dist/prod/fonts",
+          );
+          const dest = path.resolve(
+            import.meta.dirname,
+            "public/excalidraw/fonts",
+          );
+          if (fs.existsSync(src)) {
+            fs.cpSync(src, dest, { recursive: true });
+          }
+        },
+      },
       tanstackRouter({
         target: "react",
         autoCodeSplitting: true,
@@ -43,7 +64,10 @@ export default defineConfig(({ mode }) => {
         },
         includeAssets: ["favicon.svg", "apple-touch-icon.png"],
         workbox: {
-          globPatterns: ["**/*.{js,css,html,woff,woff2}"],
+          globPatterns: ["**/*.{js,css,html,svg,png,woff,woff2}"],
+          // The Xiaolai CJK font is ~12MB split into ~200 subsets; leave it
+          // out of the install-time download and cache subsets on first use.
+          globIgnores: ["**/excalidraw/fonts/Xiaolai/**"],
           // Heavy lazily-loaded chunks — the whiteboard/Excalidraw subtree
           // (435kB–1.8MB per chunk, ~4MB total) and the lazy Pages editor
           // (`page-editor-workspace` + `emoji-data` chunks, >400kB each) — are
@@ -65,12 +89,15 @@ export default defineConfig(({ mode }) => {
           // re-adding entries is a one-time background download per user.
           // New users simply get whichever strategy is live at their first
           // visit. autoUpdate activates the new worker without a prompt.
-          maximumFileSizeToCacheInBytes: 400 * 1024,
+          // Raised from 400kB so the whiteboard and Page editor chunks (up to
+          // ~1.8MB) are precached at install and work offline even if they
+          // were never opened online. Costs ~4MB extra once per release.
+          maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
           runtimeCaching: [
             {
               // Precached URLs are served by the precache route first; this
               // only catches the size-excluded lazy chunks on first fetch.
-              urlPattern: /\/assets\/.+\.(js|css|woff2?)$/,
+              urlPattern: /\/(assets|excalidraw\/fonts)\/.+\.(js|css|woff2?)$/,
               handler: "CacheFirst",
               options: {
                 cacheName: "lazy-chunks",
