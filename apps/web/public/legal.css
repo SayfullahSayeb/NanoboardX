@@ -1,19 +1,10 @@
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
   --bg: #ffffff;
   --text: #262626;
   --muted: #595959;
   --border: #e5e5e5;
   --link: #171717;
-}
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #0a0a0a;
-    --text: #e5e5e5;
-    --muted: #a3a3a3;
-    --border: #2e2e2e;
-    --link: #fafafa;
-  }
 }
 * { box-sizing: border-box; }
 body {
