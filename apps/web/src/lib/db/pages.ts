@@ -10,6 +10,7 @@ import {
   rewriteAssetIds,
 } from "../pages/document";
 import { normalizePageLogo } from "../pages/logo";
+import { isPageContentMeaningfullyEqual } from "../sync/page-content-normalize";
 
 export interface CreatePageInput {
   title?: string;
@@ -239,6 +240,14 @@ export async function savePageContent(
       const page = await database.pages.get(pageId);
       if (!page) {
         throw new Error("Page not found.");
+      }
+      const existing = await database.pageContents.get(pageId);
+      if (
+        existing &&
+        existing.contentText === contentText &&
+        isPageContentMeaningfullyEqual(existing.contentJson, contentJson)
+      ) {
+        return;
       }
       await database.pageContents.put({
         pageId,

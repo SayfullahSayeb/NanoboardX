@@ -248,13 +248,13 @@ describe("Phase 3 multi-device SyncEngine convergence", () => {
     // Disjoint fields both preserved!
     expect(taskA.priority).toBe("high");
     expect(taskA.description).toBe("Updated by B");
-    // Later HLC wins title, and losing value is preserved in syncConflicts
+    // Later HLC wins title silently (LWW fields do not create user-visible conflicts)
     expect(taskA.title).toBe("Title from B");
 
     const conflictsA = await dbA.syncConflicts.toArray();
     const conflictsB = await dbB.syncConflicts.toArray();
-    expect(conflictsA.some((c) => c.kind === "field_conflict")).toBe(true);
-    expect(conflictsB.some((c) => c.kind === "field_conflict")).toBe(true);
+    expect(conflictsA.some((c) => c.kind === "field_conflict")).toBe(false);
+    expect(conflictsB.some((c) => c.kind === "field_conflict")).toBe(false);
   });
 
   it("handles delete vs edit without silent data loss (edit wins & resurrects)", async () => {

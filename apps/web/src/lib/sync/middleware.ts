@@ -28,7 +28,7 @@ const OUTBOX_SUPPORT_TABLES = [
   "syncTombstones",
 ] as const;
 
-const SYNC_META_KEYS = ["_hlc", "_rev", "_fieldHlc"] as const;
+const SYNC_META_KEYS = ["_hlc", "_rev", "_fieldHlc", "_syncedContentJson"] as const;
 const SYNC_META_KEY_SET: ReadonlySet<string> = new Set(SYNC_META_KEYS);
 
 interface OriginTracker {
@@ -196,9 +196,15 @@ function valuesEqual(a: unknown, b: unknown): boolean {
   return true;
 }
 
+function normDoc(v: unknown): string {
+  const s = JSON.stringify(v, (k, x) => (k === "id" || x === null ? undefined : x));
+  return s ? s.replace(/,"attrs":\{\}/g, "").replace(/(?:,\{"type":"paragraph"\})+\]/g, "]") : "";
+}
+
 function diffRowFields(
   prev: Record<string, unknown>,
   next: Record<string, unknown>,
+  table?: SyncedTableName,
 ): { changed: Record<string, unknown>; unset: string[] } {
   const changed: Record<string, unknown> = {};
   const unset: string[] = [];
@@ -214,7 +220,11 @@ function diffRowFields(
       }
       continue;
     }
-    if (!hadPrev || !valuesEqual(prevVal, nextVal)) {
+    const equal =
+      table === "pageContents" && key === "contentJson"
+        ? normDoc(prevVal) === normDoc(nextVal)
+        : valuesEqual(prevVal, nextVal);
+    if (!hadPrev || !equal) {
       changed[key] = nextVal;
     }
   }
@@ -522,7 +532,7 @@ export function installSyncMiddleware(db: NanoboardXDB): void {
                       createdAt: now,
                     });
                   } else {
-                    const { changed, unset } = diffRowFields(prev, raw);
+                    const { changed, unset } = diffRowFields(prev, raw, syncedTable);
                     const prevRev =
                       typeof prev._rev === "number" ? prev._rev : 0;
                     const prevFieldHlc =
@@ -534,14 +544,11 @@ export function installSyncMiddleware(db: NanoboardXDB): void {
                       unset.length === 0
                     ) {
                       // No user fields changed — preserve prior sync metadata.
-                      stampedValues.push({
-                        ...raw,
-                        ...(prev._hlc !== undefined ? { _hlc: prev._hlc } : {}),
-                        ...(prev._rev !== undefined ? { _rev: prev._rev } : {}),
-                        ...(prev._fieldHlc !== undefined
-                          ? { _fieldHlc: prev._fieldHlc }
-                          : {}),
-                      });
+                      const keep: Record<string, unknown> = { ...raw };
+                      for (const mk of SYNC_META_KEYS) {
+                        if (prev[mk] !== undefined) keep[mk] = prev[mk];
+                      }
+                      stampedValues.push(keep);
                       continue;
                     }
 
@@ -566,6 +573,9 @@ export function installSyncMiddleware(db: NanoboardXDB): void {
                       _hlc: hlc,
                       _rev: prevRev + 1,
                       _fieldHlc: nextFieldHlc,
+                      ...(prev._syncedContentJson !== undefined
+                        ? { _syncedContentJson: prev._syncedContentJson }
+                        : {}),
                     };
                     stampedValues.push(stamped);
 

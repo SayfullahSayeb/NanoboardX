@@ -102,7 +102,7 @@ import {
 
 const MAX_BATCH_OPS = 100;
 const MAX_BATCH_BYTES = 512 * 1024;
-const FULL_RECONCILE_EVERY_N_SYNCS = 10;
+const FULL_RECONCILE_EVERY_N_SYNCS = 20;
 
 export type SyncEngineErrorCode =
   | "needs_key"
@@ -162,6 +162,8 @@ export interface SyncCycleOptions {
   forceFullList?: boolean;
   nowMs?: number;
   skipCompaction?: boolean;
+  /** Lightweight single-request check via Drive changes.list when already bootstrapped. */
+  fastPoll?: boolean;
 }
 
 export interface SyncCycleResult {
@@ -322,6 +324,8 @@ export class SyncEngine {
   private readonly resumableChunkSizeBytes?: number;
   private syncCount = 0;
   private cachedFolders: CachedFolders | null = null;
+  private cachedWorkspaceKey: StoredWorkspaceKey | null = null;
+  private cachedRevokedDeviceIds = new Set<string>();
   private deviceFolderMap = new Map<string, string>(); // folderId -> deviceId
 
   constructor(
@@ -1255,6 +1259,30 @@ export class SyncEngine {
         },
       );
 
+      // Seed _syncedContentJson on newly created pageContents rows when first pushed
+      // (never overwrite an existing common-ancestor base during a concurrent patch push).
+      const createdPageIds = new Set<string>();
+      for (const row of batch) {
+        if (row.table === "pageContents" && row.opType === "put") {
+          createdPageIds.add(row.entityId);
+        }
+      }
+      if (createdPageIds.size > 0) {
+        await withRemoteOrigin(this.db, ["pageContents"], async () => {
+          for (const pid of createdPageIds) {
+            const current = (await this.db.pageContents.get(pid)) as
+              | (Record<string, unknown> & { contentJson?: unknown })
+              | undefined;
+            if (current && current._syncedContentJson === undefined) {
+              await this.db.pageContents.put({
+                ...current,
+                _syncedContentJson: current.contentJson,
+              } as never);
+            }
+          }
+        });
+      }
+
       pushedBatches += 1;
       pushedOps += batch.length;
     }
@@ -1829,6 +1857,191 @@ export class SyncEngine {
   async syncOnce(options?: SyncCycleOptions): Promise<SyncCycleResult> {
     const nowMs = options?.nowMs ?? Date.now();
     const myDeviceId = await getOrInitDeviceId(this.db);
+
+    // Fast-poll path: when already bootstrapped and not due for periodic full reconciliation,
+    // use a single Drive changes.list(savedToken) call to detect if anything changed at all.
+    const canFastPoll =
+      Boolean(options?.fastPoll) &&
+      !options?.forceFullList &&
+      !options?.joinMode &&
+      this.syncCount > 0 &&
+      this.syncCount % FULL_RECONCILE_EVERY_N_SYNCS !== 0 &&
+      this.cachedFolders !== null &&
+      this.cachedWorkspaceKey !== null;
+
+    if (canFastPoll) {
+      const savedTokenRow = await this.db.syncMeta.get("driveChangesPageToken");
+      const savedToken =
+        typeof savedTokenRow?.value === "string" && savedTokenRow.value
+          ? savedTokenRow.value
+          : null;
+      if (savedToken) {
+        try {
+          const folders = this.cachedFolders!;
+          let token: string | undefined = savedToken;
+          let newStartToken: string | undefined;
+          let hasSpecialChanges = false;
+          const candidateFiles: DriveFileMeta[] = [];
+
+          while (token) {
+            const page = await this.transport.listChanges(token);
+            for (const change of page.changes) {
+              if (change.removed || !change.file || change.file.trashed) continue;
+              const file = change.file;
+              const parents = file.parents ?? [];
+              if (
+                parents.includes(folders.revocationsId) ||
+                parents.includes(folders.snapshotsId)
+              ) {
+                hasSpecialChanges = true;
+              } else if (parents.includes(folders.devicesId)) {
+                // Ignore our own device heartbeat file so we don't trigger a full scan after pushing
+                if (file.name !== `${myDeviceId}.nbx`) {
+                  hasSpecialChanges = true;
+                }
+              } else if (
+                file.mimeType === FOLDER_MIME_TYPE &&
+                parents.includes(folders.changesId)
+              ) {
+                this.deviceFolderMap.set(file.id, file.name);
+              } else if (
+                file.mimeType !== FOLDER_MIME_TYPE &&
+                file.name.endsWith(".nbx") &&
+                !parents.includes(folders.myChangesId)
+              ) {
+                candidateFiles.push(file);
+              }
+            }
+            if (page.nextPageToken) {
+              token = page.nextPageToken;
+            } else {
+              newStartToken = page.newStartPageToken ?? token;
+              token = undefined;
+            }
+          }
+
+          const pendingOutbox = await this.db.syncOutbox
+            .where("status")
+            .anyOf("pending", "uploading")
+            .count();
+
+          if (
+            !hasSpecialChanges &&
+            candidateFiles.length === 0 &&
+            pendingOutbox === 0
+          ) {
+            if (newStartToken && newStartToken !== savedToken) {
+              await this.db.syncMeta.put({
+                key: "driveChangesPageToken",
+                value: newStartToken,
+              });
+            }
+            this.syncCount += 1;
+            await this.db.syncMeta.put({ key: "lastSyncedAt", value: nowMs });
+            return {
+              workspaceId: this.cachedWorkspaceKey!.workspaceId,
+              deviceId: myDeviceId,
+              pulledFiles: 0,
+              appliedOps: 0,
+              skippedDuplicateOps: 0,
+              pushedBatches: 0,
+              pushedOps: 0,
+              conflictsCreated: 0,
+              hydratedAttachments: 0,
+              loadedSnapshotId: null,
+              createdSnapshotId: null,
+              prunedChangeFiles: 0,
+              gcAttachments: 0,
+            };
+          }
+
+          // If only change files or local outbox changed (no revocations/snapshots),
+          // pull & push directly without re-scanning revocations/snapshots/devices.
+          if (!hasSpecialChanges) {
+            const workspaceKey = this.cachedWorkspaceKey!;
+            let pullRes = {
+              pulledFiles: 0,
+              appliedOps: 0,
+              skippedDuplicateOps: 0,
+              conflictsCreated: 0,
+            };
+            if (candidateFiles.length > 0) {
+              pullRes = await this.pullRemoteChanges(
+                myDeviceId,
+                workspaceKey,
+                folders,
+                false,
+                nowMs,
+                this.cachedRevokedDeviceIds,
+              );
+            } else if (newStartToken && newStartToken !== savedToken) {
+              await this.db.syncMeta.put({
+                key: "driveChangesPageToken",
+                value: newStartToken,
+              });
+            }
+
+            const hydratedAttachments =
+              pullRes.appliedOps > 0
+                ? await hydrateMissingAttachments(
+                    this.db,
+                    this.transport,
+                    folders.attachmentsId,
+                    workspaceKey,
+                  )
+                : 0;
+
+            const pushRes =
+              pendingOutbox > 0
+                ? await this.pushLocalOutbox(
+                    myDeviceId,
+                    workspaceKey,
+                    folders,
+                    nowMs,
+                  )
+                : { pushedBatches: 0, pushedOps: 0 };
+
+            if (pullRes.pulledFiles > 0 || pushRes.pushedBatches > 0) {
+              await this.updateOwnDeviceFile(
+                myDeviceId,
+                workspaceKey,
+                folders,
+                nowMs,
+              );
+            }
+
+            this.syncCount += 1;
+            await this.db.syncMeta.put({ key: "lastSyncedAt", value: nowMs });
+            return {
+              workspaceId: workspaceKey.workspaceId,
+              deviceId: myDeviceId,
+              pulledFiles: pullRes.pulledFiles,
+              appliedOps: pullRes.appliedOps,
+              skippedDuplicateOps: pullRes.skippedDuplicateOps,
+              pushedBatches: pushRes.pushedBatches,
+              pushedOps: pushRes.pushedOps,
+              conflictsCreated: pullRes.conflictsCreated,
+              hydratedAttachments,
+              loadedSnapshotId: null,
+              createdSnapshotId: null,
+              prunedChangeFiles: 0,
+              gcAttachments: 0,
+            };
+          }
+        } catch (err) {
+          if (
+            !(
+              err instanceof DriveApiError &&
+              (err.status === 400 || err.status === 410)
+            )
+          ) {
+            throw err;
+          }
+          // Expired pageToken: fall through to full sync cycle
+        }
+      }
+    }
+
     const account = await this.transport.getAccountInfo();
     const folders = await this.ensureFolders(myDeviceId);
 
@@ -1854,6 +2067,8 @@ export class SyncEngine {
       );
     }
     const workspaceKey = revRes.storedKey;
+    this.cachedWorkspaceKey = workspaceKey;
+    this.cachedRevokedDeviceIds = revRes.revokedDeviceIds;
 
     // 1a. Check if a newer snapshot needs to be loaded (preserving pending outbox)
     const snapRes = await this.maybeLoadSnapshotForRecovery(

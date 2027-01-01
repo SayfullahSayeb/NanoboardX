@@ -27,6 +27,7 @@ import { savePageContent, updatePageTitle } from "@/lib/db/pages";
 import type { Page, PageContent } from "@/lib/db/schema";
 import { i18n } from "@/lib/i18n";
 import { createDebouncedSaver } from "@/lib/pages/autosave-flush";
+import { isPageContentMeaningfullyEqual } from "@/lib/sync/page-content-normalize";
 import {
   computePageStats,
   extractHeadings,
@@ -158,6 +159,9 @@ export default function PageEditorWorkspace({
   const editorWrapperRef = useRef<HTMLDivElement | null>(null);
   const editorRef = useRef<Editor | null>(null);
   const isHydratedRef = useRef(false);
+  const isApplyingRemoteRef = useRef(false);
+  const lastSavedContentJsonRef = useRef<JSONContent>(initialContent.contentJson);
+  const hasPendingLocalContentRef = useRef(false);
 
   const titleSaver = useMemo(
     () =>
@@ -185,7 +189,14 @@ export default function PageEditorWorkspace({
           const currentEditor = editorRef.current;
           if (!currentEditor) return;
           const json = currentEditor.getJSON();
+          hasPendingLocalContentRef.current = false;
+          if (
+            isPageContentMeaningfullyEqual(lastSavedContentJsonRef.current, json)
+          ) {
+            return;
+          }
           await savePageContent(db, pageId, json);
+          lastSavedContentJsonRef.current = json;
         },
         onError: (error) => {
           const fallbackError = i18n.t("pages:editor.errors.saveContent");
@@ -260,8 +271,14 @@ export default function PageEditorWorkspace({
       },
       onUpdate: ({ editor: updated }) => {
         scheduleLiveDocSync(updated);
-        if (!isHydratedRef.current || readOnlyRef.current || hiddenRef.current)
+        if (
+          !isHydratedRef.current ||
+          isApplyingRemoteRef.current ||
+          readOnlyRef.current ||
+          hiddenRef.current
+        )
           return;
+        hasPendingLocalContentRef.current = true;
         contentSaver.schedule();
       },
     },
@@ -310,6 +327,49 @@ export default function PageEditorWorkspace({
     if (!editor) return;
     editor.setEditable(editable, false);
   }, [editor, editable, readOnly, hidden, flushPendingSaves]);
+
+  // Apply incoming remote title updates from Dexie liveQuery when there is no unsaved local title edit.
+  useEffect(() => {
+    if (
+      page.title !== savedTitleRef.current &&
+      titleRef.current === savedTitleRef.current
+    ) {
+      setTitle(page.title);
+      titleRef.current = page.title;
+      savedTitleRef.current = page.title;
+      onTitleChange?.(page.title);
+    }
+  }, [page.title, onTitleChange]);
+
+  // Apply incoming remote content updates from Dexie liveQuery into the open TipTap editor
+  // so stale editor state can never overwrite synced changes or trigger false conflicts.
+  useEffect(() => {
+    if (!editor || editor.isDestroyed) return;
+    if (hasPendingLocalContentRef.current) return;
+    if (
+      isPageContentMeaningfullyEqual(
+        lastSavedContentJsonRef.current,
+        initialContent.contentJson,
+      )
+    ) {
+      return;
+    }
+    const currentJson = editor.getJSON();
+    if (isPageContentMeaningfullyEqual(currentJson, initialContent.contentJson)) {
+      lastSavedContentJsonRef.current = initialContent.contentJson;
+      return;
+    }
+    isApplyingRemoteRef.current = true;
+    try {
+      editor.commands.setContent(initialContent.contentJson, {
+        emitUpdate: false,
+      });
+      lastSavedContentJsonRef.current = initialContent.contentJson;
+      setLiveDoc(initialContent.contentJson);
+    } finally {
+      isApplyingRemoteRef.current = false;
+    }
+  }, [editor, initialContent.contentJson]);
 
   // Auto-size the H1 title textarea to fit wrapped lines cleanly without scrollbars.
   const syncTitleHeight = useCallback(() => {

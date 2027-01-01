@@ -12,10 +12,22 @@ export const SYNC_ENABLED_STORAGE_KEY = "nbx.sync.enabled";
 const LEADER_LOCK_NAME = "nanoboardx-sync-leader";
 const BROADCAST_CHANNEL_NAME = "nanoboardx-sync";
 
-const DEBOUNCE_MS = 2500;
-const POLL_INTERVAL_MS = 60_000;
-const BASE_BACKOFF_MS = 2000;
+export const SYNC_DEBOUNCE_MS = 850;
+export const SYNC_MAX_DEBOUNCE_WAIT_MS = 3_000;
+export const SYNC_ACTIVE_POLL_MS = 5_000;
+export const SYNC_IDLE_POLL_MS = 15_000;
+export const SYNC_DEEP_IDLE_POLL_MS = 30_000;
+export const SYNC_IDLE_THRESHOLD_MS = 60_000;
+export const SYNC_DEEP_IDLE_THRESHOLD_MS = 3 * 60_000;
+
+const BASE_BACKOFF_MS = 2_000;
 const MAX_BACKOFF_MS = 5 * 60 * 1000;
+
+export function computeAdaptivePollIntervalMs(idleMs: number): number {
+  if (idleMs < SYNC_IDLE_THRESHOLD_MS) return SYNC_ACTIVE_POLL_MS;
+  if (idleMs < SYNC_DEEP_IDLE_THRESHOLD_MS) return SYNC_IDLE_POLL_MS;
+  return SYNC_DEEP_IDLE_POLL_MS;
+}
 
 export type SyncRuntimePhase =
   | "idle"
@@ -57,10 +69,13 @@ let engine: SyncEngine | null = null;
 let started = false;
 let startPromise: Promise<void> | null = null;
 let inFlightSync: Promise<SyncCycleResult | null> | null = null;
+let resyncRequestedWhileInFlight = false;
 let debounceTimer: ReturnType<typeof setTimeout> | null = null;
+let maxWaitTimer: ReturnType<typeof setTimeout> | null = null;
 let backoffTimer: ReturnType<typeof setTimeout> | null = null;
-let pollTimer: ReturnType<typeof setInterval> | null = null;
+let pollTimer: ReturnType<typeof setTimeout> | null = null;
 let consecutiveErrors = 0;
+let lastActivityAt = Date.now();
 let channel: BroadcastChannel | null = null;
 let releaseLeaderLock: (() => void) | null = null;
 
@@ -127,24 +142,79 @@ function getOrCreateEngine(): SyncEngine {
   return getSyncEngine();
 }
 
-function clearTimers(): void {
+function clearDebounceTimers(): void {
   if (debounceTimer) {
     clearTimeout(debounceTimer);
     debounceTimer = null;
   }
+  if (maxWaitTimer) {
+    clearTimeout(maxWaitTimer);
+    maxWaitTimer = null;
+  }
+}
+
+function clearTimers(): void {
+  clearDebounceTimers();
   if (backoffTimer) {
     clearTimeout(backoffTimer);
     backoffTimer = null;
+  }
+  if (pollTimer) {
+    clearTimeout(pollTimer);
+    pollTimer = null;
+  }
+}
+
+function isDocumentVisible(): boolean {
+  return (
+    typeof document === "undefined" || document.visibilityState === "visible"
+  );
+}
+
+function scheduleNextPoll(): void {
+  if (pollTimer) {
+    clearTimeout(pollTimer);
+    pollTimer = null;
+  }
+  if (!started || !state.enabled || !state.isLeader || !isDocumentVisible()) {
+    return;
+  }
+  if (backoffTimer) {
+    return;
+  }
+  const idleMs = Math.max(0, Date.now() - lastActivityAt);
+  const delay = computeAdaptivePollIntervalMs(idleMs);
+  pollTimer = setTimeout(() => {
+    pollTimer = null;
+    if (state.enabled && state.isLeader && isDocumentVisible()) {
+      void triggerSyncNow({ fastPoll: true });
+    }
+  }, delay);
+}
+
+function markActivity(): void {
+  const wasIdle = Date.now() - lastActivityAt >= SYNC_IDLE_THRESHOLD_MS;
+  lastActivityAt = Date.now();
+  if (wasIdle && state.enabled && state.isLeader && isDocumentVisible()) {
+    scheduleNextPoll();
   }
 }
 
 function scheduleDebouncedSync(): void {
   if (!state.enabled) return;
+  markActivity();
   if (debounceTimer) clearTimeout(debounceTimer);
   debounceTimer = setTimeout(() => {
-    debounceTimer = null;
-    void triggerSyncNow();
-  }, DEBOUNCE_MS);
+    clearDebounceTimers();
+    void triggerSyncNow({ fastPoll: true });
+  }, SYNC_DEBOUNCE_MS);
+
+  if (!maxWaitTimer) {
+    maxWaitTimer = setTimeout(() => {
+      clearDebounceTimers();
+      void triggerSyncNow({ fastPoll: true });
+    }, SYNC_MAX_DEBOUNCE_WAIT_MS);
+  }
 }
 
 function scheduleBackoff(): void {
@@ -174,12 +244,26 @@ async function runSyncCycleInternal(
   try {
     const result = await getOrCreateEngine().syncOnce(options);
     consecutiveErrors = 0;
+    if (result.appliedOps > 0 || result.pushedOps > 0) {
+      lastActivityAt = Date.now();
+    }
     setState({
       phase: "idle",
       lastSyncedAt: Date.now(),
       lastError: null,
       accountMismatch: undefined,
     });
+    if (result.pushedOps > 0 || result.appliedOps > 0) {
+      try {
+        channel?.postMessage({
+          type: "synced",
+          appliedOps: result.appliedOps,
+          pushedOps: result.pushedOps,
+        });
+      } catch {
+        // Ignore channel errors
+      }
+    }
     return result;
   } catch (err) {
     if (err instanceof SyncEngineError) {
@@ -232,6 +316,7 @@ export async function triggerSyncNow(
   options?: SyncCycleOptions,
 ): Promise<SyncCycleResult | null> {
   if (inFlightSync) {
+    resyncRequestedWhileInFlight = true;
     return inFlightSync;
   }
 
@@ -242,8 +327,15 @@ export async function triggerSyncNow(
   }
 
   clearTimers();
+  resyncRequestedWhileInFlight = false;
   inFlightSync = runSyncCycleInternal(options).finally(() => {
     inFlightSync = null;
+    if (resyncRequestedWhileInFlight && state.enabled && consecutiveErrors === 0) {
+      resyncRequestedWhileInFlight = false;
+      void triggerSyncNow({ fastPoll: true });
+    } else {
+      scheduleNextPoll();
+    }
   });
   return inFlightSync;
 }
@@ -287,17 +379,25 @@ const onLocalOutbox = () => {
 const onOnline = () => {
   if (state.enabled) {
     consecutiveErrors = 0;
+    markActivity();
     void triggerSyncNow();
   }
 };
 
 const onFocusOrVisible = () => {
-  if (
-    state.enabled &&
-    (typeof document === "undefined" ||
-      document.visibilityState === "visible")
-  ) {
+  if (!state.enabled) return;
+  if (isDocumentVisible()) {
+    markActivity();
     void triggerSyncNow();
+  } else if (pollTimer) {
+    clearTimeout(pollTimer);
+    pollTimer = null;
+  }
+};
+
+const onUserInteraction = () => {
+  if (state.enabled) {
+    markActivity();
   }
 };
 
@@ -309,7 +409,6 @@ export function startSyncRuntime(): Promise<void> {
 }
 
 async function startSyncRuntimeInternal(): Promise<void> {
-
   const lastSyncedRow = await db.syncMeta.get("lastSyncedAt").catch(() => null);
   const lastSyncedAt =
     typeof lastSyncedRow?.value === "number" ? lastSyncedRow.value : null;
@@ -322,10 +421,12 @@ async function startSyncRuntimeInternal(): Promise<void> {
       const msg = event.data as
         | { type: "request_sync" }
         | { type: "state"; state: SyncRuntimeState }
+        | { type: "synced"; appliedOps: number; pushedOps: number }
         | undefined;
       if (!msg) return;
       if (msg.type === "request_sync" && state.isLeader && state.enabled) {
-        void triggerSyncNow();
+        markActivity();
+        void triggerSyncNow({ fastPoll: true });
       } else if (msg.type === "state" && !state.isLeader) {
         state = { ...msg.state, isLeader: false };
         for (const listener of listeners) {
@@ -343,29 +444,19 @@ async function startSyncRuntimeInternal(): Promise<void> {
 
   if (typeof window !== "undefined") {
     window.addEventListener("nbx:outbox", onLocalOutbox);
-  }
-
-  if (typeof window !== "undefined") {
     window.addEventListener("online", onOnline);
     window.addEventListener("focus", onFocusOrVisible);
+    window.addEventListener("pointerdown", onUserInteraction, { passive: true });
+    window.addEventListener("keydown", onUserInteraction, { passive: true });
   }
   if (typeof document !== "undefined") {
     document.addEventListener("visibilitychange", onFocusOrVisible);
   }
 
-  pollTimer = setInterval(() => {
-    if (
-      state.enabled &&
-      state.isLeader &&
-      (typeof document === "undefined" ||
-        document.visibilityState === "visible")
-    ) {
-      void triggerSyncNow();
-    }
-  }, POLL_INTERVAL_MS);
-
   if (enabled) {
     void triggerSyncNow();
+  } else {
+    scheduleNextPoll();
   }
 }
 
@@ -384,6 +475,7 @@ export async function setSyncEnabled(
   }
 
   await startSyncRuntime();
+  markActivity();
   return triggerSyncNow(options);
 }
 
@@ -392,16 +484,12 @@ export function stopSyncRuntime(): void {
   started = false;
   startPromise = null;
   clearTimers();
-  if (pollTimer) {
-    clearInterval(pollTimer);
-    pollTimer = null;
-  }
   if (typeof window !== "undefined") {
     window.removeEventListener("nbx:outbox", onLocalOutbox);
-  }
-  if (typeof window !== "undefined") {
     window.removeEventListener("online", onOnline);
     window.removeEventListener("focus", onFocusOrVisible);
+    window.removeEventListener("pointerdown", onUserInteraction);
+    window.removeEventListener("keydown", onUserInteraction);
   }
   if (typeof document !== "undefined") {
     document.removeEventListener("visibilitychange", onFocusOrVisible);

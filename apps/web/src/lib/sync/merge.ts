@@ -16,7 +16,14 @@ import type {
   TaskLabel,
   Whiteboard,
 } from "@/lib/db/schema";
+import type { JSONContent } from "@tiptap/core";
+import { extractContentText } from "@/lib/pages/document";
 import { compareHlc, parseHlc } from "./hlc";
+import { threeWayMergePageContent } from "./page-content-merge";
+import {
+  isEmptyPageContent,
+  isPageContentMeaningfullyEqual,
+} from "./page-content-normalize";
 
 export interface SyncBatchOp {
   opId: string;
@@ -39,7 +46,7 @@ export interface MergeApplyResult {
   conflictsCreated: number;
 }
 
-const SYNC_META_KEYS = new Set(["_hlc", "_rev", "_fieldHlc"]);
+const SYNC_META_KEYS = new Set(["_hlc", "_rev", "_fieldHlc", "_syncedContentJson"]);
 
 function decodePrimaryKey(
   table: SyncedTableName,
@@ -55,36 +62,6 @@ function decodePrimaryKey(
   return entityId;
 }
 
-function deepEqual(a: unknown, b: unknown): boolean {
-  if (Object.is(a, b)) return true;
-  if (
-    a === null ||
-    b === null ||
-    typeof a !== "object" ||
-    typeof b !== "object"
-  ) {
-    return false;
-  }
-  if (Array.isArray(a) || Array.isArray(b)) {
-    if (!Array.isArray(a) || !Array.isArray(b) || a.length !== b.length) {
-      return false;
-    }
-    for (let i = 0; i < a.length; i += 1) {
-      if (!deepEqual(a[i], b[i])) return false;
-    }
-    return true;
-  }
-  const objA = a as Record<string, unknown>;
-  const objB = b as Record<string, unknown>;
-  const keysA = Object.keys(objA);
-  const keysB = Object.keys(objB);
-  if (keysA.length !== keysB.length) return false;
-  for (const k of keysA) {
-    if (!Object.prototype.hasOwnProperty.call(objB, k)) return false;
-    if (!deepEqual(objA[k], objB[k])) return false;
-  }
-  return true;
-}
 
 /** Deterministic 64-bit hex hash (two FNV-1a 32-bit lanes) for conflict copy IDs. */
 export function deterministicHashHex(input: string): string {
@@ -240,6 +217,7 @@ async function recordConflict(
 function mergeFieldsLww(
   existing: Record<string, unknown>,
   op: SyncBatchOp,
+  tableName?: SyncedTableName,
 ): {
   merged: Record<string, unknown>;
   fieldConflicts: { field: string; localValue: unknown; remoteValue: unknown }[];
@@ -259,27 +237,24 @@ function mergeFieldsLww(
     if (SYNC_META_KEYS.has(key)) continue;
     const localHlc = getFieldHlc(existing, key);
     const localVal = existing[key];
-    const concurrent =
-      localHlc !== null &&
-      isConcurrentWithExisting(existing, op, key) &&
-      !deepEqual(localVal, remoteVal);
 
+    // Monotonic counters (projects.lastTaskNumber) merge silently as max()
+    if (
+      tableName === "projects" &&
+      key === "lastTaskNumber" &&
+      typeof localVal === "number" &&
+      typeof remoteVal === "number"
+    ) {
+      merged[key] = Math.max(localVal, remoteVal);
+      fieldHlc[key] =
+        !localHlc || compareHlc(op.hlc, localHlc) >= 0 ? op.hlc : localHlc;
+      continue;
+    }
+
+    // Standard fields resolve silently via last-writer-wins by HLC
     if (!localHlc || compareHlc(op.hlc, localHlc) >= 0) {
       merged[key] = remoteVal;
       fieldHlc[key] = op.hlc;
-      if (concurrent && key !== "updatedAt") {
-        fieldConflicts.push({
-          field: key,
-          localValue: localVal,
-          remoteValue: remoteVal,
-        });
-      }
-    } else if (concurrent && key !== "updatedAt") {
-      fieldConflicts.push({
-        field: key,
-        localValue: localVal,
-        remoteValue: remoteVal,
-      });
     }
   }
 
@@ -428,7 +403,6 @@ async function putTaskWithNumberResolution(
     taskToSave.number,
   );
 
-  let conflicts = 0;
   if (!colliding) {
     await db.tasks.put(taskToSave);
   } else {
@@ -442,35 +416,16 @@ async function putTaskWithNumberResolution(
           : 1;
 
     if (cmp < 0) {
-      // Candidate is older -> candidate keeps number; colliding moves to maxNum + 1
+      // Candidate is older -> candidate keeps number; colliding moves to maxNum + 1 silently
       const newNum = maxNum + 1;
       maxNum = newNum;
       await db.tasks.put({ ...colliding, number: newNum });
       await db.tasks.put(taskToSave);
-      const created = await recordConflict(db, {
-        id: `cf_tasknum_${deterministicHashHex(`${colliding.id}:${colliding.number}`)}`,
-        table: "tasks",
-        entityId: colliding.id,
-        kind: "task_number_remap",
-        localValue: { originalNumber: colliding.number, remappedTo: newNum },
-        remoteValue: { winnerTaskId: taskToSave.id, number: taskToSave.number },
-      });
-      if (created) conflicts += 1;
     } else {
-      // Existing is older -> candidate moves to maxNum + 1
-      const originalNum = taskToSave.number;
+      // Existing is older -> candidate moves to maxNum + 1 silently
       const newNum = maxNum + 1;
       maxNum = newNum;
       await db.tasks.put({ ...taskToSave, number: newNum });
-      const created = await recordConflict(db, {
-        id: `cf_tasknum_${deterministicHashHex(`${taskToSave.id}:${originalNum}`)}`,
-        table: "tasks",
-        entityId: taskToSave.id,
-        kind: "task_number_remap",
-        localValue: { winnerTaskId: colliding.id, number: originalNum },
-        remoteValue: { originalNumber: originalNum, remappedTo: newNum },
-      });
-      if (created) conflicts += 1;
     }
   }
 
@@ -480,7 +435,7 @@ async function putTaskWithNumberResolution(
     await db.projects.put({ ...project, lastTaskNumber: maxNum });
   }
 
-  return conflicts;
+  return 0;
 }
 
 /**
@@ -735,46 +690,123 @@ async function applyPageContentOp(
   db: NanoboardXDB,
   op: SyncBatchOp,
 ): Promise<number> {
-  const existing = await db.pageContents.get(op.entityId);
+  const existing = (await db.pageContents.get(op.entityId)) as
+    | (PageContent & { _syncedContentJson?: JSONContent })
+    | undefined;
   const incomingFields = op.fields ?? {};
 
   if (!existing) {
-    const row = buildNewRowFromOp(op) as unknown as PageContent;
+    const row = buildNewRowFromOp(op) as unknown as PageContent & {
+      _syncedContentJson?: JSONContent;
+    };
     if (!row.pageId) row.pageId = op.entityId;
+    row._syncedContentJson = row.contentJson;
     await db.pageContents.put(row);
     return 0;
   }
 
-  const incomingJson =
+  const incomingJson = (
     "contentJson" in incomingFields
       ? incomingFields.contentJson
-      : existing.contentJson;
+      : existing.contentJson
+  ) as PageContent["contentJson"];
   const incomingText =
     typeof incomingFields.contentText === "string"
       ? incomingFields.contentText
       : existing.contentText;
 
-  const contentDiffers =
-    !deepEqual(existing.contentJson, incomingJson) ||
-    existing.contentText !== incomingText;
+  // Normalization-only diffs (UniqueID attrs.id, trailing empty paragraphs, key order)
+  // are never conflicts.
+  const contentDiffers = !isPageContentMeaningfullyEqual(
+    existing.contentJson,
+    incomingJson,
+  );
 
   const concurrent =
-    contentDiffers && isConcurrentWithExisting(existing as unknown as Record<string, unknown>, op, "contentJson");
+    contentDiffers &&
+    isConcurrentWithExisting(
+      existing as unknown as Record<string, unknown>,
+      op,
+      "contentJson",
+    );
 
   if (!concurrent) {
     const { merged } = mergeFieldsLww(
       existing as unknown as Record<string, unknown>,
       op,
+      "pageContents",
     );
+    (merged as Record<string, unknown>)._syncedContentJson = merged.contentJson;
     await db.pageContents.put(merged as unknown as PageContent);
     return 0;
   }
 
-  // Concurrent content edit -> Conflict Copy!
   const localContentHlc =
     getFieldHlc(existing as unknown as Record<string, unknown>, "contentJson") ??
     existing._hlc ??
     "0000000000000:0000:local";
+  const nextRev = Math.max(existing._rev ?? 0, op.baseRev) + 1;
+  const higherHlc =
+    compareHlc(op.hlc, localContentHlc) >= 0 ? op.hlc : localContentHlc;
+  const resolvedProjectId =
+    typeof incomingFields.projectId === "string"
+      ? incomingFields.projectId
+      : existing.projectId;
+
+  // Empty vs non-empty: non-empty content always wins silently (never make a
+  // conflict copy of an empty page).
+  const localEmpty = isEmptyPageContent(existing.contentJson);
+  const remoteEmpty = isEmptyPageContent(incomingJson);
+  if (localEmpty !== remoteEmpty) {
+    const keptJson = localEmpty ? incomingJson : existing.contentJson;
+    const keptText = localEmpty ? incomingText : existing.contentText;
+    await db.pageContents.put({
+      ...existing,
+      projectId: resolvedProjectId,
+      contentJson: keptJson,
+      contentText: keptText,
+      _hlc: higherHlc,
+      _rev: nextRev,
+      _fieldHlc: {
+        ...(existing._fieldHlc ?? {}),
+        contentJson: higherHlc,
+        contentText: higherHlc,
+      },
+      _syncedContentJson: keptJson,
+    } as PageContent);
+    return 0;
+  }
+
+  // Try deterministic symmetric 3-way top-level block merge when we have the
+  // last common synced base. If edits touched different blocks, merge cleanly
+  // with zero conflicts!
+  if (existing._syncedContentJson) {
+    const mergedDoc = threeWayMergePageContent(
+      existing._syncedContentJson,
+      existing.contentJson,
+      incomingJson,
+    );
+    if (mergedDoc) {
+      const mergedText = extractContentText(mergedDoc);
+      await db.pageContents.put({
+        ...existing,
+        projectId: resolvedProjectId,
+        contentJson: mergedDoc,
+        contentText: mergedText,
+        _hlc: higherHlc,
+        _rev: nextRev,
+        _fieldHlc: {
+          ...(existing._fieldHlc ?? {}),
+          contentJson: higherHlc,
+          contentText: higherHlc,
+        },
+        _syncedContentJson: mergedDoc,
+      } as PageContent);
+      return 0;
+    }
+  }
+
+  // True concurrent conflicting edit to the same block -> Conflict Copy!
   const remoteWinsOriginal = compareHlc(op.hlc, localContentHlc) >= 0;
 
   const losingHlc = remoteWinsOriginal ? localContentHlc : op.hlc;
@@ -785,14 +817,10 @@ async function applyPageContentOp(
   const winningText = remoteWinsOriginal ? incomingText : existing.contentText;
 
   // 1. Update original pageContents with deterministic winner
-  const nextRev = Math.max(existing._rev ?? 0, op.baseRev) + 1;
   await db.pageContents.put({
     ...existing,
-    projectId:
-      typeof incomingFields.projectId === "string"
-        ? incomingFields.projectId
-        : existing.projectId,
-    contentJson: winningJson as PageContent["contentJson"],
+    projectId: resolvedProjectId,
+    contentJson: winningJson,
     contentText: winningText,
     _hlc: winningHlc,
     _rev: nextRev,
@@ -801,24 +829,87 @@ async function applyPageContentOp(
       contentJson: winningHlc,
       contentText: winningHlc,
     },
-  });
+    _syncedContentJson: winningJson,
+  } as PageContent);
 
-  // 2. Create deterministic sibling Conflict Copy page
-  const conflictPageId = `cc_${deterministicHashHex(`${op.entityId}:${losingHlc}`)}`;
-  const existingCopy = await db.pages.get(conflictPageId);
+  // 2. Create (or update existing open) deterministic sibling Conflict Copy page
   const origPage = await db.pages.get(op.entityId);
-
   const parsedLosing = parseHlc(losingHlc);
   const shortDev = parsedLosing.deviceId.slice(0, 10);
   const utcDate = new Date(parsedLosing.wallMs).toISOString().slice(0, 10);
   const origTitle = origPage?.title?.trim() || "Untitled";
   const copyTitle = `Conflict copy - ${origTitle} (${shortDev}, ${utcDate})`;
-  const projectId =
-    origPage?.projectId ??
-    existing.projectId ??
-    (typeof incomingFields.projectId === "string"
-      ? incomingFields.projectId
-      : "");
+  const projectId = origPage?.projectId ?? resolvedProjectId ?? "";
+
+  // If the same losing device already has an open conflict copy for this page
+  // (e.g., from multiple sequential offline edits), update it in place instead
+  // of spawning multiple duplicate conflict copies.
+  const openPageConflicts = await db.syncConflicts
+    .where("status")
+    .equals("open")
+    .filter(
+      (c) =>
+        c.table === "pageContents" &&
+        c.entityId === op.entityId &&
+        c.kind === "page_conflict_copy" &&
+        (c.remoteValue as Record<string, unknown> | undefined)
+          ?.losingDeviceId === parsedLosing.deviceId,
+    )
+    .toArray();
+
+  if (openPageConflicts.length > 0) {
+    const prevConflict = openPageConflicts[0]!;
+    const prevCopyId = (
+      prevConflict.localValue as Record<string, unknown> | undefined
+    )?.conflictCopyPageId;
+    const prevLosingHlc = (
+      prevConflict.remoteValue as Record<string, unknown> | undefined
+    )?.losingHlc;
+    if (
+      typeof prevCopyId === "string" &&
+      (typeof prevLosingHlc !== "string" ||
+        compareHlc(losingHlc, prevLosingHlc) >= 0)
+    ) {
+      const prevCopyPage = await db.pages.get(prevCopyId);
+      if (prevCopyPage) {
+        await db.pages.put({
+          ...prevCopyPage,
+          title: copyTitle,
+          updatedAt: parsedLosing.wallMs,
+          _hlc: losingHlc,
+        });
+      }
+      await db.pageContents.put({
+        pageId: prevCopyId,
+        projectId,
+        contentJson: losingJson,
+        contentText: losingText,
+        _hlc: losingHlc,
+        _rev: (prevCopyPage?._rev ?? 0) + 1,
+        _fieldHlc: {
+          contentJson: losingHlc,
+          contentText: losingHlc,
+        },
+        _syncedContentJson: losingJson,
+      } as PageContent);
+      await db.syncConflicts.put({
+        ...prevConflict,
+        localValue: {
+          conflictCopyPageId: prevCopyId,
+          conflictCopyTitle: copyTitle,
+          winningHlc,
+        },
+        remoteValue: {
+          losingHlc,
+          losingDeviceId: parsedLosing.deviceId,
+        },
+      });
+      return 0;
+    }
+  }
+
+  const conflictPageId = `cc_${deterministicHashHex(`${op.entityId}:${losingHlc}`)}`;
+  const existingCopy = await db.pages.get(conflictPageId);
 
   if (!existingCopy) {
     const copyPage: Page = {
@@ -837,10 +928,10 @@ async function applyPageContentOp(
         projectId: losingHlc,
       },
     };
-    const copyContent: PageContent = {
+    const copyContent = {
       pageId: conflictPageId,
       projectId,
-      contentJson: losingJson as PageContent["contentJson"],
+      contentJson: losingJson,
       contentText: losingText,
       _hlc: losingHlc,
       _rev: 1,
@@ -848,7 +939,8 @@ async function applyPageContentOp(
         contentJson: losingHlc,
         contentText: losingHlc,
       },
-    };
+      _syncedContentJson: losingJson,
+    } as PageContent;
     await db.pages.put(copyPage);
     await db.pageContents.put(copyContent);
   }
@@ -1136,19 +1228,8 @@ export async function applyRemoteOp(
 
   let nextRow: Record<string, unknown>;
   if (existing) {
-    const { merged, fieldConflicts } = mergeFieldsLww(existing, op);
+    const { merged } = mergeFieldsLww(existing, op, tableName);
     nextRow = merged;
-    for (const fc of fieldConflicts) {
-      const created = await recordConflict(db, {
-        id: `cf_fld_${deterministicHashHex(`${tableName}:${op.entityId}:${fc.field}:${op.hlc}`)}`,
-        table: tableName,
-        entityId: op.entityId,
-        kind: "field_conflict",
-        localValue: { field: fc.field, value: fc.localValue },
-        remoteValue: { field: fc.field, value: fc.remoteValue },
-      });
-      if (created) conflictsCreated += 1;
-    }
   } else {
     nextRow = buildNewRowFromOp(op);
     if (!nextRow.id && typeof pk === "string") {
