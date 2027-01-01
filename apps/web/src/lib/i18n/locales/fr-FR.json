@@ -1216,7 +1216,26 @@
         "unlocking": "Déverrouillage",
         "willBeDestroyed": "Sera détruit"
       },
-      "title": "Données"
+      "title": "Données",
+      "autoBackups": {
+        "title": "Sauvegardes automatiques",
+        "description": "Enregistre une copie de tout sur cet appareil une fois par jour, pour pouvoir annuler une suppression accidentelle. La synchronisation n'est pas une sauvegarde : une suppression est répercutée sur tous vos appareils.",
+        "lastBackup": "Dernière sauvegarde : {{time}}",
+        "neverBackedUp": "Dernière sauvegarde : aucune pour l'instant",
+        "storageLow": "L'espace de stockage de cet appareil est presque plein, la sauvegarde automatique a donc été ignorée.",
+        "restoreFromBackup": "Restaurer à partir d'une sauvegarde",
+        "backUpNow": "Sauvegarder maintenant",
+        "noBackups": "Aucune sauvegarde automatique pour l'instant.",
+        "sourceThisDevice": "Cet appareil",
+        "sourceGoogleDrive": "Google Drive",
+        "safetyCopy": "Enregistrée avant une restauration",
+        "restoreButton": "Restaurer",
+        "confirmTitle": "Restaurer cette sauvegarde ?",
+        "confirmDescription": "Vos données actuelles seront remplacées par la sauvegarde du {{date}}. Une sauvegarde de vos données actuelles sera d'abord enregistrée.",
+        "cancel": "Annuler",
+        "restored": "Sauvegarde restaurée.",
+        "restoreFailed": "Impossible de restaurer cette sauvegarde."
+      }
     },
     "dialogTitle": "Paramètres",
     "legal": {
@@ -1357,11 +1376,11 @@
       "syncingNow": "Synchronisation...",
       "syncError": "Synchronisation en pause après une erreur : {{message}}",
       "accountMismatchWarning": "Ce compte Google ne correspond pas au compte propriétaire de cet espace synchronisé. Connectez le même compte Google que sur votre autre appareil.",
-      "needsKeyWarning": "Un espace de travail chiffré existe déjà dans Google Drive. Associez cet appareil depuis un appareil existant ou restaurez-le avec votre phrase de récupération ci-dessous.",
+      "needsKeyWarning": "Vos données dans Google Drive n'ont pas pu être chargées automatiquement. Ouvrez Avancé et utilisez « Associer avec un code à la place ».",
       "wrongKeyWarning": "Votre clé de chiffrement enregistrée n'a pas pu déchiffrer l'espace de travail sur Google Drive. Associez à nouveau cet appareil ou utilisez votre phrase de récupération.",
-      "joinChoicePrompt": "Cet appareil contient déjà des données locales. Choisissez de les fusionner avec Google Drive ou de les remplacer par l'espace Drive.",
-      "joinMergeButton": "Fusionner local et Drive",
-      "joinReplaceButton": "Remplacer par Drive",
+      "joinChoicePrompt": "Cet appareil contient déjà des données, tout comme votre autre appareil. Que voulez-vous faire ?",
+      "joinMergeButton": "Garder les deux (fusionner les données de cet appareil avec celles de l'autre)",
+      "joinReplaceButton": "Utiliser les données de mon autre appareil (remplacer les données de cet appareil)",
       "mobileBackgroundNote": "La synchronisation s'exécute automatiquement tant que NanoboardX est ouvert. Safari mobile et les PWA iOS ne synchronisent pas en arrière-plan lorsque l'application est fermée.",
       "syncKeyTitle": "Clé de synchronisation (temporaire avant l'appairage QR)",
       "syncKeyDescription": "Copiez cette clé sur un autre appareil connecté au même compte Google pour synchroniser. Jamais stockée en clair dans Drive. L'appairage QR et la phrase de récupération la remplaceront en Phase 4.",
@@ -1447,7 +1466,10 @@
         "revokeButton": "Révoquer et renouveler la clé",
         "confirmRevoke": "Confirmer la révocation",
         "revokedSuccess": "Appareil révoqué et clé de l'espace de travail renouvelée à la version {{version}}.",
-        "revokeHonestLimit": "Remarque : La révocation empêche l'appareil de lire les futures modifications et ignore ses futures éditions. Les données déjà téléchargées sur cet appareil restent lisibles localement jusqu'à leur suppression."
+        "revokeHonestLimit": "Remarque : La révocation empêche l'appareil de lire les futures modifications et ignore ses futures éditions. Les données déjà téléchargées sur cet appareil restent lisibles localement jusqu'à leur suppression.",
+        "revokeButtonSimple": "Retirer l'appareil",
+        "removeSimpleNote": "Un appareil retiré peut revenir s'il est toujours connecté à votre compte Google. Pour bloquer complètement quelqu'un, changez votre mot de passe Google ou retirez son accès à votre compte Google.",
+        "removedSuccess": "{{name}} a été retiré."
       },
       "snapshots": {
         "title": "Instantanés chiffrés",
@@ -1486,7 +1508,35 @@
       "reviewConflictsButton": "Examiner",
       "reviewConflictsDialogTitle": "Pages modifiées sur deux appareils",
       "advancedToggle": "Avancé",
-      "advancedDescription": "Appareils associés, instantanés, diagnostics et détails techniques."
+      "advancedDescription": "Appareils associés, instantanés, diagnostics et détails techniques.",
+      "joinRecommended": "Recommandé",
+      "encryption": {
+        "title": "Mot de passe de chiffrement (facultatif)",
+        "offDescription": "Désactivé. Toute personne pouvant se connecter à votre compte Google peut récupérer vos données.",
+        "onStatus": "Protégé ✓",
+        "turnOnButton": "Activer",
+        "changeButton": "Modifier",
+        "turnOffButton": "Désactiver",
+        "setupHint": "Choisissez un mot de passe d'au moins 12 caractères. Vous en aurez besoin pour charger vos données sur un nouvel appareil.",
+        "passwordPlaceholder": "Mot de passe",
+        "passwordLabel": "Mot de passe de chiffrement",
+        "confirmPlaceholder": "Saisissez à nouveau le mot de passe",
+        "confirmLabel": "Confirmer le mot de passe de chiffrement",
+        "tooShort": "Utilisez au moins {{min}} caractères.",
+        "mismatch": "Les deux mots de passe ne correspondent pas.",
+        "lossWarning": "Si vous oubliez ce mot de passe, vos données ne pourront pas être récupérées avec celui-ci. Conservez-le en lieu sûr.",
+        "saveButton": "Enregistrer le mot de passe",
+        "turnOffConfirm": "Désactiver le mot de passe de chiffrement ? Toute personne pouvant se connecter à votre compte Google pourra alors récupérer vos données.",
+        "turnOffConfirmButton": "Oui, le désactiver",
+        "unlockPrompt": "Cet espace de travail est protégé par un mot de passe. Saisissez-le pour charger vos données.",
+        "unlockButton": "Charger mes données",
+        "wrongPassword": "Ce mot de passe ne fonctionne pas. Veuillez réessayer.",
+        "forgotLink": "Mot de passe oublié ?",
+        "forgotExplanation": "Sans ce mot de passe, vos données ne peuvent pas être chargées de cette façon. Si un autre appareil est encore connecté, vous pouvez l'associer avec un code (dans Avancé)."
+      },
+      "otherDeviceHint": "Pour utiliser NanoboardX sur un autre appareil, ouvrez-le sur cet appareil et connectez le même compte Google.",
+      "pairWithCodeButton": "Associer avec un code à la place",
+      "pairWithCodeDescription": "Utile uniquement si vous ne pouvez pas vous connecter au même compte Google, ou si vous avez oublié votre mot de passe de chiffrement."
     }
   },
   "seo": {

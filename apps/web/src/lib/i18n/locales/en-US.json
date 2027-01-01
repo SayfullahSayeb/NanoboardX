@@ -1216,7 +1216,26 @@
         "unlocking": "Unlocking",
         "willBeDestroyed": "Will be destroyed"
       },
-      "title": "Data"
+      "title": "Data",
+      "autoBackups": {
+        "title": "Automatic backups",
+        "description": "Saves a copy of everything on this device once a day, so you can undo an accidental delete. Sync is not a backup: a delete syncs to all your devices.",
+        "lastBackup": "Last backup: {{time}}",
+        "neverBackedUp": "Last backup: none yet",
+        "storageLow": "Storage on this device is almost full, so the automatic backup was skipped.",
+        "restoreFromBackup": "Restore from a backup",
+        "backUpNow": "Back up now",
+        "noBackups": "No automatic backups yet.",
+        "sourceThisDevice": "This device",
+        "sourceGoogleDrive": "Google Drive",
+        "safetyCopy": "Saved before a restore",
+        "restoreButton": "Restore",
+        "confirmTitle": "Restore this backup?",
+        "confirmDescription": "This will replace your current data with the backup from {{date}}. A backup of your current data will be saved first.",
+        "cancel": "Cancel",
+        "restored": "Backup restored.",
+        "restoreFailed": "Could not restore this backup."
+      }
     },
     "dialogTitle": "Settings",
     "legal": {
@@ -1357,11 +1376,11 @@
       "syncingNow": "Syncing...",
       "syncError": "Sync paused after an error: {{message}}",
       "accountMismatchWarning": "This Google account does not match the account that owns the synced workspace. Connect the same Google account used on your other device.",
-      "needsKeyWarning": "An encrypted workspace already exists in Google Drive. Pair this device from an existing device or restore with your recovery passphrase below.",
+      "needsKeyWarning": "Your data in Google Drive couldn't be loaded automatically. Open Advanced and use \"Pair with a code instead\".",
       "wrongKeyWarning": "Your stored encryption key could not decrypt the workspace in Google Drive. Pair this device again or restore with your recovery passphrase.",
-      "joinChoicePrompt": "This device already has local data. Choose whether to merge it with Google Drive or replace local data with the Drive workspace.",
-      "joinMergeButton": "Merge local & Drive",
-      "joinReplaceButton": "Replace local with Drive",
+      "joinChoicePrompt": "This device already has data, and so does your other device. What should we do?",
+      "joinMergeButton": "Keep both (merge this device's data with the other device)",
+      "joinReplaceButton": "Use the data from your other device (replace this device's data)",
       "mobileBackgroundNote": "Sync runs automatically while NanoboardX is open. Mobile Safari and iOS PWAs do not run background sync when the app is closed.",
       "syncKeyTitle": "Workspace sync key (temporary until QR pairing)",
       "syncKeyDescription": "Copy this key to another device signed into the same Google account to sync. Never stored unencrypted in Drive. QR pairing and recovery passphrase replace this in Phase 4.",
@@ -1447,7 +1466,10 @@
         "revokeButton": "Revoke & rotate key",
         "confirmRevoke": "Confirm revoke",
         "revokedSuccess": "Device revoked and workspace key rotated to version {{version}}.",
-        "revokeHonestLimit": "Note: Revoking a device prevents it from reading future changes and ignores its future edits. Data already downloaded to that device remains readable on it until compacted and deleted."
+        "revokeHonestLimit": "Note: Revoking a device prevents it from reading future changes and ignores its future edits. Data already downloaded to that device remains readable on it until compacted and deleted.",
+        "revokeButtonSimple": "Remove device",
+        "removeSimpleNote": "A removed device can come back if it is still signed in to your Google account. To fully block someone, change your Google password or remove their access to your Google account.",
+        "removedSuccess": "{{name}} was removed."
       },
       "snapshots": {
         "title": "Encrypted snapshots",
@@ -1486,7 +1508,35 @@
       "reviewConflictsButton": "Review",
       "reviewConflictsDialogTitle": "Pages with edits on two devices",
       "advancedToggle": "Advanced",
-      "advancedDescription": "Paired devices, snapshots, diagnostics, and technical details."
+      "advancedDescription": "Paired devices, snapshots, diagnostics, and technical details.",
+      "joinRecommended": "Recommended",
+      "encryption": {
+        "title": "Encryption password (optional)",
+        "offDescription": "Off. Anyone who can sign in to your Google account can restore your data.",
+        "onStatus": "Protected ✓",
+        "turnOnButton": "Turn on",
+        "changeButton": "Change",
+        "turnOffButton": "Turn off",
+        "setupHint": "Choose a password of at least 12 characters. You will need it to load your data on a new device.",
+        "passwordPlaceholder": "Password",
+        "passwordLabel": "Encryption password",
+        "confirmPlaceholder": "Type the password again",
+        "confirmLabel": "Confirm encryption password",
+        "tooShort": "Use at least {{min}} characters.",
+        "mismatch": "The two passwords do not match.",
+        "lossWarning": "If you forget this password, your data can't be recovered with it. Keep it somewhere safe.",
+        "saveButton": "Save password",
+        "turnOffConfirm": "Turn off the encryption password? Anyone who can sign in to your Google account will then be able to restore your data.",
+        "turnOffConfirmButton": "Yes, turn it off",
+        "unlockPrompt": "This workspace is protected with a password. Enter it to load your data.",
+        "unlockButton": "Load my data",
+        "wrongPassword": "That password didn't work. Please try again.",
+        "forgotLink": "Forgot password?",
+        "forgotExplanation": "Without this password, your data can't be loaded this way. If you still have another device signed in, you can pair with a code instead (under Advanced)."
+      },
+      "otherDeviceHint": "To use NanoboardX on another device, open it there and connect the same Google account.",
+      "pairWithCodeButton": "Pair with a code instead",
+      "pairWithCodeDescription": "Only needed if you can't sign in to the same Google account, or if you forgot your encryption password."
     }
   },
   "seo": {

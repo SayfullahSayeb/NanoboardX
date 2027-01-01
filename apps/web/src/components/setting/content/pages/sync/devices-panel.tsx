@@ -31,6 +31,12 @@ export function DevicesPanel({ myDeviceId }: DevicesPanelProps) {
   const [busyId, setBusyId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const passwordMode =
+    useLiveQuery(
+      async () => (await db.syncMeta.get("encryptionMode"))?.value === "password",
+      [],
+      false,
+    ) ?? false;
 
   const handleSaveName = useCallback(async () => {
     if (!nameDraft.trim()) return;
@@ -194,7 +200,9 @@ export function DevicesPanel({ myDeviceId }: DevicesPanelProps) {
                           onClick={() => setConfirmRevokeId(dev.deviceId)}
                         >
                           <ShieldOff className="size-3.5" />
-                          {t("sync.devices.revokeButton")}
+                          {passwordMode
+                              ? t("sync.devices.revokeButton")
+                              : t("sync.devices.revokeButtonSimple")}
                         </Button>
                       )}
                     </>
@@ -207,7 +215,9 @@ export function DevicesPanel({ myDeviceId }: DevicesPanelProps) {
       )}
 
       <p className="text-[11px] text-muted-foreground">
-        {t("sync.devices.revokeHonestLimit")}
+        {passwordMode
+          ? t("sync.devices.revokeHonestLimit")
+          : t("sync.devices.removeSimpleNote")}
       </p>
     </div>
   );

@@ -34,6 +34,7 @@ export type SyncRuntimePhase =
   | "syncing"
   | "error"
   | "needs_key"
+  | "needs_password"
   | "wrong_key"
   | "account_mismatch"
   | "needs_join_choice"
@@ -267,6 +268,10 @@ async function runSyncCycleInternal(
     return result;
   } catch (err) {
     if (err instanceof SyncEngineError) {
+      if (err.code === "needs_password") {
+        setState({ phase: "needs_password", lastError: err.message });
+        return null;
+      }
       if (err.code === "needs_key") {
         setState({ phase: "needs_key", lastError: err.message });
         return null;
@@ -409,6 +414,12 @@ export function startSyncRuntime(): Promise<void> {
 }
 
 async function startSyncRuntimeInternal(): Promise<void> {
+  // Daily automatic backups run from this lazy chunk so the initial bundle
+  // does not grow. The scheduler itself decides whether a backup is due.
+  void import("@/lib/backup/auto-backup")
+    .then((m) => m.startAutoBackupScheduler())
+    .catch(() => undefined);
+
   const lastSyncedRow = await db.syncMeta.get("lastSyncedAt").catch(() => null);
   const lastSyncedAt =
     typeof lastSyncedRow?.value === "number" ? lastSyncedRow.value : null;

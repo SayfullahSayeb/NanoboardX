@@ -112,6 +112,9 @@ export function RecoveryPanel({
     if (!passphrase.trim()) return;
     setBusy(true);
     try {
+      // Keep a safety copy of this device's data before loading the other data.
+      const { takeSafetyBackup } = await import("@/lib/backup/auto-backup");
+      await takeSafetyBackup("before-restore", db);
       const engine = getSyncEngine();
       const folders = await engine.getFolders();
       await restoreWorkspaceKeyWithPassphrase(

@@ -263,3 +263,32 @@ export async function detachLabel(
 ): Promise<void> {
   await database.taskLabels.delete([taskId, labelId]);
 }
+
+/**
+ * The default label palette, backfilled by the v3 upgrade for pre-existing
+ * profiles whose projects predate labels. New projects create no labels
+ * until the user does; the fresh-boot demo carries its own palette.
+ */
+export function buildDefaultLabels(
+  projectIds: string[],
+  now: number = Date.now(),
+): Label[] {
+  const palette = [
+    { name: "bug", color: "red" },
+    { name: "feature", color: "green" },
+    { name: "docs", color: "gray" },
+  ];
+  const labels: Label[] = [];
+  for (const projectId of projectIds) {
+    for (const entry of palette) {
+      labels.push({
+        id: createId(),
+        projectId,
+        ...entry,
+        createdAt: now,
+        updatedAt: now,
+      });
+    }
+  }
+  return labels;
+}

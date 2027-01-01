@@ -1,11 +1,15 @@
 import { HardDriveDownload, RotateCcw } from "lucide-react";
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { SettingsHeading } from "../../../heading";
 import { SettingsControlItem } from "../../../control-item";
 import { ExportBackupDialog } from "./export-backup-dialog";
 import { RestoreBackupDialog } from "./restore-backup-dialog";
+
+const AutoBackupsPanel = lazy(() =>
+  import("./auto-backups-panel").then((m) => ({ default: m.AutoBackupsPanel })),
+);
 
 export const DataSettings = () => {
   const { t } = useTranslation("settings");
@@ -47,6 +51,9 @@ export const DataSettings = () => {
             }
           />
         </section>
+        <Suspense fallback={null}>
+          <AutoBackupsPanel />
+        </Suspense>
       </div>
       <ExportBackupDialog open={exportOpen} onOpenChange={setExportOpen} />
       <RestoreBackupDialog open={restoreOpen} onOpenChange={setRestoreOpen} />

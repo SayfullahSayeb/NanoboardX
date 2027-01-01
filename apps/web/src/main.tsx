@@ -4,7 +4,6 @@ import { createRoot } from "react-dom/client";
 import { registerSW } from "virtual:pwa-register";
 import "@/index.css";
 import { db } from "@/lib/db/db";
-import { resetToSeed } from "@/lib/db/seed";
 import { applyThemeClass, useThemeStore } from "@/store/theme";
 import { applyLocale, getResolvedLocale, useLocaleStore } from "@/store/locale";
 import { initI18n, i18n } from "@/lib/i18n/index";
@@ -86,7 +85,8 @@ i18n.on("languageChanged", () => {
 // content back. Never present in production builds.
 if (import.meta.env.DEV) {
   const devWindow = window as unknown as Record<string, unknown>;
-  devWindow.resetNanoboardXToSeed = () => resetToSeed(db);
+  devWindow.resetNanoboardXToSeed = () =>
+    import("@/lib/db/seed").then((m) => m.resetToSeed(db));
 }
 
 function App() {
@@ -116,9 +116,8 @@ function renderApp() {
         </I18nProvider>
       </StrictMode>,
     );
-    if (localStorage.getItem("nbx.sync.enabled") === "1") {
-      setTimeout(() => void import("@/lib/sync/runtime").then((m) => m.startSyncRuntime()), 400);
-    }
+    // Loads the lazy sync runtime, which also starts daily automatic backups.
+    setTimeout(() => void import("@/lib/sync/runtime").then((m) => m.startSyncRuntime()), 400);
   }
 }
 

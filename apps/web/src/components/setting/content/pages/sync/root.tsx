@@ -57,6 +57,10 @@ import {
   type SyncRuntimeState,
 } from "@/lib/sync/runtime";
 import { DevicesPanel } from "./devices-panel";
+import {
+  EncryptionPasswordPanel,
+  PasswordUnlockPrompt,
+} from "./encryption-password-panel";
 import { PairingPanel } from "./pairing-panel";
 import { RecoveryPanel } from "./recovery-panel";
 import { SnapshotsPanel } from "./snapshots-panel";
@@ -169,18 +173,6 @@ export const SyncSettings = () => {
       [],
       false,
     ) ?? false;
-
-  const recoveryState =
-    useLiveQuery(async () => {
-      const [verRow, staleRow] = await db.syncMeta.bulkGet([
-        "recoveryKeyVersion",
-        "recoveryKeyStale",
-      ]);
-      return {
-        isSet: typeof verRow?.value === "number",
-        stale: staleRow?.value === true,
-      };
-    }, []) ?? { isSet: false, stale: false };
 
   useEffect(() => {
     const unsub = subscribeSyncRuntime(setRuntimeState);
@@ -585,6 +577,16 @@ export const SyncSettings = () => {
                 </div>
               )}
 
+              {runtimeState.phase === "needs_password" && (
+                <PasswordUnlockPrompt
+                  onUnlocked={async () => {
+                    await setSyncEnabled(true);
+                    await triggerSyncNow();
+                  }}
+                  onUseCode={() => setPairingDialogOpen(true)}
+                />
+              )}
+
               {(runtimeState.phase === "needs_key" ||
                 runtimeState.phase === "wrong_key") && (
                 <div
@@ -615,7 +617,7 @@ export const SyncSettings = () => {
                       variant="default"
                       onClick={() => void handleSyncNow("merge")}
                     >
-                      {t("sync.joinMergeButton")}
+                      {t("sync.joinMergeButton")} ({t("sync.joinRecommended")})
                     </Button>
                     <Button
                       size="sm"
@@ -629,73 +631,17 @@ export const SyncSettings = () => {
               )}
             </section>
 
-            {/* 3. Add a device / Connect to my other device */}
-            <div className="flex flex-wrap items-center gap-2">
-              <Button
-                size="sm"
-                variant={hasStoredKey ? "outline" : "default"}
-                onClick={() => setPairingDialogOpen(true)}
-              >
-                <Smartphone aria-hidden="true" />
-                {hasStoredKey
-                  ? t("sync.addDeviceButton")
-                  : t("sync.connectOtherDeviceButton")}
-              </Button>
+            {/* 3. Encryption password (optional) */}
+            {hasStoredKey && (
+              <EncryptionPasswordPanel
+                accountPermissionId={status.account.permissionId}
+              />
+            )}
 
-              {!hasStoredKey && (
-                <Button
-                  size="sm"
-                  variant="outline"
-                  onClick={() => setRecoveryDialogOpen(true)}
-                >
-                  <KeyRound aria-hidden="true" />
-                  {t("sync.restoreWithPassphraseButton")}
-                </Button>
-              )}
-            </div>
-
-            {/* 4. Recovery Passphrase (prominent only if not set or stale; compact once saved) */}
-            {hasStoredKey &&
-              (!recoveryState.isSet || recoveryState.stale ? (
-                <section className="flex items-center justify-between gap-4 rounded-md border border-amber-500/40 bg-amber-500/5 p-4">
-                  <div className="flex flex-col gap-0.5">
-                    <h4 className="flex items-center gap-1.5 text-sm font-medium text-primary">
-                      <KeyRound
-                        className="size-4 text-amber-600"
-                        aria-hidden="true"
-                      />
-                      {recoveryState.stale
-                        ? t("sync.recoveryUpdateTitle")
-                        : t("sync.recoverySetupTitle")}
-                    </h4>
-                    <p className="text-xs text-muted-foreground">
-                      {t("sync.recoverySetupRecommended")}
-                    </p>
-                  </div>
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    onClick={() => setRecoveryDialogOpen(true)}
-                  >
-                    {recoveryState.stale
-                      ? t("sync.recoveryUpdateButton")
-                      : t("sync.recoverySetupButton")}
-                  </Button>
-                </section>
-              ) : (
-                <div className="flex items-center justify-between gap-2 rounded-md border border-border px-4 py-2.5 text-xs">
-                  <span className="font-medium text-emerald-700 dark:text-emerald-300">
-                    {t("sync.recoverySavedStatus")}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => setRecoveryDialogOpen(true)}
-                    className="cursor-pointer text-xs text-muted-foreground underline underline-offset-2 hover:text-primary"
-                  >
-                    {t("sync.recoveryChangeLink")}
-                  </button>
-                </div>
-              ))}
+            {/* 4. Other devices: plain explanation; code pairing lives in Advanced */}
+            <p className="px-1 text-xs text-muted-foreground">
+              {t("sync.otherDeviceHint")}
+            </p>
 
             {/* 5. Real Page Conflicts Notice (only if there are page conflict copies) */}
             {pageConflicts.length > 0 && (
@@ -756,7 +702,22 @@ export const SyncSettings = () => {
                   {/* Encrypted Snapshots & Restore */}
                   {hasStoredKey && <SnapshotsPanel />}
 
-                  {/* Restore with Recovery Passphrase */}
+                  {/* Pair with a code instead */}
+                  <div className="flex flex-wrap items-center gap-2 rounded-md border border-border p-3">
+                    <span className="mr-auto text-xs text-muted-foreground">
+                      {t("sync.pairWithCodeDescription")}
+                    </span>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => setPairingDialogOpen(true)}
+                    >
+                      <Smartphone aria-hidden="true" />
+                      {t("sync.pairWithCodeButton")}
+                    </Button>
+                  </div>
+
+                  {/* Restore with encryption password */}
                   <div className="flex items-center justify-between gap-3 rounded-md border border-border p-3">
                     <span className="text-xs text-muted-foreground">
                       {t("sync.recoveryDialogTitle")}

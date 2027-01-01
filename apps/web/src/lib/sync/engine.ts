@@ -106,6 +106,7 @@ const FULL_RECONCILE_EVERY_N_SYNCS = 20;
 
 export type SyncEngineErrorCode =
   | "needs_key"
+  | "needs_password"
   | "wrong_key"
   | "account_mismatch"
   | "needs_join_choice"
@@ -603,12 +604,29 @@ export class SyncEngine {
     }
 
     // Existing workspace on Drive
-    const wsKey = await getStoredWorkspaceKey(this.db);
+    let wsKey = await getStoredWorkspaceKey(this.db);
     if (!wsKey) {
-      throw new SyncEngineError(
-        "needs_key",
-        "An encrypted NanoboardX workspace already exists in Google Drive. Import your sync key to join it.",
+      // WhatsApp-style restore: read the key stored in the account's Drive
+      // when the workspace is not protected with an encryption password.
+      const { tryImportAccountKey } = await import("./account-key");
+      const lookup = await tryImportAccountKey(
+        this.db,
+        this.transport,
+        folders.rootId,
       );
+      if (lookup.kind === "simple") {
+        wsKey = lookup.installed;
+      } else if (lookup.kind === "password") {
+        throw new SyncEngineError(
+          "needs_password",
+          "This workspace is protected with a password. Enter it to load your data.",
+        );
+      } else {
+        throw new SyncEngineError(
+          "needs_key",
+          "An encrypted NanoboardX workspace already exists in Google Drive. Import your sync key to join it.",
+        );
+      }
     }
 
     // Handle initial workspace race deterministically: pick the first (oldest) workspace.nbx
@@ -680,6 +698,9 @@ export class SyncEngine {
             { key: "initialBootstrapDone", value: true },
           ]);
         } else if (options?.joinMode === "replace") {
+          // Keep a safety copy of this device's data before replacing it.
+          const { takeSafetyBackup } = await import("@/lib/backup/auto-backup");
+          await takeSafetyBackup("before-replace", this.db);
           await this.clearLocalSyncedStateForCleanJoin();
           await this.db.syncMeta.bulkPut([
             { key: "workspaceJoined", value: decryptedMeta.workspaceId },
@@ -1828,6 +1849,24 @@ export class SyncEngine {
       status: d.status,
     }));
 
+    // Simple mode: "Remove device" does not rotate the key, because the key
+    // lives in the Google account's Drive and the removed device could read it
+    // again anyway. The device is only dropped from the list until it syncs.
+    const { readDriveKeyState } = await import("./account-key");
+    const driveMode = await readDriveKeyState(this.transport, folders.rootId)
+      .then((s) => s.mode)
+      .catch(() => "password" as const);
+    if (driveMode === "simple") {
+      const files = await this.transport.listFiles(folders.devicesId);
+      for (const f of files) {
+        if (f.name === `${targetDeviceId}.nbx` || f.name.startsWith(`${targetDeviceId}.`)) {
+          await this.transport.deleteFile(f.id).catch(() => undefined);
+        }
+      }
+      await this.db.syncDevices.delete(targetDeviceId);
+      return { newKeyVersion: workspaceKey.keyVersion };
+    }
+
     const { nextKey } = await revokeDeviceAndRotateKey(
       this.db,
       this.transport,
@@ -1870,6 +1909,20 @@ export class SyncEngine {
       this.cachedWorkspaceKey !== null;
 
     if (canFastPoll) {
+      const pendingRestore = await this.db.syncOutbox
+        .filter(
+          (row) =>
+            (row.status === "pending" || row.status === "uploading") &&
+            row.opId.startsWith("nbxrestore:"),
+        )
+        .count();
+      if (pendingRestore > 0) {
+        // Fall through to the full cycle, which pushes restore ops first.
+        options = { ...options, fastPoll: false };
+      }
+    }
+
+    if (canFastPoll && options?.fastPoll) {
       const savedTokenRow = await this.db.syncMeta.get("driveChangesPageToken");
       const savedToken =
         typeof savedTokenRow?.value === "string" && savedTokenRow.value
@@ -2060,7 +2113,23 @@ export class SyncEngine {
       myDeviceId,
       initialKey,
     );
-    if (revRes.selfRevoked) {
+    let selfRevoked = revRes.selfRevoked;
+    if (selfRevoked) {
+      // Simple mode: a removed device that is still signed in to the same
+      // Google account can read the key from Drive and come back.
+      try {
+        const { tryRejoinAfterRemoval } = await import("./account-key");
+        if (
+          await tryRejoinAfterRemoval(this.db, this.transport, folders.rootId)
+        ) {
+          selfRevoked = false;
+          revRes.revokedDeviceIds.delete(myDeviceId);
+        }
+      } catch {
+        // Keep the revoked state if Drive cannot be read
+      }
+    }
+    if (selfRevoked) {
       throw new SyncEngineError(
         "device_revoked",
         "This device was revoked from the workspace. Re-pair or restore with your recovery passphrase to reconnect.",
@@ -2068,14 +2137,47 @@ export class SyncEngine {
     }
     const workspaceKey = revRes.storedKey;
     this.cachedWorkspaceKey = workspaceKey;
+
+    // Keep the account key file in Drive in step with the current key/mode
+    // (also migrates workspaces created before the mode flag existed).
+    try {
+      const { reconcileAccountKeyFiles } = await import("./account-key");
+      await reconcileAccountKeyFiles(
+        this.db,
+        this.transport,
+        folders.rootId,
+        workspaceKey,
+        nowMs,
+      );
+    } catch {
+      // Non-fatal: sync itself does not depend on the account key file.
+    }
     this.cachedRevokedDeviceIds = revRes.revokedDeviceIds;
 
+    // 0b. If this device restored a backup, push the authoritative restore ops
+    // BEFORE pulling, so older remote ops can't be applied on top first.
+    const pendingRestoreOps = await this.db.syncOutbox
+      .filter(
+        (row) =>
+          (row.status === "pending" || row.status === "uploading") &&
+          row.opId.startsWith("nbxrestore:"),
+      )
+      .count();
+    let earlyPush = { pushedBatches: 0, pushedOps: 0 };
+    if (pendingRestoreOps > 0) {
+      earlyPush = await this.pushLocalOutbox(
+        myDeviceId,
+        workspaceKey,
+        folders,
+        nowMs,
+      );
+    }
+
     // 1a. Check if a newer snapshot needs to be loaded (preserving pending outbox)
-    const snapRes = await this.maybeLoadSnapshotForRecovery(
-      workspaceKey,
-      folders,
-      nowMs,
-    );
+    const snapRes =
+      pendingRestoreOps > 0
+        ? { loadedSnapshotId: null, pendingOutboxBeforeSnapshot: [] }
+        : await this.maybeLoadSnapshotForRecovery(workspaceKey, folders, nowMs);
 
     // 1b. PULL remote changes first (safe even after >30 days offline)
     const pullRes = await this.pullRemoteChanges(
@@ -2141,8 +2243,8 @@ export class SyncEngine {
       pulledFiles: pullRes.pulledFiles,
       appliedOps: pullRes.appliedOps,
       skippedDuplicateOps: pullRes.skippedDuplicateOps,
-      pushedBatches: pushRes.pushedBatches,
-      pushedOps: pushRes.pushedOps,
+      pushedBatches: pushRes.pushedBatches + earlyPush.pushedBatches,
+      pushedOps: pushRes.pushedOps + earlyPush.pushedOps,
       conflictsCreated: pullRes.conflictsCreated + replayConflicts,
       hydratedAttachments,
       loadedSnapshotId: snapRes.loadedSnapshotId,

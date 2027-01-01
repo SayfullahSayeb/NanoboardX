@@ -1,4 +1,5 @@
 import { createId } from "@paralleldrive/cuid2";
+import { buildDefaultLabels } from "./labels";
 import type { ExcalidrawElement } from "@excalidraw/excalidraw/element/types";
 import type { JSONContent } from "@tiptap/core";
 import type { Table } from "dexie";
@@ -851,31 +852,4 @@ export async function resetToSeed(
   clearAllProjectStorage(options?.storage);
 }
 
-/**
- * The default label palette, backfilled by the v3 upgrade for pre-existing
- * profiles whose projects predate labels. New projects create no labels
- * until the user does; the fresh-boot demo carries its own palette.
- */
-export function buildDefaultLabels(
-  projectIds: string[],
-  now: number = Date.now(),
-): Label[] {
-  const palette = [
-    { name: "bug", color: "red" },
-    { name: "feature", color: "green" },
-    { name: "docs", color: "gray" },
-  ];
-  const labels: Label[] = [];
-  for (const projectId of projectIds) {
-    for (const entry of palette) {
-      labels.push({
-        id: createId(),
-        projectId,
-        ...entry,
-        createdAt: now,
-        updatedAt: now,
-      });
-    }
-  }
-  return labels;
-}
+export { buildDefaultLabels };

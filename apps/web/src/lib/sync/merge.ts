@@ -976,6 +976,23 @@ export async function applyRemoteOp(
     return { conflictsCreated: 0 };
   }
 
+  // Automatic-backup restore ops are authoritative: the restored state is the
+  // new truth. Older ops (hlc below the restore) are ignored, and newer
+  // restore ops overwrite without creating conflict copies.
+  const restoreMark = await db.syncMeta.get("restoreAuthoritativeHlc");
+  const restoreHlc =
+    typeof restoreMark?.value === "string" ? restoreMark.value : null;
+  const isRestoreOp = op.opId.startsWith("nbxrestore:");
+  if (restoreHlc && compareHlc(op.hlc, restoreHlc) < 0) {
+    return { conflictsCreated: 0 };
+  }
+  if (isRestoreOp) {
+    if (!restoreHlc || compareHlc(op.hlc, restoreHlc) > 0) {
+      await db.syncMeta.put({ key: "restoreAuthoritativeHlc", value: op.hlc });
+    }
+    return applyAuthoritativeRestoreOp(db, op);
+  }
+
   const tableName = op.table;
   const table = db.table(tableName);
 
@@ -1264,4 +1281,78 @@ export async function applyRemoteOp(
 
   await table.put(nextRow);
   return { conflictsCreated };
+}
+
+async function applyAuthoritativeRestoreOp(
+  db: NanoboardXDB,
+  op: SyncBatchOp,
+): Promise<{ conflictsCreated: number }> {
+  const tableName = op.table as SyncedTableName;
+  const pk = decodePrimaryKey(tableName, op.entityId);
+  const table = db.table(tableName);
+
+  if (op.opType === "delete") {
+    await table.delete(pk);
+    await db.syncTombstones.put({
+      table: tableName,
+      entityId: op.entityId,
+      deletedAt: Date.now(),
+      deletedHlc: op.hlc,
+      deviceId: op.deviceId,
+    });
+    return { conflictsCreated: 0 };
+  }
+
+  await db.syncTombstones.delete([tableName, op.entityId]);
+  const existing = (await table.get(pk)) as Record<string, unknown> | undefined;
+
+  if (op.opType === "patch" && existing) {
+    const next: Record<string, unknown> = { ...existing };
+    const fieldHlc: Record<string, string> = {
+      ...((existing._fieldHlc as Record<string, string> | undefined) ?? {}),
+    };
+    for (const [k, v] of Object.entries(op.fields ?? {})) {
+      if (SYNC_META_KEYS.has(k)) continue;
+      next[k] = v;
+      fieldHlc[k] = op.hlc;
+    }
+    for (const k of op.unsetFields ?? []) {
+      if (SYNC_META_KEYS.has(k)) continue;
+      delete next[k];
+      fieldHlc[k] = op.hlc;
+    }
+    if (tableName === "pageAssets") next.blob = existing.blob;
+    next._hlc = op.hlc;
+    next._rev = (typeof existing._rev === "number" ? existing._rev : 0) + 1;
+    next._fieldHlc = fieldHlc;
+    if (tableName === "pageContents") next._syncedContentJson = next.contentJson;
+    await table.put(next);
+    return { conflictsCreated: 0 };
+  }
+
+  const row = buildNewRowFromOp(op);
+  if (tableName === "pageAssets") {
+    row.blob =
+      existing?.blob ??
+      new Blob([], {
+        type: typeof row.mimeType === "string" ? row.mimeType : "application/octet-stream",
+      });
+    delete row.blobOmitted;
+  }
+  if (tableName === "whiteboards" && existing?.files && row.files) {
+    const localFiles = existing.files as Record<string, { dataURL?: string }>;
+    const nextFiles: Record<string, unknown> = {};
+    for (const [fid, f] of Object.entries(row.files as Record<string, Record<string, unknown>>)) {
+      const cached = localFiles[fid]?.dataURL;
+      nextFiles[fid] = cached ? { ...f, dataURL: cached } : f;
+    }
+    row.files = nextFiles;
+  }
+  if (tableName === "whiteboards" && existing?.appState !== undefined) {
+    row.appState = existing.appState;
+  }
+  if (tableName === "pageContents") row._syncedContentJson = row.contentJson;
+  if (!row.id && typeof pk === "string" && tableName !== "pageContents") row.id = pk;
+  await table.put(row);
+  return { conflictsCreated: 0 };
 }

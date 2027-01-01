@@ -12,7 +12,8 @@ export type NbxFileFormat =
   | "nanoboard-x-sync-batch"
   | "nanoboard-x-snapshot"
   | "nanoboard-x-attachment"
-  | "nanoboard-x-revocation";
+  | "nanoboard-x-revocation"
+  | "nanoboard-x-auto-backup";
 
 export interface NbxEncryptedEnvelope {
   format: NbxFileFormat;

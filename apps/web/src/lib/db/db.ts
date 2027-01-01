@@ -29,7 +29,7 @@ import {
   type Whiteboard,
   type WhiteboardPreview,
 } from "./schema";
-import { buildDefaultLabels, seedDatabase } from "./seed";
+import { buildDefaultLabels } from "./labels";
 
 export class NanoboardXDB extends Dexie {
   projects!: Table<Project, string>;
@@ -254,7 +254,9 @@ export class NanoboardXDB extends Dexie {
     // on MODE keeps the hook unregistered under vitest (MODE is "test"),
     // so tests always start from an empty database.
     if (import.meta.env.MODE !== "test") {
-      this.on("populate", () => seedDatabase(this));
+      this.on("populate", () =>
+        import("./seed").then((m) => m.seedDatabase(this)),
+      );
     }
   }
 }

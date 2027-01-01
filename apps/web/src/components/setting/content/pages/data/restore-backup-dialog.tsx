@@ -35,7 +35,6 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import {
-  applyBackupDocument,
   backupTableCounts,
   parseBackupDocument,
   readWorkspaceCounts,
@@ -311,7 +310,10 @@ export function RestoreBackupDialog({
     if (!document || restoring) return;
     setRestoring(true);
     try {
-      await applyBackupDocument(db, document);
+      const { restoreBackupAsLocalChanges } = await import(
+        "@/lib/backup/restore-propagate"
+      );
+      await restoreBackupAsLocalChanges(db, document);
       useBackupStatusStore.getState().recordBackup();
       toast.success(t("data.restore.restored"));
       globalThis.window.location.reload();

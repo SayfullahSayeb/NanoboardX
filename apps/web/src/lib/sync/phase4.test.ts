@@ -645,6 +645,16 @@ describe("Phase 4: QR generator, ECDH pairing, recovery passphrase, attachments,
       const resB0 = await engineB.syncOnce({ nowMs: t0 + 1000 });
       await engineC.syncOnce({ nowMs: t0 + 2000 });
 
+      // Revoke + key rotation only applies when the workspace is protected
+      // with an encryption password (simple mode keeps the key in Drive).
+      const { enableEncryptionPassword } = await import("./account-key");
+      await enableEncryptionPassword(
+        dbA,
+        server.createClient(ACCOUNT_A),
+        (await engineA.getFolders()).rootId,
+        "correct horse battery staple",
+      );
+
       // Device A revokes Lost Phone B -> rotates keyVersion 1 -> 2
       const rev = await engineA.revokeDevice(resB0.deviceId, t0 + 5000);
       expect(rev.newKeyVersion).toBe(2);
