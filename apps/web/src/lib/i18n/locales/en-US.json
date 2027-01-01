@@ -1219,6 +1219,11 @@
       "title": "Data"
     },
     "dialogTitle": "Settings",
+    "legal": {
+      "label": "Legal",
+      "privacy": "Privacy Policy",
+      "terms": "Terms of Service"
+    },
     "install": {
       "browserDescription": "Use your browser's install option to add NanoboardX to your device.",
       "browserMenuToast": "Use your browser menu to install NanoboardX",

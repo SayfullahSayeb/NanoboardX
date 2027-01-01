@@ -1219,6 +1219,11 @@
       "title": "Données"
     },
     "dialogTitle": "Paramètres",
+    "legal": {
+      "label": "Informations légales",
+      "privacy": "Politique de confidentialité",
+      "terms": "Conditions d’utilisation"
+    },
     "install": {
       "browserDescription": "Utilisez l'option d'installation de votre navigateur pour ajouter NanoboardX à votre appareil.",
       "browserMenuToast": "Utilisez le menu de votre navigateur pour installer NanoboardX",
