@@ -6,11 +6,29 @@ export interface EncryptedSyncEnvelope {
   ct: string;
 }
 
+export type NbxFileFormat =
+  | "nanoboard-x-workspace"
+  | "nanoboard-x-device"
+  | "nanoboard-x-sync-batch"
+  | "nanoboard-x-snapshot"
+  | "nanoboard-x-attachment";
+
+export interface NbxEncryptedEnvelope {
+  format: NbxFileFormat;
+  version: 1;
+  keyVersion: number;
+  encryption: {
+    algorithm: "AES-256-GCM";
+    iv: string;
+  };
+  ciphertext: string;
+}
+
 const KEY_BYTES = 32;
 const IV_BYTES = 12;
+const ATTACHMENT_KEY_INFO = "nbx-attachment-id";
 // Phase 1 stores a device-local test key so encrypted Drive round-trips can be
-// verified before Phase 2 introduces non-extractable IndexedDB keys, QR pairing,
-// and recovery passphrases.
+// verified independently of the Phase 3 workspace sync key.
 const LOCAL_TEST_KEY_STORAGE = "nbx.sync.phase1.localTestKey";
 
 const encoder = new TextEncoder();
@@ -34,6 +52,28 @@ export function base64ToBytes(base64: string): Uint8Array<ArrayBuffer> {
   return bytes;
 }
 
+export function bytesToBase64Url(bytes: Uint8Array): string {
+  return bytesToBase64(bytes)
+    .replace(/\+/g, "-")
+    .replace(/\//g, "_")
+    .replace(/=+$/g, "");
+}
+
+export function base64UrlToBytes(base64url: string): Uint8Array<ArrayBuffer> {
+  const normalized = base64url.replace(/-/g, "+").replace(/_/g, "/");
+  const pad = normalized.length % 4;
+  const padded = pad === 0 ? normalized : normalized + "=".repeat(4 - pad);
+  return base64ToBytes(padded);
+}
+
+export function bytesToHex(bytes: Uint8Array): string {
+  let hex = "";
+  for (let i = 0; i < bytes.length; i += 1) {
+    hex += bytes[i].toString(16).padStart(2, "0");
+  }
+  return hex;
+}
+
 function toBufferSource(bytes: Uint8Array): Uint8Array<ArrayBuffer> {
   return new Uint8Array(bytes);
 }
@@ -55,6 +95,66 @@ export async function importWorkspaceKey(
     false,
     ["encrypt", "decrypt"],
   );
+}
+
+/**
+ * Derives the workspace-scoped attachment HMAC key (K_att) via HKDF-SHA256.
+ * Per design Section 2, K_att is derived once from the initial WorkspaceKey
+ * and carried forward across key rotations so attachment HMAC names stay stable.
+ */
+export async function deriveAttachmentKey(
+  workspaceKeyRaw: Uint8Array,
+): Promise<{ key: CryptoKey; raw: Uint8Array<ArrayBuffer> }> {
+  if (workspaceKeyRaw.length !== KEY_BYTES) {
+    throw new Error(`Workspace key must be ${KEY_BYTES} bytes`);
+  }
+  const hkdfBase = await crypto.subtle.importKey(
+    "raw",
+    toBufferSource(workspaceKeyRaw),
+    "HKDF",
+    false,
+    ["deriveBits"],
+  );
+  const bits = await crypto.subtle.deriveBits(
+    {
+      name: "HKDF",
+      hash: "SHA-256",
+      salt: new Uint8Array(32),
+      info: toBufferSource(encoder.encode(ATTACHMENT_KEY_INFO)),
+    },
+    hkdfBase,
+    256,
+  );
+  const raw = new Uint8Array(bits);
+  const key = await importAttachmentHmacKey(raw);
+  return { key, raw };
+}
+
+export async function importAttachmentHmacKey(
+  rawBytes: Uint8Array,
+): Promise<CryptoKey> {
+  if (rawBytes.length !== KEY_BYTES) {
+    throw new Error(`Attachment HMAC key must be ${KEY_BYTES} bytes`);
+  }
+  return crypto.subtle.importKey(
+    "raw",
+    toBufferSource(rawBytes),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign", "verify"],
+  );
+}
+
+export async function computeAttachmentHmacId(
+  attachmentKey: CryptoKey,
+  plaintext: Uint8Array,
+): Promise<string> {
+  const sig = await crypto.subtle.sign(
+    "HMAC",
+    attachmentKey,
+    toBufferSource(plaintext),
+  );
+  return bytesToHex(new Uint8Array(sig));
 }
 
 export async function getOrCreateLocalTestKey(): Promise<CryptoKey> {
@@ -155,4 +255,95 @@ export async function decryptJson<T>(
   const envelope = JSON.parse(decoder.decode(bytes)) as EncryptedSyncEnvelope;
   const plaintext = await decryptBytes(envelope, key, expectedAad);
   return JSON.parse(decoder.decode(plaintext)) as T;
+}
+
+function canonicalNbxAad(
+  format: NbxFileFormat,
+  version: 1,
+  keyVersion: number,
+): Uint8Array<ArrayBuffer> {
+  return toBufferSource(
+    encoder.encode(JSON.stringify({ format, version, keyVersion })),
+  );
+}
+
+/**
+ * Encrypts a JSON payload into the design-spec .nbx envelope format, binding
+ * the plaintext header (format, version, keyVersion) as AES-256-GCM AAD so
+ * header tampering fails authentication.
+ */
+export async function encryptNbxJson(
+  format: NbxFileFormat,
+  keyVersion: number,
+  payload: unknown,
+  key: CryptoKey,
+): Promise<Uint8Array> {
+  const iv = crypto.getRandomValues(new Uint8Array(IV_BYTES));
+  const aad = canonicalNbxAad(format, 1, keyVersion);
+  const plaintext = toBufferSource(encoder.encode(JSON.stringify(payload)));
+  const ciphertext = new Uint8Array(
+    await crypto.subtle.encrypt(
+      { name: "AES-GCM", iv, additionalData: aad },
+      key,
+      plaintext,
+    ),
+  );
+  const envelope: NbxEncryptedEnvelope = {
+    format,
+    version: 1,
+    keyVersion,
+    encryption: {
+      algorithm: "AES-256-GCM",
+      iv: bytesToBase64(iv),
+    },
+    ciphertext: bytesToBase64(ciphertext),
+  };
+  return encoder.encode(JSON.stringify(envelope));
+}
+
+export async function decryptNbxJson<T>(
+  bytes: Uint8Array,
+  expectedFormat: NbxFileFormat,
+  key: CryptoKey,
+): Promise<{ header: Pick<NbxEncryptedEnvelope, "format" | "version" | "keyVersion">; payload: T }> {
+  let envelope: NbxEncryptedEnvelope;
+  try {
+    envelope = JSON.parse(decoder.decode(bytes)) as NbxEncryptedEnvelope;
+  } catch {
+    throw new Error("Invalid .nbx file: not valid JSON");
+  }
+  if (
+    !envelope ||
+    envelope.format !== expectedFormat ||
+    envelope.version !== 1 ||
+    typeof envelope.keyVersion !== "number" ||
+    !Number.isInteger(envelope.keyVersion) ||
+    envelope.keyVersion < 1 ||
+    envelope.encryption?.algorithm !== "AES-256-GCM" ||
+    typeof envelope.encryption.iv !== "string" ||
+    typeof envelope.ciphertext !== "string"
+  ) {
+    throw new Error(`Invalid .nbx envelope for format "${expectedFormat}"`);
+  }
+
+  const iv = base64ToBytes(envelope.encryption.iv);
+  if (iv.length !== IV_BYTES) {
+    throw new Error("Invalid IV length in .nbx envelope");
+  }
+  const ciphertext = base64ToBytes(envelope.ciphertext);
+  const aad = canonicalNbxAad(envelope.format, 1, envelope.keyVersion);
+  const plaintext = await crypto.subtle.decrypt(
+    { name: "AES-GCM", iv, additionalData: aad },
+    key,
+    ciphertext,
+  );
+  const payload = JSON.parse(decoder.decode(plaintext)) as T;
+  return {
+    header: {
+      format: envelope.format,
+      version: envelope.version,
+      keyVersion: envelope.keyVersion,
+    },
+    payload,
+  };
 }

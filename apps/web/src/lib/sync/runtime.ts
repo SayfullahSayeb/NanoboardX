@@ -1,0 +1,401 @@
+import { db } from "@/lib/db/db";
+import { createGoogleDriveTransport } from "./drive-transport";
+import {
+  SyncEngine,
+  SyncEngineError,
+  type SyncCycleOptions,
+  type SyncCycleResult,
+} from "./engine";
+import { getAccessToken, SyncAuthError } from "./google-auth";
+
+export const SYNC_ENABLED_STORAGE_KEY = "nbx.sync.enabled";
+const LEADER_LOCK_NAME = "nanoboardx-sync-leader";
+const BROADCAST_CHANNEL_NAME = "nanoboardx-sync";
+
+const DEBOUNCE_MS = 2500;
+const POLL_INTERVAL_MS = 60_000;
+const BASE_BACKOFF_MS = 2000;
+const MAX_BACKOFF_MS = 5 * 60 * 1000;
+
+export type SyncRuntimePhase =
+  | "idle"
+  | "syncing"
+  | "error"
+  | "needs_key"
+  | "wrong_key"
+  | "account_mismatch"
+  | "needs_join_choice"
+  | "auth_required";
+
+export interface SyncRuntimeState {
+  enabled: boolean;
+  phase: SyncRuntimePhase;
+  lastSyncedAt: number | null;
+  lastError: string | null;
+  accountMismatch?: {
+    expectedPermissionId?: string;
+    actualPermissionId?: string;
+    email?: string | null;
+  };
+  isLeader: boolean;
+}
+
+type RuntimeListener = (state: SyncRuntimeState) => void;
+
+const listeners = new Set<RuntimeListener>();
+
+let state: SyncRuntimeState = {
+  enabled: readEnabledFlag(),
+  phase: "idle",
+  lastSyncedAt: null,
+  lastError: null,
+  isLeader: false,
+};
+
+let engine: SyncEngine | null = null;
+let started = false;
+let startPromise: Promise<void> | null = null;
+let inFlightSync: Promise<SyncCycleResult | null> | null = null;
+let debounceTimer: ReturnType<typeof setTimeout> | null = null;
+let backoffTimer: ReturnType<typeof setTimeout> | null = null;
+let pollTimer: ReturnType<typeof setInterval> | null = null;
+let consecutiveErrors = 0;
+let channel: BroadcastChannel | null = null;
+let releaseLeaderLock: (() => void) | null = null;
+
+function readEnabledFlag(): boolean {
+  try {
+    return window.localStorage.getItem(SYNC_ENABLED_STORAGE_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+function writeEnabledFlag(enabled: boolean): void {
+  try {
+    if (enabled) {
+      window.localStorage.setItem(SYNC_ENABLED_STORAGE_KEY, "1");
+    } else {
+      window.localStorage.removeItem(SYNC_ENABLED_STORAGE_KEY);
+    }
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+function setState(patch: Partial<SyncRuntimeState>): void {
+  state = { ...state, ...patch };
+  for (const listener of listeners) {
+    try {
+      listener(state);
+    } catch {
+      // Ignore subscriber errors
+    }
+  }
+  try {
+    channel?.postMessage({ type: "state", state });
+  } catch {
+    // Ignore channel errors
+  }
+}
+
+export function getSyncRuntimeState(): SyncRuntimeState {
+  return state;
+}
+
+export function subscribeSyncRuntime(listener: RuntimeListener): () => void {
+  listeners.add(listener);
+  listener(state);
+  return () => {
+    listeners.delete(listener);
+  };
+}
+
+function getOrCreateEngine(): SyncEngine {
+  if (!engine) {
+    const transport = createGoogleDriveTransport(getAccessToken);
+    engine = new SyncEngine(db, transport);
+  }
+  return engine;
+}
+
+function clearTimers(): void {
+  if (debounceTimer) {
+    clearTimeout(debounceTimer);
+    debounceTimer = null;
+  }
+  if (backoffTimer) {
+    clearTimeout(backoffTimer);
+    backoffTimer = null;
+  }
+}
+
+function scheduleDebouncedSync(): void {
+  if (!state.enabled) return;
+  if (debounceTimer) clearTimeout(debounceTimer);
+  debounceTimer = setTimeout(() => {
+    debounceTimer = null;
+    void triggerSyncNow();
+  }, DEBOUNCE_MS);
+}
+
+function scheduleBackoff(): void {
+  if (!state.enabled) return;
+  const exp = Math.min(
+    MAX_BACKOFF_MS,
+    BASE_BACKOFF_MS * 2 ** Math.min(consecutiveErrors, 8),
+  );
+  const jitter = Math.random() * 500;
+  if (backoffTimer) clearTimeout(backoffTimer);
+  backoffTimer = setTimeout(() => {
+    backoffTimer = null;
+    void triggerSyncNow();
+  }, exp + jitter);
+}
+
+async function runSyncCycleInternal(
+  options?: SyncCycleOptions,
+): Promise<SyncCycleResult | null> {
+  if (!state.enabled && !options?.joinMode) return null;
+  if (typeof navigator !== "undefined" && navigator.onLine === false) {
+    return null;
+  }
+
+  setState({ phase: "syncing", lastError: null, accountMismatch: undefined });
+
+  try {
+    const result = await getOrCreateEngine().syncOnce(options);
+    consecutiveErrors = 0;
+    setState({
+      phase: "idle",
+      lastSyncedAt: Date.now(),
+      lastError: null,
+      accountMismatch: undefined,
+    });
+    return result;
+  } catch (err) {
+    if (err instanceof SyncEngineError) {
+      if (err.code === "needs_key") {
+        setState({ phase: "needs_key", lastError: err.message });
+        return null;
+      }
+      if (err.code === "wrong_key") {
+        setState({ phase: "wrong_key", lastError: err.message });
+        return null;
+      }
+      if (err.code === "account_mismatch") {
+        setState({
+          phase: "account_mismatch",
+          lastError: err.message,
+          accountMismatch: err.details as SyncRuntimeState["accountMismatch"],
+        });
+        return null;
+      }
+      if (err.code === "needs_join_choice") {
+        setState({ phase: "needs_join_choice", lastError: err.message });
+        return null;
+      }
+    }
+
+    if (
+      err instanceof SyncAuthError &&
+      (err.code === "no_session" ||
+        err.code === "invalid_grant" ||
+        err.code === "invalid_cookie" ||
+        err.code === "not_configured")
+    ) {
+      setState({ phase: "auth_required", lastError: err.message });
+      return null;
+    }
+
+    consecutiveErrors += 1;
+    const message = err instanceof Error ? err.message : String(err);
+    setState({ phase: "error", lastError: message });
+    scheduleBackoff();
+    return null;
+  }
+}
+
+export async function triggerSyncNow(
+  options?: SyncCycleOptions,
+): Promise<SyncCycleResult | null> {
+  if (inFlightSync) {
+    return inFlightSync;
+  }
+
+  // If another tab holds the leader lock, ask it to sync unless caller passed explicit joinMode
+  if (!state.isLeader && channel && !options?.joinMode) {
+    channel.postMessage({ type: "request_sync" });
+    return null;
+  }
+
+  clearTimers();
+  inFlightSync = runSyncCycleInternal(options).finally(() => {
+    inFlightSync = null;
+  });
+  return inFlightSync;
+}
+
+function acquireLeaderLock(): Promise<boolean> {
+  if (
+    typeof navigator === "undefined" ||
+    !navigator.locks ||
+    typeof navigator.locks.request !== "function"
+  ) {
+    setState({ isLeader: true });
+    return Promise.resolve(true);
+  }
+
+  return new Promise<boolean>((resolve) => {
+    void navigator.locks.request(
+      LEADER_LOCK_NAME,
+      { ifAvailable: true },
+      (lock) => {
+        if (!lock) {
+          setState({ isLeader: false });
+          resolve(false);
+          return;
+        }
+        setState({ isLeader: true });
+        resolve(true);
+        return new Promise<void>((release) => {
+          releaseLeaderLock = release;
+        });
+      },
+    );
+  });
+}
+
+const onLocalOutbox = () => {
+  if (state.enabled) {
+    scheduleDebouncedSync();
+  }
+};
+
+const onOnline = () => {
+  if (state.enabled) {
+    consecutiveErrors = 0;
+    void triggerSyncNow();
+  }
+};
+
+const onFocusOrVisible = () => {
+  if (
+    state.enabled &&
+    (typeof document === "undefined" ||
+      document.visibilityState === "visible")
+  ) {
+    void triggerSyncNow();
+  }
+};
+
+export function startSyncRuntime(): Promise<void> {
+  if (startPromise) return startPromise;
+  started = true;
+  startPromise = startSyncRuntimeInternal();
+  return startPromise;
+}
+
+async function startSyncRuntimeInternal(): Promise<void> {
+
+  const lastSyncedRow = await db.syncMeta.get("lastSyncedAt").catch(() => null);
+  const lastSyncedAt =
+    typeof lastSyncedRow?.value === "number" ? lastSyncedRow.value : null;
+  const enabled = readEnabledFlag();
+  setState({ enabled, lastSyncedAt });
+
+  if (typeof BroadcastChannel !== "undefined") {
+    channel = new BroadcastChannel(BROADCAST_CHANNEL_NAME);
+    channel.onmessage = (event: MessageEvent) => {
+      const msg = event.data as
+        | { type: "request_sync" }
+        | { type: "state"; state: SyncRuntimeState }
+        | undefined;
+      if (!msg) return;
+      if (msg.type === "request_sync" && state.isLeader && state.enabled) {
+        void triggerSyncNow();
+      } else if (msg.type === "state" && !state.isLeader) {
+        state = { ...msg.state, isLeader: false };
+        for (const listener of listeners) {
+          try {
+            listener(state);
+          } catch {
+            // Ignore
+          }
+        }
+      }
+    };
+  }
+
+  await acquireLeaderLock();
+
+  if (typeof window !== "undefined") {
+    window.addEventListener("nbx:outbox", onLocalOutbox);
+  }
+
+  if (typeof window !== "undefined") {
+    window.addEventListener("online", onOnline);
+    window.addEventListener("focus", onFocusOrVisible);
+  }
+  if (typeof document !== "undefined") {
+    document.addEventListener("visibilitychange", onFocusOrVisible);
+  }
+
+  pollTimer = setInterval(() => {
+    if (
+      state.enabled &&
+      state.isLeader &&
+      (typeof document === "undefined" ||
+        document.visibilityState === "visible")
+    ) {
+      void triggerSyncNow();
+    }
+  }, POLL_INTERVAL_MS);
+
+  if (enabled) {
+    void triggerSyncNow();
+  }
+}
+
+export async function setSyncEnabled(
+  enabled: boolean,
+  options?: SyncCycleOptions,
+): Promise<SyncCycleResult | null> {
+  writeEnabledFlag(enabled);
+  await db.syncMeta.put({ key: "syncEnabled", value: enabled });
+  setState({ enabled, lastError: null });
+
+  if (!enabled) {
+    clearTimers();
+    setState({ phase: "idle" });
+    return null;
+  }
+
+  await startSyncRuntime();
+  return triggerSyncNow(options);
+}
+
+export function stopSyncRuntime(): void {
+  if (!started) return;
+  started = false;
+  startPromise = null;
+  clearTimers();
+  if (pollTimer) {
+    clearInterval(pollTimer);
+    pollTimer = null;
+  }
+  if (typeof window !== "undefined") {
+    window.removeEventListener("nbx:outbox", onLocalOutbox);
+  }
+  if (typeof window !== "undefined") {
+    window.removeEventListener("online", onOnline);
+    window.removeEventListener("focus", onFocusOrVisible);
+  }
+  if (typeof document !== "undefined") {
+    document.removeEventListener("visibilitychange", onFocusOrVisible);
+  }
+  releaseLeaderLock?.();
+  releaseLeaderLock = null;
+  channel?.close();
+  channel = null;
+}

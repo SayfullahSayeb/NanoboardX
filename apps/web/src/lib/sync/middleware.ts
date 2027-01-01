@@ -17,7 +17,7 @@ import {
   type SyncTombstoneRecord,
   type SyncedTableName,
 } from "@/lib/db/schema";
-import { type HlcState, formatHlc, tickHlc } from "./hlc";
+import { type HlcState, formatHlc, tickHlc } from "./hlc-core";
 
 export type SyncWriteOrigin = "local" | "remote" | "seed" | "restore";
 
@@ -39,6 +39,7 @@ interface OriginTracker {
 }
 
 const originTrackers = new WeakMap<NanoboardXDB, OriginTracker>();
+
 
 function trackerFor(db: NanoboardXDB): OriginTracker {
   let tracker = originTrackers.get(db);
@@ -648,6 +649,7 @@ export function installSyncMiddleware(db: NanoboardXDB): void {
                     deletedAt: now,
                     deletedHlc: hlc,
                     deviceId: meta.deviceId,
+                    snapshot: sanitizeFieldsForOutbox(syncedTable, prev),
                   });
                 }
               } else {
@@ -696,6 +698,7 @@ export function installSyncMiddleware(db: NanoboardXDB): void {
                       deletedAt: now,
                       deletedHlc: hlc,
                       deviceId: meta.deviceId,
+                      snapshot: sanitizeFieldsForOutbox(syncedTable, prev),
                     });
                   }
                 }
@@ -735,6 +738,10 @@ export function installSyncMiddleware(db: NanoboardXDB): void {
                   trans: req.trans,
                   values: metaUpdates,
                 });
+              }
+
+              if (outboxOps.length > 0 && typeof window !== "undefined") {
+                queueMicrotask(() => window.dispatchEvent(new Event("nbx:outbox")));
               }
 
               return response;

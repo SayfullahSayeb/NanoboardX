@@ -1,5 +1,5 @@
 import Dexie, { type Table } from "dexie";
-import { type HlcState, formatHlc, tickHlc } from "@/lib/sync/hlc";
+import { type HlcState, formatHlc, tickHlc } from "@/lib/sync/hlc-core";
 import {
   generateDeviceId,
   installSyncMiddleware,
@@ -260,3 +260,5 @@ export class NanoboardXDB extends Dexie {
 }
 
 export const db = new NanoboardXDB();
+
+export { generateDeviceId, runWithSyncOrigin } from "@/lib/sync/middleware";

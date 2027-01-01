@@ -1,22 +1,13 @@
-/**
- * Hybrid Logical Clock (HLC) for deterministic cross-device event ordering.
- *
- * Canonical string form: `<wallMs>:<counterHex>:<deviceId>`, e.g.
- * `1798804800000:0001:dev_a9k2`.
- *
- * `wallMs` is zero-padded to 13 digits (valid through year 2286) and
- * `counterHex` is zero-padded to 4 lowercase hex digits (0000..ffff, 65,536
- * logical ticks per millisecond), so lexicographical comparison matches
- * chronological HLC order.
- */
+import {
+  advanceHlcCounter,
+  formatHlc,
+  HLC_MAX_COUNTER,
+  tickHlc,
+  type HlcState,
+} from "./hlc-core";
 
-export interface HlcState {
-  wallMs: number;
-  counter: number;
-  deviceId: string;
-}
+export { formatHlc, HLC_MAX_COUNTER, tickHlc, type HlcState };
 
-export const HLC_MAX_COUNTER = 0xffff;
 export const DEFAULT_MAX_DRIFT_MS = 60_000;
 
 export class HlcClockDriftError extends Error {
@@ -33,14 +24,6 @@ export class HlcClockDriftError extends Error {
     this.localNowMs = localNowMs;
     this.maxDriftMs = maxDriftMs;
   }
-}
-
-export function formatHlc(state: HlcState): string {
-  const wall = String(Math.max(0, Math.trunc(state.wallMs))).padStart(13, "0");
-  const counter = (state.counter & HLC_MAX_COUNTER)
-    .toString(16)
-    .padStart(4, "0");
-  return `${wall}:${counter}:${state.deviceId}`;
 }
 
 export function parseHlc(hlc: string): HlcState {
@@ -77,37 +60,6 @@ export function compareHlc(a: string, b: string): number {
   return 0;
 }
 
-function advanceCounter(wallMs: number, counter: number, deviceId: string): HlcState {
-  if (counter < HLC_MAX_COUNTER) {
-    return { wallMs, counter: counter + 1, deviceId };
-  }
-  return { wallMs: wallMs + 1, counter: 0, deviceId };
-}
-
-/**
- * Generates the next local HLC state. Guaranteed strictly monotonic even when
- * the system clock stands still or jumps backwards.
- */
-export function tickHlc(
-  prev: HlcState | null,
-  deviceId: string,
-  nowMs: number = Date.now(),
-): HlcState {
-  const safeNow = Math.max(0, Math.trunc(nowMs));
-  if (!prev) {
-    return { wallMs: safeNow, counter: 0, deviceId };
-  }
-  if (safeNow > prev.wallMs) {
-    return { wallMs: safeNow, counter: 0, deviceId };
-  }
-  return advanceCounter(prev.wallMs, prev.counter, deviceId);
-}
-
-/**
- * Merges a remote HLC timestamp into the local clock so the returned state is
- * strictly greater than both `local` and `remote`. Rejects remote timestamps
- * that exceed `nowMs + maxDriftMs`.
- */
 export function receiveHlc(
   local: HlcState | null,
   remote: string | HlcState,
@@ -130,17 +82,17 @@ export function receiveHlc(
   const nextWall = Math.max(safeNow, localWall, remoteWall);
 
   if (nextWall === localWall && nextWall === remoteWall) {
-    return advanceCounter(
+    return advanceHlcCounter(
       nextWall,
       Math.max(localCounter, remoteCounter),
       deviceId,
     );
   }
   if (nextWall === localWall) {
-    return advanceCounter(nextWall, localCounter, deviceId);
+    return advanceHlcCounter(nextWall, localCounter, deviceId);
   }
   if (nextWall === remoteWall) {
-    return advanceCounter(nextWall, remoteCounter, deviceId);
+    return advanceHlcCounter(nextWall, remoteCounter, deviceId);
   }
   return { wallMs: nextWall, counter: 0, deviceId };
 }

@@ -116,6 +116,9 @@ function renderApp() {
         </I18nProvider>
       </StrictMode>,
     );
+    if (localStorage.getItem("nbx.sync.enabled") === "1") {
+      setTimeout(() => void import("@/lib/sync/runtime").then((m) => m.startSyncRuntime()), 400);
+    }
   }
 }
 

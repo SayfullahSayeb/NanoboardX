@@ -364,6 +364,8 @@ export interface SyncUploadRecord {
 export interface SyncRemoteCursorRecord {
   deviceId: string;
   lastSeq: number;
+  /** Out-of-order batch sequence numbers already applied beyond lastSeq. */
+  seenSeqs?: number[];
   updatedAt: number;
 }
 
@@ -379,6 +381,10 @@ export interface SyncTombstoneRecord {
   deletedAt: number;
   deletedHlc: string;
   deviceId: string;
+  /** Sanitized last-known row snapshot for lossless delete-vs-patch resurrection. */
+  snapshot?: Record<string, unknown>;
+  /** For label-name deduplication: canonical label ID this duplicate was merged into. */
+  mergedIntoId?: string;
 }
 
 export interface SyncAttachmentRecord {
