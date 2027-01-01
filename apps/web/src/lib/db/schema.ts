@@ -42,7 +42,7 @@ export function startDate(value: string): StartDateString {
   return value as StartDateString;
 }
 
-export interface Project {
+export interface Project extends SyncMetadata {
   id: string;
   name: string;
   slug: string;
@@ -56,7 +56,7 @@ export interface Project {
   updatedAt: number;
 }
 
-export interface Column {
+export interface Column extends SyncMetadata {
   id: string;
   projectId: string;
   name: string;
@@ -68,7 +68,7 @@ export interface Column {
   updatedAt: number;
 }
 
-export interface Task {
+export interface Task extends SyncMetadata {
   id: string;
   projectId: string;
   columnId: string;
@@ -95,7 +95,7 @@ export interface Task {
   updatedAt: number;
 }
 
-export interface Label {
+export interface Label extends SyncMetadata {
   id: string;
   /** Palette scope: labels belong to exactly one project. */
   projectId: string;
@@ -106,13 +106,13 @@ export interface Label {
   updatedAt: number;
 }
 
-export interface TaskLabel {
+export interface TaskLabel extends SyncMetadata {
   /** Assignment join; the compound key makes re-attach a store-level no-op. */
   taskId: string;
   labelId: string;
 }
 
-export interface TaskResource {
+export interface TaskResource extends SyncMetadata {
   id: string;
   taskId: string;
   /**
@@ -166,7 +166,7 @@ export const STICKY_COLORS = [
 
 export type StickyColorKey = (typeof STICKY_COLORS)[number];
 
-export interface Sticky {
+export interface Sticky extends SyncMetadata {
   id: string;
   contentHtml: string;
   backgroundColor: StickyColorKey;
@@ -181,7 +181,7 @@ export interface Sticky {
  * can never leave elements referencing files that didn't persist (which is why
  * none of the reference app's split-file-store machinery applies here).
  */
-export interface Whiteboard {
+export interface Whiteboard extends SyncMetadata {
   id: string;
   projectId: string;
   /** Non-deleted elements only; deleted ones are stripped before persisting. */
@@ -222,7 +222,7 @@ export type PageLogo =
  * from `PageContent` and `PageAsset` so list views and breadcrumb switchers
  * never structured-clone document ASTs or image blobs.
  */
-export interface Page {
+export interface Page extends SyncMetadata {
   id: string;
   projectId: string;
   /** Empty string for untitled pages; UI renders a localized "Untitled" fallback. */
@@ -240,7 +240,7 @@ export interface Page {
  * Document payload for a Page, keyed 1-to-1 by `pageId`. Loaded only for the
  * mounted editor and scanned by `projectId` only when list search is active.
  */
-export interface PageContent {
+export interface PageContent extends SyncMetadata {
   /** Primary key; 1-to-1 with Page.id. */
   pageId: string;
   projectId: string;
@@ -254,7 +254,7 @@ export interface PageContent {
  * Binary image asset owned by a Page. Stored as a raw Blob and referenced by
  * `assetId` inside `PageContent.contentJson` rather than inlined as base64.
  */
-export interface PageAsset {
+export interface PageAsset extends SyncMetadata {
   id: string;
   pageId: string;
   projectId: string;
@@ -263,4 +263,141 @@ export interface PageAsset {
   size: number;
   blob: Blob;
   createdAt: number;
+}
+
+/**
+ * Optional per-record sync metadata stored as unindexed properties on the 11
+ * synced tables so v9 compound indexes remain untouched. Stripped on manual
+ * backup export so .nbx files stay portable.
+ */
+export interface SyncMetadata {
+  _hlc?: string;
+  _rev?: number;
+  _fieldHlc?: Record<string, string>;
+}
+
+export const SYNCED_TABLES = [
+  "projects",
+  "columns",
+  "tasks",
+  "labels",
+  "taskLabels",
+  "taskResources",
+  "stickies",
+  "whiteboards",
+  "pages",
+  "pageContents",
+  "pageAssets",
+] as const;
+
+export type SyncedTableName = (typeof SYNCED_TABLES)[number];
+
+export const SYNC_INTERNAL_TABLES = [
+  "syncMeta",
+  "syncDevices",
+  "syncOutbox",
+  "syncUploads",
+  "syncRemoteCursors",
+  "syncAppliedOps",
+  "syncTombstones",
+  "syncAttachments",
+  "syncConflicts",
+] as const;
+
+export type SyncInternalTableName = (typeof SYNC_INTERNAL_TABLES)[number];
+
+/** Returns a shallow copy of `row` without internal sync metadata fields. */
+export function stripSyncMetadata<T extends object>(row: T): T {
+  if (!("_hlc" in row) && !("_rev" in row) && !("_fieldHlc" in row)) {
+    return row;
+  }
+  const copy = { ...(row as Record<string, unknown>) };
+  delete copy._hlc;
+  delete copy._rev;
+  delete copy._fieldHlc;
+  return copy as T;
+}
+
+export interface SyncMetaRecord {
+  key: string;
+  value: unknown;
+}
+
+export interface SyncDeviceRecord {
+  deviceId: string;
+  name?: string;
+  status: "active" | "revoked";
+  lastSeenAt: number;
+  ackVector?: Record<string, number>;
+}
+
+export type SyncOutboxOpType = "put" | "patch" | "delete" | "restore";
+export type SyncOutboxStatus = "pending" | "uploading" | "sent" | "failed";
+
+export interface SyncOutboxEntry {
+  id?: number;
+  opId: string;
+  deviceId: string;
+  seq: number;
+  opIndex: number;
+  hlc: string;
+  schemaVersion: 10;
+  table: SyncedTableName | "*";
+  entityId: string;
+  opType: SyncOutboxOpType;
+  baseRev: number;
+  fields?: Record<string, unknown>;
+  unsetFields?: string[];
+  status: SyncOutboxStatus;
+  createdAt: number;
+  driveFileId?: string;
+}
+
+export interface SyncUploadRecord {
+  uploadKey: string;
+  driveFileId: string;
+  status: "pending" | "uploading" | "done" | "failed";
+  createdAt: number;
+  updatedAt: number;
+}
+
+export interface SyncRemoteCursorRecord {
+  deviceId: string;
+  lastSeq: number;
+  updatedAt: number;
+}
+
+export interface SyncAppliedOpRecord {
+  opId: string;
+  deviceId: string;
+  appliedAt: number;
+}
+
+export interface SyncTombstoneRecord {
+  table: SyncedTableName;
+  entityId: string;
+  deletedAt: number;
+  deletedHlc: string;
+  deviceId: string;
+}
+
+export interface SyncAttachmentRecord {
+  attachmentId: string;
+  status: "pending" | "uploaded" | "downloaded" | "failed";
+  refCount: number;
+  size: number;
+  mimeType: string;
+  updatedAt: number;
+}
+
+export interface SyncConflictRecord {
+  id: string;
+  table: SyncedTableName;
+  entityId: string;
+  status: "open" | "resolved";
+  kind: string;
+  localValue?: unknown;
+  remoteValue?: unknown;
+  createdAt: number;
+  resolvedAt?: number;
 }

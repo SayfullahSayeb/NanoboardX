@@ -1,6 +1,7 @@
 import Dexie from "dexie";
 import { describe, expect, it } from "vitest";
 import { NanoboardXDB } from "./db";
+import { stripSyncMetadata } from "./schema";
 import {
   createTestDb,
   makeTask,
@@ -67,7 +68,9 @@ describe("NanoboardXDB on fake-indexeddb", () => {
     expect(task?.dueDate).toBe("2026-01-31");
 
     // The join table is keyed on the [taskId, labelId] compound primary key.
-    expect(await db.taskLabels.get(["task-1", "label-bug"])).toEqual({
+    expect(
+      stripSyncMetadata((await db.taskLabels.get(["task-1", "label-bug"]))!),
+    ).toEqual({
       taskId: "task-1",
       labelId: "label-bug",
     });
@@ -179,7 +182,7 @@ describe("NanoboardXDB on fake-indexeddb", () => {
 
     const upgradedDb = new NanoboardXDB(dbName);
     await upgradedDb.open();
-    expect(upgradedDb.verno).toBe(9);
+    expect(upgradedDb.verno).toBe(10);
     const parent = await upgradedDb.tasks.get("legacy-parent");
     expect(parent?.parentId).toBeUndefined();
     expect("parentId" in parent!).toBe(false);

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { getPageMeta } from "./page-loader";
+import { stripSyncMetadata } from "./schema";
 import {
   buildTestContents,
   createTestDb,
@@ -16,7 +17,7 @@ describe("getPageMeta", () => {
     await seedTestDb(db, contents);
 
     const loaded = await getPageMeta(db, "page-meta-1");
-    expect(loaded).toEqual(page);
+    expect(stripSyncMetadata(loaded!)).toEqual(page);
 
     await db.close();
   });

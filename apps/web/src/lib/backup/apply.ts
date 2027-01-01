@@ -1,4 +1,10 @@
+import { createId } from "@paralleldrive/cuid2";
 import { dataUrlToBlob } from "@/lib/data-url";
+import { type HlcState, formatHlc, tickHlc } from "@/lib/sync/hlc";
+import {
+  generateDeviceId,
+  runWithSyncOrigin,
+} from "@/lib/sync/middleware";
 import type { NanoboardXDB } from "@/lib/db/db";
 import { clearWhiteboardCache } from "@/lib/db/whiteboards";
 import {
@@ -193,22 +199,79 @@ export async function applyBackupDocument(
     },
   );
 
-  await db.transaction(
-    "rw",
-    BACKUP_TABLES.map((name) => db.table(name)),
-    async () => {
-      for (const name of BACKUP_TABLES) {
-        await db.table(name).clear();
-      }
-      for (const name of BACKUP_TABLES) {
-        if (name === "pageAssets") {
-          await db.pageAssets.bulkAdd(restoredPageAssets);
-        } else {
-          await db.table(name).bulkAdd(document.tables[name]);
+  await runWithSyncOrigin(db, "restore", async () => {
+    await db.transaction(
+      "rw",
+      [
+        ...BACKUP_TABLES.map((name) => db.table(name)),
+        db.syncMeta,
+        db.syncOutbox,
+        db.syncTombstones,
+      ],
+      async () => {
+        for (const name of BACKUP_TABLES) {
+          await db.table(name).clear();
         }
-      }
-    },
-  );
+        await db.syncOutbox.clear();
+        await db.syncTombstones.clear();
+
+        for (const name of BACKUP_TABLES) {
+          if (name === "pageAssets") {
+            await db.pageAssets.bulkAdd(restoredPageAssets);
+          } else {
+            await db.table(name).bulkAdd(document.tables[name]);
+          }
+        }
+
+        const now = Date.now();
+        const existingDevice = await db.syncMeta.get("deviceId");
+        const deviceId =
+          typeof existingDevice?.value === "string"
+            ? existingDevice.value
+            : generateDeviceId();
+        const prevEpochRow = await db.syncMeta.get("syncEpoch");
+        const nextEpoch =
+          (typeof prevEpochRow?.value === "number" ? prevEpochRow.value : 0) +
+          1;
+        const prevSeqRow = await db.syncMeta.get("localSeq");
+        const nextSeq =
+          (typeof prevSeqRow?.value === "number" ? prevSeqRow.value : 0) + 1;
+        const prevHlcRow = await db.syncMeta.get("hlcState");
+        const nextHlcState = tickHlc(
+          (prevHlcRow?.value as HlcState | undefined) ?? null,
+          deviceId,
+          now,
+        );
+
+        await db.syncMeta.bulkPut([
+          { key: "deviceId", value: deviceId },
+          { key: "hlcState", value: nextHlcState },
+          { key: "localSeq", value: nextSeq },
+          { key: "syncEpoch", value: nextEpoch },
+          { key: "isDemoUntouched", value: false },
+        ]);
+
+        await db.syncOutbox.add({
+          opId: createId(),
+          deviceId,
+          seq: nextSeq,
+          opIndex: 0,
+          hlc: formatHlc(nextHlcState),
+          schemaVersion: 10,
+          table: "*",
+          entityId: "*",
+          opType: "restore",
+          baseRev: 0,
+          fields: {
+            syncEpoch: nextEpoch,
+            counts: backupTableCounts(document),
+          },
+          status: "pending",
+          createdAt: now,
+        });
+      },
+    );
+  });
   // Drop stale per-database whiteboard identities and per-project browser
   // filter keys only after the replace-all transaction commits cleanly.
   clearWhiteboardCache(db);

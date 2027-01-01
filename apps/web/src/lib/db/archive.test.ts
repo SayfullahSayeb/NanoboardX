@@ -1,3 +1,4 @@
+import { stripSyncMetadata } from "./schema";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   archiveCompletedTasks,
@@ -92,9 +93,11 @@ describe("archive data layer", () => {
       expect(after?.updatedAt).toBe(now);
       // Everything except archivedAt/updatedAt is byte-identical; toEqual
       // ignores the absent-vs-undefined distinction for archivedAt.
-      expect({ ...after, archivedAt: undefined, updatedAt: TEST_NOW }).toEqual(
-        before,
-      );
+      expect({
+        ...stripSyncMetadata(after!),
+        archivedAt: undefined,
+        updatedAt: TEST_NOW,
+      }).toEqual(stripSyncMetadata(before!));
     });
 
     it("throws for a task in a non-final column and mutates nothing", async () => {
@@ -127,7 +130,10 @@ describe("archive data layer", () => {
       expect(restored?.archivedAt).toBeUndefined();
       expect(restored?.updatedAt).toBe(1_900_000_000_000);
       // Byte-identical to the pre-archive row apart from updatedAt.
-      expect({ ...restored, updatedAt: TEST_NOW }).toEqual(snapshot);
+      expect({
+        ...stripSyncMetadata(restored!),
+        updatedAt: TEST_NOW,
+      }).toEqual(stripSyncMetadata(snapshot!));
     });
 
     it("is a no-op for a task that is not archived", async () => {

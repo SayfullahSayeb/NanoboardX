@@ -16,5 +16,7 @@ export type PreviewVerdict = "publish" | "remove";
 export function decideWhiteboardPreview(
   payload: Pick<Whiteboard, "elements">,
 ): PreviewVerdict {
-  return payload.elements.length > 0 ? "publish" : "remove";
+  return payload.elements.some((element) => !element.isDeleted)
+    ? "publish"
+    : "remove";
 }

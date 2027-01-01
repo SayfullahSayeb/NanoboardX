@@ -1,6 +1,6 @@
 import { blobToDataUrl } from "@/lib/data-url";
 import type { NanoboardXDB } from "@/lib/db/db";
-import type { PageAsset } from "@/lib/db/schema";
+import { stripSyncMetadata, type PageAsset } from "@/lib/db/schema";
 import {
   BACKUP_FORMAT,
   BACKUP_FORMAT_VERSION,
@@ -32,9 +32,10 @@ async function readBackupTables(db: NanoboardXDB): Promise<BackupTables> {
           rawPageAssets = await db.pageAssets.toArray();
           tables.pageAssets = [];
         } else {
-          (tables as unknown as Record<string, unknown[]>)[name] = await db
-            .table(name)
-            .toArray();
+          const rows = (await db.table(name).toArray()) as object[];
+          (tables as unknown as Record<string, unknown[]>)[name] = rows.map(
+            (row) => stripSyncMetadata(row),
+          );
         }
       }
     },
@@ -43,7 +44,7 @@ async function readBackupTables(db: NanoboardXDB): Promise<BackupTables> {
   if (rawPageAssets.length > 0) {
     const serializedAssets: BackupPageAsset[] = [];
     for (const asset of rawPageAssets) {
-      const { blob, ...rest } = asset;
+      const { blob, ...rest } = stripSyncMetadata(asset);
       const dataUrl = await blobToDataUrl(blob, asset.mimeType);
       serializedAssets.push({ ...rest, dataUrl });
     }

@@ -19,6 +19,7 @@ import {
   readBackupEnvelope,
   sealBackupDocument,
 } from "./encrypt";
+import { stripSyncMetadata } from "../db/schema";
 import { serializeBackupDocument } from "./serialize";
 
 const PASSPHRASE = "correct horse battery staple";
@@ -57,18 +58,20 @@ async function normalizeAssets(assets: TestDbContents["pageAssets"]) {
 
 async function readAllTables(db: Parameters<typeof applyBackupDocument>[0]) {
   return {
-    projects: await db.projects.toArray(),
-    columns: await db.columns.toArray(),
-    tasks: await db.tasks.toArray(),
-    labels: await db.labels.toArray(),
-    taskLabels: await db.taskLabels.toArray(),
-    taskResources: await db.taskResources.toArray(),
-    stickies: await db.stickies.toArray(),
-    whiteboards: await db.whiteboards.toArray(),
+    projects: (await db.projects.toArray()).map(stripSyncMetadata),
+    columns: (await db.columns.toArray()).map(stripSyncMetadata),
+    tasks: (await db.tasks.toArray()).map(stripSyncMetadata),
+    labels: (await db.labels.toArray()).map(stripSyncMetadata),
+    taskLabels: (await db.taskLabels.toArray()).map(stripSyncMetadata),
+    taskResources: (await db.taskResources.toArray()).map(stripSyncMetadata),
+    stickies: (await db.stickies.toArray()).map(stripSyncMetadata),
+    whiteboards: (await db.whiteboards.toArray()).map(stripSyncMetadata),
     whiteboardPreviews: await db.whiteboardPreviews.toArray(),
-    pages: await db.pages.toArray(),
-    pageContents: await db.pageContents.toArray(),
-    pageAssets: await normalizeAssets(await db.pageAssets.toArray()),
+    pages: (await db.pages.toArray()).map(stripSyncMetadata),
+    pageContents: (await db.pageContents.toArray()).map(stripSyncMetadata),
+    pageAssets: await normalizeAssets(
+      (await db.pageAssets.toArray()).map(stripSyncMetadata),
+    ),
   };
 }
 

@@ -1328,7 +1328,7 @@
       "deleteTestFile": "Supprimer le fichier test",
       "deletingTestFile": "Suppression...",
       "testFileDeleted": "Fichier test supprimé de Google Drive.",
-      "localKeyNote": "La phase 1 utilise une clé de chiffrement locale stockée sur cet appareil. L'appairage QR multi-appareils et la phrase de récupération arriveront en phase 2.",
+      "localKeyNote": "Les modifications locales sont enregistrées sur cet appareil dans une file d'attente. La synchronisation multi-appareils automatique arrivera en phase 3, et l'appairage QR avec phrase de récupération arrivera en phase 4.",
       "callbackConnected": "Google Drive connecté.",
       "callbackErrors": {
         "not_configured": "La synchronisation Google Drive n'est pas encore configurée sur ce déploiement.",
@@ -1344,7 +1344,10 @@
         "forbidden_origin": "Cette adresse n'est pas autorisée pour la synchronisation Google Drive.",
         "network": "Erreur réseau lors de l'appel au service de synchronisation.",
         "generic": "Une erreur s'est produite : {{message}}"
-      }
+      },
+      "localTrackingTitle": "Suivi local des modifications",
+      "pendingChanges": "Modifications en attente : {{count}}",
+      "deviceIdLabel": "ID de l'appareil : {{id}}"
     }
   },
   "seo": {

@@ -6,6 +6,7 @@ import {
   parseBackupDocument,
 } from "./apply";
 import { boardFiltersStorageKey } from "../storage/project-storage";
+import { stripSyncMetadata } from "../db/schema";
 import { getWhiteboard, saveWhiteboardScene } from "../db/whiteboards";
 import { serializeBackupDocument } from "./serialize";
 import { assertValidBackupDocument } from "./validate";
@@ -96,18 +97,20 @@ async function normalizeAssets(assets: TestDbContents["pageAssets"]) {
 
 async function readAllTables(db: Parameters<typeof applyBackupDocument>[0]) {
   return {
-    projects: await db.projects.toArray(),
-    columns: await db.columns.toArray(),
-    tasks: await db.tasks.toArray(),
-    labels: await db.labels.toArray(),
-    taskLabels: await db.taskLabels.toArray(),
-    taskResources: await db.taskResources.toArray(),
-    stickies: await db.stickies.toArray(),
-    whiteboards: await db.whiteboards.toArray(),
+    projects: (await db.projects.toArray()).map(stripSyncMetadata),
+    columns: (await db.columns.toArray()).map(stripSyncMetadata),
+    tasks: (await db.tasks.toArray()).map(stripSyncMetadata),
+    labels: (await db.labels.toArray()).map(stripSyncMetadata),
+    taskLabels: (await db.taskLabels.toArray()).map(stripSyncMetadata),
+    taskResources: (await db.taskResources.toArray()).map(stripSyncMetadata),
+    stickies: (await db.stickies.toArray()).map(stripSyncMetadata),
+    whiteboards: (await db.whiteboards.toArray()).map(stripSyncMetadata),
     whiteboardPreviews: await db.whiteboardPreviews.toArray(),
-    pages: await db.pages.toArray(),
-    pageContents: await db.pageContents.toArray(),
-    pageAssets: await normalizeAssets(await db.pageAssets.toArray()),
+    pages: (await db.pages.toArray()).map(stripSyncMetadata),
+    pageContents: (await db.pageContents.toArray()).map(stripSyncMetadata),
+    pageAssets: await normalizeAssets(
+      (await db.pageAssets.toArray()).map(stripSyncMetadata),
+    ),
   };
 }
 
@@ -716,8 +719,8 @@ describe("applyBackupDocument", () => {
     const parsed = parseBackupDocument(legacyText);
     await applyBackupDocument(target, parsed);
 
-    expect(await target.projects.toArray()).toEqual(parsed.tables.projects);
-    expect(await target.whiteboards.toArray()).toEqual(
+    expect((await target.projects.toArray()).map(stripSyncMetadata)).toEqual(parsed.tables.projects);
+    expect((await target.whiteboards.toArray()).map(stripSyncMetadata)).toEqual(
       parsed.tables.whiteboards,
     );
     expect(await target.pages.count()).toBe(0);
@@ -745,8 +748,8 @@ describe("applyBackupDocument", () => {
 
     // The workspace rows restore; the preview store reads as empty, so
     // legacy boards fall back to the placeholder path.
-    expect(await target.projects.toArray()).toEqual(parsed.tables.projects);
-    expect(await target.whiteboards.toArray()).toEqual(
+    expect((await target.projects.toArray()).map(stripSyncMetadata)).toEqual(parsed.tables.projects);
+    expect((await target.whiteboards.toArray()).map(stripSyncMetadata)).toEqual(
       parsed.tables.whiteboards,
     );
     expect(await target.whiteboardPreviews.count()).toBe(0);

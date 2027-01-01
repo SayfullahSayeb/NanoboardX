@@ -1,3 +1,4 @@
+import { stripSyncMetadata } from "./schema";
 import "fake-indexeddb/auto";
 import Dexie, { liveQuery } from "dexie";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -128,7 +129,7 @@ describe("Pages data layer CRUD on fake-indexeddb", () => {
     const pageId = await createPage(db, "project-1");
 
     const metadata = await getPage(db, pageId);
-    expect(metadata).toEqual({
+    expect(stripSyncMetadata(metadata!)).toEqual({
       id: pageId,
       projectId: "project-1",
       title: "",
@@ -140,8 +141,11 @@ describe("Pages data layer CRUD on fake-indexeddb", () => {
     });
 
     const loaded = await getPageWithContent(db, pageId, "project-1");
-    expect(loaded).toEqual({
-      page: metadata,
+    expect({
+      page: stripSyncMetadata(loaded!.page),
+      content: stripSyncMetadata(loaded!.content),
+    }).toEqual({
+      page: stripSyncMetadata(metadata!),
       content: {
         pageId,
         projectId: "project-1",
@@ -673,7 +677,7 @@ describe("Pages lifecycle operations on fake-indexeddb", () => {
     expect(copyId).not.toBe("source-page");
 
     const copy = await getPageWithContent(db, copyId, "project-1");
-    expect(copy?.page).toEqual({
+    expect(stripSyncMetadata(copy!.page)).toEqual({
       id: copyId,
       projectId: "project-1",
       title: "Architecture (Copy)",

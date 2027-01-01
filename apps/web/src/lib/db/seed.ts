@@ -8,6 +8,7 @@ import {
   type StorageLike,
 } from "../storage/project-storage";
 import { suggestProjectKey } from "../task-key";
+import { generateDeviceId, runWithSyncOrigin } from "@/lib/sync/middleware";
 import type { NanoboardXDB } from "./db";
 import { clearWhiteboardCache } from "./whiteboards";
 import {
@@ -754,7 +755,30 @@ async function addSeedRows(db: SeedableDb, rows: SeedRows): Promise<void> {
 
 /** Runs inside the `populate` transaction on database creation. */
 export async function seedDatabase(db: SeedableDb): Promise<void> {
-  await addSeedRows(db, buildSeedRows());
+  const isFullDb = "syncMeta" in db;
+  const doSeed = async () => {
+    if (isFullDb) {
+      const fullDb = db as NanoboardXDB;
+      const existingDevice = await fullDb.syncMeta.get("deviceId");
+      const deviceId =
+        typeof existingDevice?.value === "string"
+          ? existingDevice.value
+          : generateDeviceId();
+      await fullDb.syncMeta.bulkPut([
+        { key: "deviceId", value: deviceId },
+        { key: "localSeq", value: 0 },
+        { key: "syncEpoch", value: 1 },
+        { key: "isDemoUntouched", value: true },
+      ]);
+    }
+    await addSeedRows(db, buildSeedRows());
+  };
+
+  if (isFullDb) {
+    await runWithSyncOrigin(db as NanoboardXDB, "seed", doSeed);
+  } else {
+    await doSeed();
+  }
 }
 
 export interface ResetToSeedOptions {
@@ -772,38 +796,57 @@ export async function resetToSeed(
   database: NanoboardXDB,
   options?: ResetToSeedOptions,
 ): Promise<void> {
-  await database.transaction(
-    "rw",
-    [
-      database.projects,
-      database.columns,
-      database.tasks,
-      database.labels,
-      database.taskLabels,
-      database.taskResources,
-      database.stickies,
-      database.whiteboards,
-      database.whiteboardPreviews,
-      database.pages,
-      database.pageContents,
-      database.pageAssets,
-    ],
-    async () => {
-      await database.taskLabels.clear();
-      await database.taskResources.clear();
-      await database.tasks.clear();
-      await database.labels.clear();
-      await database.columns.clear();
-      await database.stickies.clear();
-      await database.whiteboards.clear();
-      await database.whiteboardPreviews.clear();
-      await database.pageAssets.clear();
-      await database.pageContents.clear();
-      await database.pages.clear();
-      await database.projects.clear();
-      await addSeedRows(database, buildSeedRows());
-    },
-  );
+  await runWithSyncOrigin(database, "seed", async () => {
+    await database.transaction(
+      "rw",
+      [
+        database.projects,
+        database.columns,
+        database.tasks,
+        database.labels,
+        database.taskLabels,
+        database.taskResources,
+        database.stickies,
+        database.whiteboards,
+        database.whiteboardPreviews,
+        database.pages,
+        database.pageContents,
+        database.pageAssets,
+        database.syncMeta,
+        database.syncOutbox,
+        database.syncTombstones,
+      ],
+      async () => {
+        await database.taskLabels.clear();
+        await database.taskResources.clear();
+        await database.tasks.clear();
+        await database.labels.clear();
+        await database.columns.clear();
+        await database.stickies.clear();
+        await database.whiteboards.clear();
+        await database.whiteboardPreviews.clear();
+        await database.pageAssets.clear();
+        await database.pageContents.clear();
+        await database.pages.clear();
+        await database.projects.clear();
+        await database.syncOutbox.clear();
+        await database.syncTombstones.clear();
+
+        const existingDevice = await database.syncMeta.get("deviceId");
+        const deviceId =
+          typeof existingDevice?.value === "string"
+            ? existingDevice.value
+            : generateDeviceId();
+        await database.syncMeta.bulkPut([
+          { key: "deviceId", value: deviceId },
+          { key: "localSeq", value: 0 },
+          { key: "isDemoUntouched", value: true },
+        ]);
+
+        await addSeedRows(database, buildSeedRows());
+      },
+    );
+  });
   clearWhiteboardCache(database);
   clearAllProjectStorage(options?.storage);
 }

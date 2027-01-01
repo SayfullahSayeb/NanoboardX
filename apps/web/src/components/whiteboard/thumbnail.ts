@@ -73,11 +73,12 @@ export async function renderWhiteboardThumbnail({
   appState,
   files,
 }: Pick<Whiteboard, "elements" | "appState" | "files">): Promise<string> {
-  if (elements.length === 0) {
+  const liveElements = elements.filter((element) => !element.isDeleted);
+  if (liveElements.length === 0) {
     throw new Error("Refusing to render a thumbnail for an empty scene");
   }
   const blob = await exportToBlob({
-    elements,
+    elements: liveElements,
     appState: thumbnailAppState(appState),
     files,
     maxWidthOrHeight: THUMBNAIL_MAX_SIDE,

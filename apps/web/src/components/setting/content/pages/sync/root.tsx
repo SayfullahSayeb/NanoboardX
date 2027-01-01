@@ -7,9 +7,12 @@ import {
   ShieldCheck,
   Trash2,
 } from "lucide-react";
+import { useLiveQuery } from "dexie-react-hooks";
 import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
+import { db } from "@/lib/db/db";
+import { getOrInitDeviceId } from "@/lib/sync/middleware";
 import {
   decryptJson,
   encryptJson,
@@ -91,6 +94,27 @@ export const SyncSettings = () => {
   });
   const [isDisconnecting, setDisconnecting] = useState(false);
   const [isDeletingFile, setDeletingFile] = useState(false);
+  const [deviceId, setDeviceId] = useState<string | null>(null);
+  const pendingChangesCount =
+    useLiveQuery(
+      () => db.syncOutbox.where("status").equals("pending").count(),
+      [],
+      0,
+    ) ?? 0;
+
+  useEffect(() => {
+    let active = true;
+    void getOrInitDeviceId(db)
+      .then((id) => {
+        if (active) setDeviceId(id);
+      })
+      .catch(() => {
+        // Ignore initialization errors in read-only indicator
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const formatCallbackError = useCallback(
     (reason?: string): string => {
@@ -435,11 +459,28 @@ export const SyncSettings = () => {
               </div>
             )}
 
-            <p className="text-xs text-muted-foreground">
-              {t("sync.localKeyNote")}
-            </p>
           </section>
         )}
+
+        <section className="rounded-md border border-border bg-muted/30 p-4">
+          <div className="flex flex-col gap-1.5">
+            <h4 className="text-sm font-medium text-primary">
+              {t("sync.localTrackingTitle")}
+            </h4>
+            <p className="text-xs text-muted-foreground">
+              {t("sync.pendingChanges", { count: pendingChangesCount })}
+            </p>
+            {deviceId && (
+              <p className="font-mono text-[11px] text-muted-foreground">
+                {t("sync.deviceIdLabel", { id: deviceId })}
+              </p>
+            )}
+            <p className="pt-1 text-xs text-muted-foreground">
+              {t("sync.localKeyNote")}
+            </p>
+          </div>
+        </section>
+
       </div>
     </div>
   );

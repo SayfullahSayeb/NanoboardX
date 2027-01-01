@@ -1,4 +1,3 @@
-import { getNonDeletedElements } from "@excalidraw/excalidraw";
 import type { AppState } from "@excalidraw/excalidraw/types";
 import type {
   ExcalidrawElement,
@@ -73,12 +72,11 @@ export function sanitizeAppStateForStorage(
 }
 
 /**
- * Builds the persisted scene payload: non-deleted elements only (cross-session
- * undo does not exist, so deleted elements are pure dead weight), sanitized
- * appState, and files pruned to the fileIds still referenced by live image
- * elements — deleting an image from the canvas reclaims its bytes on the next
- * save. Undoing a deletion still works in-session because Excalidraw keeps the
- * file in memory; only the persisted payload is pruned.
+ * Builds the persisted scene payload: retains deleted elements (`isDeleted: true`
+ * tombstones) so cross-device Excalidraw `reconcileElements` can propagate
+ * deletions instead of resurrecting deleted shapes, sanitizes `appState`, and
+ * prunes `files` to the `fileId`s still referenced by live (non-deleted) image
+ * elements — deleting an image from the canvas still reclaims its binary bytes.
  */
 export function buildScenePayload({
   elements,
@@ -89,7 +87,7 @@ export function buildScenePayload({
   appState: Partial<AppState>;
   files: Whiteboard["files"];
 }): Pick<Whiteboard, "elements" | "appState" | "files"> {
-  const liveElements = getNonDeletedElements(elements);
+  const liveElements = elements.filter((element) => !element.isDeleted);
   const usedFileIds = new Set<FileId>(
     liveElements
       .filter(
@@ -99,7 +97,7 @@ export function buildScenePayload({
       .flatMap((element) => (element.fileId ? [element.fileId] : [])),
   );
   return {
-    elements: liveElements,
+    elements: [...elements],
     appState: sanitizeAppStateForStorage(appState),
     files: Object.fromEntries(
       Object.entries(files).filter(([id]) => usedFileIds.has(id as FileId)),

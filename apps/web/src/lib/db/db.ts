@@ -1,17 +1,33 @@
 import Dexie, { type Table } from "dexie";
-import type {
-  Column,
-  Label,
-  Page,
-  PageAsset,
-  PageContent,
-  Project,
-  Sticky,
-  Task,
-  TaskLabel,
-  TaskResource,
-  Whiteboard,
-  WhiteboardPreview,
+import { type HlcState, formatHlc, tickHlc } from "@/lib/sync/hlc";
+import {
+  generateDeviceId,
+  installSyncMiddleware,
+  runWithSyncOrigin,
+} from "@/lib/sync/middleware";
+import {
+  SYNCED_TABLES,
+  type Column,
+  type Label,
+  type Page,
+  type PageAsset,
+  type PageContent,
+  type Project,
+  type Sticky,
+  type SyncAppliedOpRecord,
+  type SyncAttachmentRecord,
+  type SyncConflictRecord,
+  type SyncDeviceRecord,
+  type SyncMetaRecord,
+  type SyncOutboxEntry,
+  type SyncRemoteCursorRecord,
+  type SyncTombstoneRecord,
+  type SyncUploadRecord,
+  type Task,
+  type TaskLabel,
+  type TaskResource,
+  type Whiteboard,
+  type WhiteboardPreview,
 } from "./schema";
 import { buildDefaultLabels, seedDatabase } from "./seed";
 
@@ -28,6 +44,17 @@ export class NanoboardXDB extends Dexie {
   pages!: Table<Page, string>;
   pageContents!: Table<PageContent, string>;
   pageAssets!: Table<PageAsset, string>;
+
+  // v10 sync tables (local bookkeeping, never included in manual backups)
+  syncMeta!: Table<SyncMetaRecord, string>;
+  syncDevices!: Table<SyncDeviceRecord, string>;
+  syncOutbox!: Table<SyncOutboxEntry, number>;
+  syncUploads!: Table<SyncUploadRecord, string>;
+  syncRemoteCursors!: Table<SyncRemoteCursorRecord, string>;
+  syncAppliedOps!: Table<SyncAppliedOpRecord, string>;
+  syncTombstones!: Table<SyncTombstoneRecord, [string, string]>;
+  syncAttachments!: Table<SyncAttachmentRecord, string>;
+  syncConflicts!: Table<SyncConflictRecord, string>;
 
   constructor(name = "nanoboard-x") {
     super(name);
@@ -86,15 +113,7 @@ export class NanoboardXDB extends Dexie {
       taskResources: "&id, taskId",
       stickies: "&id, position, createdAt, updatedAt",
     });
-    // v6: per-project whiteboard scenes. The unique compound index `&[projectId]`
-    // keeps one scene row per project at the store level; it is declared in
-    // compound form (not `&projectId`) so multi-board support later is a matter
-    // of widening it to e.g. &[projectId+name] — no data migration. The plain
-    // `projectId` index exists for lookups: Dexie's where() cannot match a
-    // single-key compound index, so reads go through the simple index while the
-    // uniqueness constraint stays on the compound one. The row is created
-    // lazily on the first save, so projects whose whiteboard was never opened
-    // store nothing. A new empty table needs no upgrade function.
+    // v6: per-project whiteboard scenes.
     this.version(6).stores({
       projects: "&id, slug, position",
       columns: "&id, projectId, [projectId+position]",
@@ -106,14 +125,7 @@ export class NanoboardXDB extends Dexie {
       stickies: "&id, position, createdAt, updatedAt",
       whiteboards: "&id, projectId, &[projectId]",
     });
-    // v7: per-project whiteboard previews — the lightweight "has content"
-    // index the whiteboard gallery lists from, without ever touching the
-    // multi-MB scene rows. The primary key on projectId enforces at most one
-    // preview per project (matching the one-scene-per-project uniqueness),
-    // and `updatedAt` is indexed for the gallery's recent-first ordering.
-    // Rows are written only by content-ful scene saves and removed by
-    // emptied-canvas saves and project deletion, so the table is empty on a
-    // fresh boot and needs no upgrade function.
+    // v7: per-project whiteboard previews.
     this.version(7).stores({
       projects: "&id, slug, position",
       columns: "&id, projectId, [projectId+position]",
@@ -126,12 +138,7 @@ export class NanoboardXDB extends Dexie {
       whiteboards: "&id, projectId, &[projectId]",
       whiteboardPreviews: "&projectId, updatedAt",
     });
-    // v8: project-scoped Pages split across three purpose-built tables:
-    // lightweight metadata (`pages`), 1-to-1 TipTap JSON + derived plain text
-    // (`pageContents`), and binary image blobs (`pageAssets`). Keeping bodies
-    // and blobs out of `pages` ensures list queries and breadcrumb switchers
-    // stay fast and bounded in RAM. Empty on upgrade, so no migration hook is
-    // needed.
+    // v8: project-scoped Pages split across pages, pageContents, pageAssets.
     this.version(8).stores({
       projects: "&id, slug, position",
       columns: "&id, projectId, [projectId+position]",
@@ -148,8 +155,7 @@ export class NanoboardXDB extends Dexie {
       pageAssets: "&id, pageId, projectId",
     });
     // v9: index `parentId` on `tasks` for single-level parent-child subtask
-    // lookups, detach-on-delete, and rollup reads. `parentId` is optional, so
-    // pre-existing rows read it as absent and need no upgrade hook.
+    // lookups, detach-on-delete, and rollup reads.
     this.version(9).stores({
       projects: "&id, slug, position",
       columns: "&id, projectId, [projectId+position]",
@@ -165,6 +171,84 @@ export class NanoboardXDB extends Dexie {
       pageContents: "&pageId, projectId",
       pageAssets: "&id, pageId, projectId",
     });
+    // v10: additive sync tables + per-record sync metadata backfill (_hlc,
+    // _rev, _fieldHlc are unindexed optional fields so v9 compound indexes
+    // remain untouched). Existing profiles get isDemoUntouched = false.
+    this.version(10)
+      .stores({
+        projects: "&id, slug, position",
+        columns: "&id, projectId, [projectId+position]",
+        tasks:
+          "&id, projectId, columnId, status, dueDate, parentId, [projectId+columnId+position], &[projectId+number]",
+        labels: "&id, projectId, &[projectId+name]",
+        taskLabels: "&[taskId+labelId], taskId, labelId",
+        taskResources: "&id, taskId",
+        stickies: "&id, position, createdAt, updatedAt",
+        whiteboards: "&id, projectId, &[projectId]",
+        whiteboardPreviews: "&projectId, updatedAt",
+        pages: "&id, projectId, [projectId+updatedAt]",
+        pageContents: "&pageId, projectId",
+        pageAssets: "&id, pageId, projectId",
+
+        syncMeta: "&key",
+        syncDevices: "&deviceId, status, lastSeenAt",
+        syncOutbox: "++id, &opId, status, createdAt, driveFileId",
+        syncUploads: "&uploadKey, driveFileId, status",
+        syncRemoteCursors: "&deviceId",
+        syncAppliedOps: "&opId, deviceId, appliedAt",
+        syncTombstones: "&[table+entityId], table, deletedAt",
+        syncAttachments: "&attachmentId, status, refCount",
+        syncConflicts: "&id, table, entityId, status, createdAt",
+      })
+      .upgrade(async (tx) => {
+        await runWithSyncOrigin(this, "remote", async () => {
+        const deviceId = generateDeviceId();
+        let hlcState: HlcState | null = null;
+        const now = Date.now();
+
+        for (const tableName of SYNCED_TABLES) {
+          await tx
+            .table(tableName)
+            .toCollection()
+            .modify((row: Record<string, unknown>) => {
+              if (typeof row._hlc === "string" && typeof row._rev === "number") {
+                return;
+              }
+              hlcState = tickHlc(hlcState, deviceId, now);
+              const hlc = formatHlc(hlcState);
+              const fieldHlc: Record<string, string> = {};
+              for (const key of Object.keys(row)) {
+                if (
+                  key !== "_hlc" &&
+                  key !== "_rev" &&
+                  key !== "_fieldHlc" &&
+                  row[key] !== undefined
+                ) {
+                  fieldHlc[key] = hlc;
+                }
+              }
+              row._hlc = hlc;
+              row._rev = 1;
+              row._fieldHlc = fieldHlc;
+            });
+        }
+
+        if (!hlcState) {
+          hlcState = tickHlc(null, deviceId, now);
+        }
+
+        await tx.table("syncMeta").bulkPut([
+          { key: "deviceId", value: deviceId },
+          { key: "hlcState", value: hlcState },
+          { key: "localSeq", value: 0 },
+          { key: "syncEpoch", value: 1 },
+          { key: "isDemoUntouched", value: false },
+        ]);
+        });
+      });
+
+    installSyncMiddleware(this);
+
     // Fresh databases are seeded with the demo workspace so first-time
     // visitors can interact with the app right away (see seed.ts). Gating
     // on MODE keeps the hook unregistered under vitest (MODE is "test"),

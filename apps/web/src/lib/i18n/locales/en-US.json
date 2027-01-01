@@ -1328,7 +1328,7 @@
       "deleteTestFile": "Delete test file",
       "deletingTestFile": "Deleting...",
       "testFileDeleted": "Test file removed from Google Drive.",
-      "localKeyNote": "Phase 1 uses a local encryption key stored on this device. Multi-device QR pairing and recovery passphrase arrive in Phase 2.",
+      "localKeyNote": "Local changes are recorded on this device in a pending outbox. Automatic multi-device sync arrives in Phase 3, and QR pairing with a recovery passphrase arrives in Phase 4.",
       "callbackConnected": "Google Drive connected.",
       "callbackErrors": {
         "not_configured": "Google Drive sync is not configured on this deployment yet.",
@@ -1344,7 +1344,10 @@
         "forbidden_origin": "This address is not authorized for Google Drive sync.",
         "network": "Network error while contacting the sync service.",
         "generic": "Something went wrong: {{message}}"
-      }
+      },
+      "localTrackingTitle": "Local change tracking",
+      "pendingChanges": "Pending changes: {{count}}",
+      "deviceIdLabel": "Device ID: {{id}}"
     }
   },
   "seo": {
