@@ -1,12 +1,8 @@
 import {
   AlertCircle,
-  Check,
   CheckCircle2,
   Cloud,
   CloudOff,
-  Copy,
-  Eye,
-  EyeOff,
   KeyRound,
   Loader2,
   RefreshCw,
@@ -17,7 +13,6 @@ import { useLiveQuery } from "dexie-react-hooks";
 import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { db } from "@/lib/db/db";
 import type { SyncConflictRecord } from "@/lib/db/schema";
 import {
@@ -49,12 +44,12 @@ import {
   triggerSyncNow,
   type SyncRuntimeState,
 } from "@/lib/sync/runtime";
-import {
-  exportWorkspaceKeyCode,
-  importWorkspaceKeyFromCode,
-} from "@/lib/sync/workspace-key";
 import { SettingsControlItem } from "../../../control-item";
 import { SettingsHeading } from "../../../heading";
+import { DevicesPanel } from "./devices-panel";
+import { PairingPanel } from "./pairing-panel";
+import { RecoveryPanel } from "./recovery-panel";
+import { SnapshotsPanel } from "./snapshots-panel";
 
 type ConnectionStatus =
   | { kind: "checking" }
@@ -139,16 +134,6 @@ export const SyncSettings = () => {
   const [runtimeState, setRuntimeState] = useState<SyncRuntimeState>(() =>
     getSyncRuntimeState(),
   );
-
-  // Interim Phase 3 sync key export/import UI state
-  const [exportedKey, setExportedKey] = useState<string | null>(null);
-  const [showKey, setShowKey] = useState(false);
-  const [copiedKey, setCopiedKey] = useState(false);
-  const [importInput, setImportInput] = useState("");
-  const [keyMessage, setKeyMessage] = useState<{
-    tone: "success" | "error";
-    text: string;
-  } | null>(null);
 
   const pendingChangesCount =
     useLiveQuery(
@@ -308,52 +293,6 @@ export const SyncSettings = () => {
   const handleSyncNow = async (joinMode?: "merge" | "replace") => {
     setBanner(null);
     await triggerSyncNow(joinMode ? { joinMode } : undefined);
-  };
-
-  const handleRevealKey = async () => {
-    if (showKey) {
-      setShowKey(false);
-      setExportedKey(null);
-      return;
-    }
-    const code = await exportWorkspaceKeyCode(db);
-    if (!code) {
-      setKeyMessage({ tone: "error", text: t("sync.keyNotGeneratedYet") });
-      return;
-    }
-    setExportedKey(code);
-    setShowKey(true);
-    setKeyMessage(null);
-  };
-
-  const handleCopyKey = async () => {
-    if (!exportedKey) return;
-    try {
-      await navigator.clipboard.writeText(exportedKey);
-      setCopiedKey(true);
-      setTimeout(() => setCopiedKey(false), 2000);
-    } catch {
-      setKeyMessage({ tone: "error", text: t("sync.keyCopyFailed") });
-    }
-  };
-
-  const handleImportKey = async () => {
-    setKeyMessage(null);
-    try {
-      await importWorkspaceKeyFromCode(db, importInput);
-      setImportInput("");
-      setExportedKey(null);
-      setShowKey(false);
-      setKeyMessage({ tone: "success", text: t("sync.keyImported") });
-      if (runtimeState.enabled) {
-        void triggerSyncNow();
-      }
-    } catch (err) {
-      setKeyMessage({
-        tone: "error",
-        text: err instanceof Error ? err.message : String(err),
-      });
-    }
   };
 
   const handleResolveConflict = async (conflictId: string) => {
@@ -579,6 +518,19 @@ export const SyncSettings = () => {
                 </Button>
               </div>
 
+              {runtimeState.phase === "device_revoked" && (
+                <div
+                  role="alert"
+                  className="flex items-start gap-2 rounded-md border border-destructive/30 bg-destructive/10 p-3 text-xs text-destructive"
+                >
+                  <AlertCircle
+                    className="mt-0.5 size-4 shrink-0"
+                    aria-hidden="true"
+                  />
+                  <span>{t("sync.deviceRevokedWarning")}</span>
+                </div>
+              )}
+
               {runtimeState.phase === "account_mismatch" && (
                 <div
                   role="alert"
@@ -655,99 +607,31 @@ export const SyncSettings = () => {
               </p>
             </section>
 
-            {/* Interim Phase 3 Sync Key Export / Import */}
-            <section className="flex flex-col gap-3 rounded-md border border-border p-4">
-              <div className="flex flex-col gap-1">
-                <h4 className="flex items-center gap-1.5 text-sm font-medium text-primary">
-                  <KeyRound className="size-4" aria-hidden="true" />
-                  {t("sync.syncKeyTitle")}
-                </h4>
-                <p className="text-xs text-muted-foreground">
-                  {t("sync.syncKeyDescription")}
-                </p>
-              </div>
+            {/* Device Pairing (QR + manual code + two-sided SAS) */}
+            <PairingPanel
+              hasWorkspaceKey={Boolean(hasStoredKey)}
+              accountPermissionId={status.account.permissionId}
+              onPaired={async () => {
+                await setSyncEnabled(true);
+                await triggerSyncNow();
+              }}
+            />
 
-              {hasStoredKey && (
-                <div className="flex flex-col gap-2">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      onClick={() => void handleRevealKey()}
-                    >
-                      {showKey ? (
-                        <EyeOff aria-hidden="true" />
-                      ) : (
-                        <Eye aria-hidden="true" />
-                      )}
-                      {showKey
-                        ? t("sync.hideKeyButton")
-                        : t("sync.revealKeyButton")}
-                    </Button>
-                    {showKey && exportedKey && (
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        onClick={() => void handleCopyKey()}
-                      >
-                        {copiedKey ? (
-                          <Check aria-hidden="true" />
-                        ) : (
-                          <Copy aria-hidden="true" />
-                        )}
-                        {copiedKey
-                          ? t("sync.copiedKeyButton")
-                          : t("sync.copyKeyButton")}
-                      </Button>
-                    )}
-                  </div>
-                  {showKey && exportedKey && (
-                    <code className="break-all rounded border border-border bg-muted px-2.5 py-2 font-mono text-[11px] text-primary select-all">
-                      {exportedKey}
-                    </code>
-                  )}
-                </div>
-              )}
+            {/* Recovery Passphrase (set / update / restore) */}
+            <RecoveryPanel
+              hasWorkspaceKey={Boolean(hasStoredKey)}
+              accountPermissionId={status.account.permissionId}
+              onRestored={async () => {
+                await setSyncEnabled(true);
+                await triggerSyncNow();
+              }}
+            />
 
-              <div className="flex flex-col gap-2 border-t border-border/60 pt-3">
-                <label
-                  htmlFor="nbx-import-sync-key"
-                  className="text-xs font-medium text-primary"
-                >
-                  {t("sync.importKeyLabel")}
-                </label>
-                <div className="flex flex-wrap gap-2">
-                  <Input
-                    id="nbx-import-sync-key"
-                    type="password"
-                    value={importInput}
-                    onChange={(e) => setImportInput(e.target.value)}
-                    placeholder="nbx1_..."
-                    className="h-8 flex-1 font-mono text-xs"
-                  />
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    disabled={!importInput.trim()}
-                    onClick={() => void handleImportKey()}
-                  >
-                    {t("sync.importKeyButton")}
-                  </Button>
-                </div>
-              </div>
+            {/* Paired Devices & Revocation */}
+            {Boolean(hasStoredKey) && <DevicesPanel myDeviceId={deviceId ?? null} />}
 
-              {keyMessage && (
-                <p
-                  className={`text-xs ${
-                    keyMessage.tone === "success"
-                      ? "text-emerald-700 dark:text-emerald-300"
-                      : "text-destructive"
-                  }`}
-                >
-                  {keyMessage.text}
-                </p>
-              )}
-            </section>
+            {/* Encrypted Snapshots & Restore */}
+            {Boolean(hasStoredKey) && <SnapshotsPanel />}
 
             {/* Open Sync Conflicts */}
             {openConflicts.length > 0 && (

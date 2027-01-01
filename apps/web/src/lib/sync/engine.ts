@@ -6,7 +6,34 @@ import {
   type SyncOutboxEntry,
   type SyncRemoteCursorRecord,
 } from "@/lib/db/schema";
-import { decryptNbxJson, encryptNbxJson } from "./crypto";
+import {
+  blobToUint8Array,
+  dataUrlToBytes,
+  garbageCollectAttachments,
+  hydrateMissingAttachments,
+  uploadAttachmentBytes,
+} from "./attachments";
+import {
+  decryptNbxJson,
+  encryptNbxJson,
+  peekNbxEnvelopeKeyVersion,
+} from "./crypto";
+import {
+  processRemoteRevocations,
+  revokeDeviceAndRotateKey,
+  type ActiveDeviceKeyTarget,
+} from "./revocations";
+import {
+  applySnapshotPreservingOutbox,
+  createAndUploadSnapshot,
+  DEFAULT_COMPACTION_BYTE_THRESHOLD,
+  DEFAULT_COMPACTION_FILE_THRESHOLD,
+  listDriveSnapshots,
+  selectSafePrunableChangeFiles,
+  TOMBSTONE_RETENTION_MS,
+  type DeviceSnapshotAckInfo,
+  type DiscoveredSnapshot,
+} from "./snapshots";
 import {
   DriveApiError,
   FOLDER_MIME_TYPE,
@@ -66,7 +93,9 @@ async function getIsDemoUntouched(db: NanoboardXDB): Promise<boolean> {
 }
 import {
   createWorkspaceKey,
+  getOrCreateDeviceCryptoKeyPair,
   getStoredWorkspaceKey,
+  getWorkspaceKeyForVersion,
   setStoredWorkspaceId,
   type StoredWorkspaceKey,
 } from "./workspace-key";
@@ -80,7 +109,8 @@ export type SyncEngineErrorCode =
   | "wrong_key"
   | "account_mismatch"
   | "needs_join_choice"
-  | "workspace_mismatch";
+  | "workspace_mismatch"
+  | "device_revoked";
 
 export class SyncEngineError extends Error {
   readonly code: SyncEngineErrorCode;
@@ -114,6 +144,9 @@ export interface DeviceRecordPayload {
   lastSeenAt: string;
   ackVector: Record<string, number>;
   lastSnapshotId: string | null;
+  lastSnapshotAt?: number | null;
+  devicePubKey?: string;
+  keyVersion?: number;
 }
 
 export interface ChangeBatchPayload {
@@ -128,6 +161,7 @@ export interface SyncCycleOptions {
   joinMode?: "merge" | "replace";
   forceFullList?: boolean;
   nowMs?: number;
+  skipCompaction?: boolean;
 }
 
 export interface SyncCycleResult {
@@ -139,13 +173,23 @@ export interface SyncCycleResult {
   pushedBatches: number;
   pushedOps: number;
   conflictsCreated: number;
+  hydratedAttachments: number;
+  loadedSnapshotId?: string | null;
+  createdSnapshotId?: string | null;
+  prunedChangeFiles: number;
+  gcAttachments: number;
 }
 
-interface CachedFolders {
+export interface CachedFolders {
   rootId: string;
   devicesId: string;
   changesId: string;
   myChangesId: string;
+  snapshotsId: string;
+  attachmentsId: string;
+  revocationsId: string;
+  keysId: string;
+  pairingId: string;
 }
 
 interface DiscoveredChangeFile {
@@ -258,10 +302,24 @@ function detectBrowserLabel(): string {
   return "Browser";
 }
 
+export interface SyncEngineOptions {
+  deviceName?: string;
+  compactionFileThreshold?: number;
+  compactionByteThreshold?: number;
+  retentionMs?: number;
+  resumableThresholdBytes?: number;
+  resumableChunkSizeBytes?: number;
+}
+
 export class SyncEngine {
   private readonly db: NanoboardXDB;
   private readonly transport: SyncTransport;
-  private readonly deviceName: string;
+  private readonly defaultDeviceName: string;
+  private readonly compactionFileThreshold: number;
+  private readonly compactionByteThreshold: number;
+  private readonly retentionMs: number;
+  private readonly resumableThresholdBytes?: number;
+  private readonly resumableChunkSizeBytes?: number;
   private syncCount = 0;
   private cachedFolders: CachedFolders | null = null;
   private deviceFolderMap = new Map<string, string>(); // folderId -> deviceId
@@ -269,11 +327,46 @@ export class SyncEngine {
   constructor(
     db: NanoboardXDB,
     transport: SyncTransport,
-    options?: { deviceName?: string },
+    options?: SyncEngineOptions,
   ) {
     this.db = db;
     this.transport = transport;
-    this.deviceName = options?.deviceName ?? detectBrowserLabel();
+    this.defaultDeviceName = options?.deviceName ?? detectBrowserLabel();
+    this.compactionFileThreshold =
+      options?.compactionFileThreshold ?? DEFAULT_COMPACTION_FILE_THRESHOLD;
+    this.compactionByteThreshold =
+      options?.compactionByteThreshold ?? DEFAULT_COMPACTION_BYTE_THRESHOLD;
+    this.retentionMs = options?.retentionMs ?? TOMBSTONE_RETENTION_MS;
+    this.resumableThresholdBytes = options?.resumableThresholdBytes;
+    this.resumableChunkSizeBytes = options?.resumableChunkSizeBytes;
+  }
+
+  private async getEffectiveDeviceName(): Promise<string> {
+    const row = await this.db.syncMeta.get("deviceName");
+    if (typeof row?.value === "string" && row.value.trim()) {
+      return row.value.trim();
+    }
+    return this.defaultDeviceName;
+  }
+
+  async renameThisDevice(name: string): Promise<string> {
+    const trimmed = name.trim() || this.defaultDeviceName;
+    await this.db.syncMeta.put({ key: "deviceName", value: trimmed });
+    const myDeviceId = await getOrInitDeviceId(this.db);
+    const existing = await this.db.syncDevices.get(myDeviceId);
+    await this.db.syncDevices.put({
+      deviceId: myDeviceId,
+      name: trimmed,
+      status: existing?.status ?? "active",
+      lastSeenAt: Date.now(),
+      ackVector: existing?.ackVector,
+    });
+    return trimmed;
+  }
+
+  async getFolders(): Promise<CachedFolders> {
+    const myDeviceId = await getOrInitDeviceId(this.db);
+    return this.ensureFolders(myDeviceId);
   }
 
   private async ensureFolders(deviceId: string): Promise<CachedFolders> {
@@ -282,10 +375,16 @@ export class SyncEngine {
     }
 
     const root = await this.transport.findOrCreateFolder(WORKSPACE_FOLDER_NAME);
-    const [devices, changes] = await Promise.all([
-      this.transport.findOrCreateFolder("devices", root.id),
-      this.transport.findOrCreateFolder("changes", root.id),
-    ]);
+    const [devices, changes, snapshots, attachments, revocations, keys, pairing] =
+      await Promise.all([
+        this.transport.findOrCreateFolder("devices", root.id),
+        this.transport.findOrCreateFolder("changes", root.id),
+        this.transport.findOrCreateFolder("snapshots", root.id),
+        this.transport.findOrCreateFolder("attachments", root.id),
+        this.transport.findOrCreateFolder("revocations", root.id),
+        this.transport.findOrCreateFolder("keys", root.id),
+        this.transport.findOrCreateFolder("pairing", root.id),
+      ]);
     const myChanges = await this.transport.findOrCreateFolder(
       deviceId,
       changes.id,
@@ -297,6 +396,11 @@ export class SyncEngine {
       devicesId: devices.id,
       changesId: changes.id,
       myChangesId: myChanges.id,
+      snapshotsId: snapshots.id,
+      attachmentsId: attachments.id,
+      revocationsId: revocations.id,
+      keysId: keys.id,
+      pairingId: pairing.id,
     };
     return this.cachedFolders;
   }
@@ -509,10 +613,13 @@ export class SyncEngine {
     for (const file of workspaceFiles) {
       try {
         const bytes = await this.transport.downloadFile(file.id);
+        const kv = peekNbxEnvelopeKeyVersion(bytes) ?? wsKey.keyVersion;
+        const decryptKey = await getWorkspaceKeyForVersion(wsKey, kv);
+        if (!decryptKey) continue;
         const { payload } = await decryptNbxJson<WorkspaceMetadataPayload>(
           bytes,
           "nanoboard-x-workspace",
-          wsKey.key,
+          decryptKey,
         );
         decryptedMeta = payload;
         break;
@@ -731,6 +838,7 @@ export class SyncEngine {
     folders: CachedFolders,
     forceFullList: boolean,
     nowMs: number,
+    revokedDeviceIds: Set<string>,
   ): Promise<{
     pulledFiles: number;
     appliedOps: number;
@@ -750,6 +858,7 @@ export class SyncEngine {
     // Filter out already-applied (deviceId, seq) and deduplicate discovered list
     const unseenMap = new Map<string, DiscoveredChangeFile>();
     for (const f of files) {
+      if (revokedDeviceIds.has(f.deviceId)) continue;
       if (f.deviceId === myDeviceId) {
         // Own device's already-uploaded files are skipped unless returning after wipe
         // (checked via cursor; local pushes advance own cursor too)
@@ -778,11 +887,22 @@ export class SyncEngine {
 
     for (const file of unseen) {
       const bytes = await this.transport.downloadFile(file.fileId);
+      const kv = peekNbxEnvelopeKeyVersion(bytes) ?? workspaceKey.keyVersion;
+      const decryptKey = await getWorkspaceKeyForVersion(workspaceKey, kv);
+      if (!decryptKey) {
+        throw new SyncEngineError(
+          "wrong_key",
+          `Missing workspace key version ${kv} to decrypt ${file.name}.`,
+        );
+      }
       const { payload } = await decryptNbxJson<ChangeBatchPayload>(
         bytes,
         "nanoboard-x-sync-batch",
-        workspaceKey.key,
+        decryptKey,
       );
+      if (revokedDeviceIds.has(payload.deviceId)) {
+        continue;
+      }
 
       if (payload.workspaceId !== workspaceKey.workspaceId) {
         throw new SyncEngineError(
@@ -965,12 +1085,91 @@ export class SyncEngine {
         );
       }
 
-      const payload: ChangeBatchPayload = {
-        workspaceId: workspaceKey.workspaceId,
-        deviceId: myDeviceId,
-        seq: batchSeq,
-        createdAt: new Date(nowMs).toISOString(),
-        ops: batch.map((row) => ({
+      const preparedOps: SyncBatchOp[] = [];
+      for (const row of batch) {
+        const fields = row.fields ? { ...row.fields } : undefined;
+        if (
+          row.table === "pageAssets" &&
+          (row.opType === "put" || row.opType === "patch") &&
+          fields
+        ) {
+          const assetRow = await this.db.pageAssets.get(row.entityId);
+          if (assetRow?.blob && assetRow.blob.size > 0) {
+            const bytes = await blobToUint8Array(assetRow.blob);
+            const { hmacId } = await uploadAttachmentBytes(
+              this.db,
+              this.transport,
+              folders.attachmentsId,
+              workspaceKey,
+              bytes,
+              assetRow.mimeType || "application/octet-stream",
+              {
+                resumableThresholdBytes: this.resumableThresholdBytes,
+                chunkSizeBytes: this.resumableChunkSizeBytes,
+                nowMs,
+              },
+            );
+            fields.attachmentId = hmacId;
+            await withRemoteOrigin(this.db, ["pageAssets"], async () => {
+              await this.db.pageAssets.update(
+                row.entityId,
+                { attachmentId: hmacId } as never,
+              );
+            });
+          }
+        } else if (
+          row.table === "whiteboards" &&
+          (row.opType === "put" || row.opType === "patch") &&
+          fields?.files &&
+          typeof fields.files === "object"
+        ) {
+          const boardRow = await this.db.whiteboards.get(row.entityId);
+          const localFiles = boardRow?.files as
+            | Record<string, { dataURL?: string; mimeType?: string; attachmentId?: string }>
+            | undefined;
+          if (localFiles) {
+            const outFiles = {
+              ...(fields.files as Record<string, Record<string, unknown>>),
+            };
+            let updatedLocalBoard = false;
+            const nextLocalFiles: Record<string, unknown> = { ...localFiles };
+            for (const [fid, fMeta] of Object.entries(outFiles)) {
+              const localFile = localFiles[fid];
+              if (localFile?.dataURL) {
+                const decoded = dataUrlToBytes(localFile.dataURL);
+                if (decoded) {
+                  const { hmacId } = await uploadAttachmentBytes(
+                    this.db,
+                    this.transport,
+                    folders.attachmentsId,
+                    workspaceKey,
+                    decoded.bytes,
+                    localFile.mimeType || decoded.mimeType,
+                    {
+                      resumableThresholdBytes: this.resumableThresholdBytes,
+                      chunkSizeBytes: this.resumableChunkSizeBytes,
+                      nowMs,
+                    },
+                  );
+                  outFiles[fid] = { ...fMeta, attachmentId: hmacId };
+                  if (localFile.attachmentId !== hmacId) {
+                    nextLocalFiles[fid] = { ...localFile, attachmentId: hmacId };
+                    updatedLocalBoard = true;
+                  }
+                }
+              }
+            }
+            fields.files = outFiles;
+            if (updatedLocalBoard && boardRow) {
+              await withRemoteOrigin(this.db, ["whiteboards"], async () => {
+                await this.db.whiteboards.update(row.entityId, {
+                  files: nextLocalFiles as typeof boardRow.files,
+                });
+              });
+            }
+          }
+        }
+        preparedOps.push({
           opId: row.opId,
           deviceId: row.deviceId,
           seq: batchSeq,
@@ -981,10 +1180,19 @@ export class SyncEngine {
           entityId: row.entityId,
           opType: row.opType,
           baseRev: row.baseRev,
-          fields: row.fields,
+          fields,
           unsetFields: row.unsetFields,
-        })),
+        });
+      }
+
+      const payload: ChangeBatchPayload = {
+        workspaceId: workspaceKey.workspaceId,
+        deviceId: myDeviceId,
+        seq: batchSeq,
+        createdAt: new Date(nowMs).toISOString(),
+        ops: preparedOps,
       };
+
 
       const encrypted = await encryptNbxJson(
         "nanoboard-x-sync-batch",
@@ -1066,15 +1274,36 @@ export class SyncEngine {
       ackVector[c.deviceId] = c.lastSeq;
     }
 
+    const [deviceName, myCrypto, lastSnapIdRow, lastSnapAtRow] =
+      await Promise.all([
+        this.getEffectiveDeviceName(),
+        getOrCreateDeviceCryptoKeyPair(this.db),
+        this.db.syncMeta.get("lastAckedSnapshotId"),
+        this.db.syncMeta.get("lastAckedSnapshotAt"),
+      ]);
+
     const devicePayload: DeviceRecordPayload = {
       deviceId: myDeviceId,
-      name: this.deviceName,
+      name: deviceName,
       browser: detectBrowserLabel(),
       status: "active",
       lastSeenAt: new Date(nowMs).toISOString(),
       ackVector,
-      lastSnapshotId: null,
+      lastSnapshotId:
+        typeof lastSnapIdRow?.value === "string" ? lastSnapIdRow.value : null,
+      lastSnapshotAt:
+        typeof lastSnapAtRow?.value === "number" ? lastSnapAtRow.value : null,
+      devicePubKey: myCrypto.publicKeyB64,
+      keyVersion: workspaceKey.keyVersion,
     };
+
+    await this.db.syncDevices.put({
+      deviceId: myDeviceId,
+      name: deviceName,
+      status: "active",
+      lastSeenAt: nowMs,
+      ackVector,
+    });
 
     const encrypted = await encryptNbxJson(
       "nanoboard-x-device",
@@ -1134,8 +1363,468 @@ export class SyncEngine {
     });
   }
 
+
   /**
-   * Executes one full pull-before-push sync cycle.
+   * Reads all devices/*.nbx records from Drive, decrypts with keyring,
+   * merges with revocation status, and updates db.syncDevices.
+   */
+  async refreshDevicesFromDrive(
+    workspaceKey?: StoredWorkspaceKey,
+    revokedDeviceIds?: Set<string>,
+  ): Promise<Array<DeviceRecordPayload & { lastSeenMs: number }>> {
+    const myDeviceId = await getOrInitDeviceId(this.db);
+    const folders = await this.ensureFolders(myDeviceId);
+    const key = workspaceKey ?? (await getStoredWorkspaceKey(this.db));
+    if (!key) return [];
+
+    const revoked = new Set<string>(revokedDeviceIds ?? []);
+    const localDevs = await this.db.syncDevices.toArray();
+    for (const d of localDevs) {
+      if (d.status === "revoked") revoked.add(d.deviceId);
+    }
+
+    const files = await this.transport.listFiles(folders.devicesId);
+    const records: Array<DeviceRecordPayload & { lastSeenMs: number }> = [];
+    for (const file of files) {
+      if (!file.name.endsWith(".nbx")) continue;
+      try {
+        const bytes = await this.transport.downloadFile(file.id);
+        const kv = peekNbxEnvelopeKeyVersion(bytes) ?? key.keyVersion;
+        const decKey = await getWorkspaceKeyForVersion(key, kv);
+        if (!decKey) continue;
+        const { payload } = await decryptNbxJson<DeviceRecordPayload>(
+          bytes,
+          "nanoboard-x-device",
+          decKey,
+        );
+        const status: "active" | "revoked" = revoked.has(payload.deviceId)
+          ? "revoked"
+          : payload.status;
+        const parsedMs = Date.parse(payload.lastSeenAt);
+        const lastSeenMs = Number.isFinite(parsedMs) ? parsedMs : Date.now();
+        records.push({ ...payload, status, lastSeenMs });
+        await this.db.syncDevices.put({
+          deviceId: payload.deviceId,
+          name: payload.name,
+          status,
+          lastSeenAt: lastSeenMs,
+          ackVector: payload.ackVector,
+        });
+      } catch {
+        // Ignore unreadable device files
+      }
+    }
+    return records;
+  }
+
+  /**
+   * Checks Drive for a newer snapshot (e.g. after a restore, on fresh join,
+   * or when a long-offline device returns after change files were pruned).
+   * If loaded, keeps this device's pending syncOutbox untouched so callers
+   * replay it on top after pulling newer changes.
+   */
+  private async maybeLoadSnapshotForRecovery(
+    workspaceKey: StoredWorkspaceKey,
+    folders: CachedFolders,
+    nowMs: number,
+  ): Promise<{
+    loadedSnapshotId: string | null;
+    pendingOutboxBeforeSnapshot: SyncOutboxEntry[];
+  }> {
+    const snapshots = await listDriveSnapshots(
+      this.transport,
+      folders.snapshotsId,
+      workspaceKey,
+    );
+    if (snapshots.length === 0) {
+      return { loadedSnapshotId: null, pendingOutboxBeforeSnapshot: [] };
+    }
+
+    const newest = snapshots[0].payload;
+    const [lastAckRow, epochRow, cursors] = await Promise.all([
+      this.db.syncMeta.get("lastAckedSnapshotId"),
+      this.db.syncMeta.get("recoveryEpoch"),
+      this.db.syncRemoteCursors.toArray(),
+    ]);
+    const localEpoch = typeof epochRow?.value === "number" ? epochRow.value : 0;
+    const lastAckId =
+      typeof lastAckRow?.value === "string" ? lastAckRow.value : null;
+
+    if (lastAckId === newest.snapshotId && newest.recoveryEpoch <= localEpoch) {
+      return { loadedSnapshotId: null, pendingOutboxBeforeSnapshot: [] };
+    }
+
+    // Decide whether we need to load this snapshot:
+    // 1. Recovery epoch advanced (manual snapshot restore on another device), OR
+    // 2. We have no cursors yet (clean join), OR
+    // 3. A change file covered by the snapshot is missing from Drive (pruned while offline).
+    let needsSnapshotLoad =
+      newest.recoveryEpoch > localEpoch || cursors.length === 0;
+
+    if (!needsSnapshotLoad) {
+      const cursorMap = new Map(cursors.map((c) => [c.deviceId, c.lastSeq]));
+      const allRemoteChangeFiles = await this.discoverAllChangeFilesViaList(
+        folders.changesId,
+      );
+      const availableSet = new Set(
+        allRemoteChangeFiles.map((f) => `${f.deviceId}:${f.seq}`),
+      );
+      for (const [devId, coveredSeq] of Object.entries(newest.coverageVector)) {
+        const localSeq = cursorMap.get(devId) ?? 0;
+        if (coveredSeq > localSeq) {
+          // Check if the next needed seq (localSeq + 1) was pruned from changes/
+          if (!availableSet.has(`${devId}:${localSeq + 1}`)) {
+            needsSnapshotLoad = true;
+            break;
+          }
+        }
+      }
+    }
+
+    if (!needsSnapshotLoad) {
+      // We already have all change files; just acknowledge the newest snapshot
+      await this.db.syncMeta.bulkPut([
+        { key: "lastAckedSnapshotId", value: newest.snapshotId },
+        { key: "lastAckedSnapshotAt", value: newest.createdAt },
+      ]);
+      return { loadedSnapshotId: null, pendingOutboxBeforeSnapshot: [] };
+    }
+
+    // Preserve local pending outbox before replacing synced tables with snapshot
+    const pendingOutboxBeforeSnapshot = await this.db.syncOutbox
+      .where("status")
+      .anyOf(["pending", "uploading"])
+      .sortBy("id");
+
+    await applySnapshotPreservingOutbox(this.db, newest, nowMs);
+    return {
+      loadedSnapshotId: newest.snapshotId,
+      pendingOutboxBeforeSnapshot,
+    };
+  }
+
+  /**
+   * Replays this device's pending outbox on top of a loaded snapshot + newer
+   * remote changes using the normal merge engine, ensuring zero silent loss
+   * for long-offline returning devices (>30 days or >180 days).
+   */
+  private async replayPendingOutboxOnTop(
+    pendingOutbox: SyncOutboxEntry[],
+    nowMs: number,
+  ): Promise<number> {
+    if (pendingOutbox.length === 0) return 0;
+    let conflictsCreated = 0;
+
+    await withRemoteOrigin(this.db, [...ALL_TX_TABLES], async () => {
+      for (const entry of pendingOutbox) {
+        if (entry.table === "*") continue;
+        // If this was a partial patch targeting a record whose tombstone was purged (>180 days)
+        // and the record is absent from the snapshot, upgrade to a put so the edit is resurrected
+        // rather than dropped, and record a notice conflict!
+        let opToApply: SyncBatchOp = {
+          opId: entry.opId,
+          deviceId: entry.deviceId,
+          seq: entry.seq,
+          opIndex: entry.opIndex,
+          hlc: entry.hlc,
+          schemaVersion: entry.schemaVersion,
+          table: entry.table,
+          entityId: entry.entityId,
+          opType: entry.opType,
+          baseRev: entry.baseRev,
+          fields: entry.fields,
+          unsetFields: entry.unsetFields,
+        };
+        if (entry.opType === "patch") {
+          const table = this.db.table(entry.table);
+          const pk = entry.entityId.includes("::")
+            ? entry.entityId.split("::")
+            : entry.entityId;
+          const existing = await table.get(pk);
+          const tombstone = await this.db.syncTombstones.get([
+            entry.table,
+            entry.entityId,
+          ]);
+          if (!existing && !tombstone) {
+            opToApply = { ...opToApply, opType: "put" };
+            await this.db.syncConflicts.put({
+              id: `cf_ret_${entry.opId}`,
+              table: entry.table,
+              entityId: entry.entityId,
+              status: "open",
+              kind: "resurrected_after_retention",
+              localValue: { fields: entry.fields, hlc: entry.hlc },
+              remoteValue: { note: "Record was purged beyond tombstone retention while offline; local edit preserved." },
+              createdAt: nowMs,
+            });
+            conflictsCreated += 1;
+          }
+        }
+        const res = await applyRemoteOp(this.db, opToApply);
+        conflictsCreated += res.conflictsCreated;
+      }
+    });
+
+    return conflictsCreated;
+  }
+
+  /**
+   * Runs compaction (if threshold met) + safe pruning (>=180d & all active devices acked)
+   * + safe attachment garbage collection.
+   */
+  async compactAndPrune(options?: {
+    forceSnapshot?: boolean;
+    nowMs?: number;
+  }): Promise<{
+    createdSnapshotId: string | null;
+    prunedChangeFiles: number;
+    gcAttachments: number;
+  }> {
+    const nowMs = options?.nowMs ?? Date.now();
+    const myDeviceId = await getOrInitDeviceId(this.db);
+    const folders = await this.ensureFolders(myDeviceId);
+    const workspaceKey = await getStoredWorkspaceKey(this.db);
+    if (!workspaceKey) {
+      return { createdSnapshotId: null, prunedChangeFiles: 0, gcAttachments: 0 };
+    }
+
+    const [allChangeFiles, existingSnapshots, devices] = await Promise.all([
+      this.discoverAllChangeFilesViaList(folders.changesId),
+      listDriveSnapshots(this.transport, folders.snapshotsId, workspaceKey),
+      this.refreshDevicesFromDrive(workspaceKey),
+    ]);
+
+    const newestSnapshot = existingSnapshots[0]?.payload ?? null;
+    // Count uncompacted change files not yet covered by newestSnapshot
+    const uncompacted = allChangeFiles.filter(
+      (f) => !newestSnapshot || (newestSnapshot.coverageVector[f.deviceId] ?? 0) < f.seq,
+    );
+
+    let uncompactedBytes = 0;
+    if (!options?.forceSnapshot && uncompacted.length > 0 && uncompacted.length < this.compactionFileThreshold) {
+      // Estimate size from Drive file metadata when needed
+      for (const devId of new Set(uncompacted.map((u) => u.deviceId))) {
+        const subFolders = await this.transport.listFiles(folders.changesId);
+        const df = subFolders.find((f) => f.name === devId);
+        if (!df) continue;
+        const files = await this.transport.listFiles(df.id);
+        for (const f of files) {
+          const seq = parseChangeFilenameSeq(f.name);
+          if (
+            seq !== null &&
+            (!newestSnapshot || (newestSnapshot.coverageVector[devId] ?? 0) < seq)
+          ) {
+            uncompactedBytes += Number(f.size ?? 0) || 0;
+          }
+        }
+      }
+    }
+
+    let createdSnapshotId: string | null = null;
+    const allSnapshots = [...existingSnapshots];
+    if (
+      options?.forceSnapshot ||
+      uncompacted.length >= this.compactionFileThreshold ||
+      uncompactedBytes >= this.compactionByteThreshold
+    ) {
+      const created = await createAndUploadSnapshot(
+        this.db,
+        this.transport,
+        folders.snapshotsId,
+        workspaceKey,
+        {
+          deviceId: myDeviceId,
+          nowMs,
+          retentionMs: this.retentionMs,
+        },
+      );
+      createdSnapshotId = created.payload.snapshotId;
+      allSnapshots.unshift(created);
+      await this.updateOwnDeviceFile(myDeviceId, workspaceKey, folders, nowMs);
+    }
+
+    // Re-evaluate safe pruning against all snapshots and active recent devices
+    const ackInfos: DeviceSnapshotAckInfo[] = devices.map((d) => ({
+      deviceId: d.deviceId,
+      status: d.status,
+      lastSeenAt: d.lastSeenMs,
+      lastAckedSnapshotId: d.lastSnapshotId ?? undefined,
+      lastAckedSnapshotAt: d.lastSnapshotAt ?? undefined,
+    }));
+    // Ensure our own latest ack is reflected
+    const myLastSnapId = (await this.db.syncMeta.get("lastAckedSnapshotId"))?.value;
+    const myLastSnapAt = (await this.db.syncMeta.get("lastAckedSnapshotAt"))?.value;
+    const myInfoIdx = ackInfos.findIndex((a) => a.deviceId === myDeviceId);
+    const myAckInfo: DeviceSnapshotAckInfo = {
+      deviceId: myDeviceId,
+      status: "active",
+      lastSeenAt: nowMs,
+      lastAckedSnapshotId: typeof myLastSnapId === "string" ? myLastSnapId : undefined,
+      lastAckedSnapshotAt: typeof myLastSnapAt === "number" ? myLastSnapAt : undefined,
+    };
+    if (myInfoIdx >= 0) ackInfos[myInfoIdx] = myAckInfo;
+    else ackInfos.push(myAckInfo);
+
+    const { prunableFileIds, allActiveDevicesAckedLatestSnapshot } =
+      selectSafePrunableChangeFiles({
+        changeFiles: allChangeFiles,
+        snapshots: allSnapshots.map((s) => s.payload),
+        devices: ackInfos,
+        nowMs,
+        retentionMs: this.retentionMs,
+      });
+
+    for (const fileId of prunableFileIds) {
+      await this.transport.deleteFile(fileId).catch(() => undefined);
+    }
+
+    // Collect attachment IDs referenced by any retained snapshot (within retention window)
+    const retainedSnapshotAttachmentIds = new Set<string>();
+    for (const snap of allSnapshots) {
+      if (nowMs - snap.payload.createdAt < this.retentionMs) {
+        for (const entry of snap.payload.attachmentIndex) {
+          retainedSnapshotAttachmentIds.add(entry.attachmentId);
+        }
+      }
+    }
+
+    const gcDeleted = await garbageCollectAttachments(
+      this.db,
+      this.transport,
+      folders.attachmentsId,
+      {
+        retainedSnapshotAttachmentIds,
+        allActiveDevicesAckedLatestSnapshot,
+      },
+    );
+
+    return {
+      createdSnapshotId,
+      prunedChangeFiles: prunableFileIds.length,
+      gcAttachments: gcDeleted.length,
+    };
+  }
+
+  async createSnapshotNow(nowMs = Date.now()): Promise<DiscoveredSnapshot> {
+    const myDeviceId = await getOrInitDeviceId(this.db);
+    const folders = await this.ensureFolders(myDeviceId);
+    const workspaceKey = await getStoredWorkspaceKey(this.db);
+    if (!workspaceKey) {
+      throw new SyncEngineError("needs_key", "Workspace key is not configured.");
+    }
+    const created = await createAndUploadSnapshot(
+      this.db,
+      this.transport,
+      folders.snapshotsId,
+      workspaceKey,
+      { deviceId: myDeviceId, nowMs, retentionMs: this.retentionMs },
+    );
+    await this.updateOwnDeviceFile(myDeviceId, workspaceKey, folders, nowMs);
+    return created;
+  }
+
+  async listSnapshots(): Promise<DiscoveredSnapshot[]> {
+    const myDeviceId = await getOrInitDeviceId(this.db);
+    const folders = await this.ensureFolders(myDeviceId);
+    const workspaceKey = await getStoredWorkspaceKey(this.db);
+    if (!workspaceKey) return [];
+    return listDriveSnapshots(this.transport, folders.snapshotsId, workspaceKey);
+  }
+
+  async restoreSnapshot(snapshotId: string, nowMs = Date.now()): Promise<void> {
+    const myDeviceId = await getOrInitDeviceId(this.db);
+    const folders = await this.ensureFolders(myDeviceId);
+    const workspaceKey = await getStoredWorkspaceKey(this.db);
+    if (!workspaceKey) {
+      throw new SyncEngineError("needs_key", "Workspace key is not configured.");
+    }
+    const snapshots = await listDriveSnapshots(
+      this.transport,
+      folders.snapshotsId,
+      workspaceKey,
+    );
+    const target = snapshots.find((s) => s.payload.snapshotId === snapshotId);
+    if (!target) {
+      throw new Error(`Snapshot ${snapshotId} not found.`);
+    }
+
+    const epochRow = await this.db.syncMeta.get("recoveryEpoch");
+    const nextEpoch =
+      Math.max(
+        typeof epochRow?.value === "number" ? epochRow.value : 0,
+        target.payload.recoveryEpoch,
+      ) + 1;
+
+    await applySnapshotPreservingOutbox(
+      this.db,
+      { ...target.payload, recoveryEpoch: nextEpoch },
+      nowMs,
+    );
+    // Clear pending outbox since this is an explicit user restore
+    await this.db.syncOutbox.clear();
+    await hydrateMissingAttachments(
+      this.db,
+      this.transport,
+      folders.attachmentsId,
+      workspaceKey,
+    );
+    // Publish a new snapshot with the incremented recoveryEpoch so other devices converge cleanly
+    await createAndUploadSnapshot(
+      this.db,
+      this.transport,
+      folders.snapshotsId,
+      workspaceKey,
+      {
+        deviceId: myDeviceId,
+        nowMs,
+        recoveryEpoch: nextEpoch,
+        retentionMs: this.retentionMs,
+      },
+    );
+    await this.updateOwnDeviceFile(myDeviceId, workspaceKey, folders, nowMs);
+  }
+
+  async revokeDevice(targetDeviceId: string, nowMs = Date.now()): Promise<{
+    newKeyVersion: number;
+  }> {
+    const myDeviceId = await getOrInitDeviceId(this.db);
+    const folders = await this.ensureFolders(myDeviceId);
+    const workspaceKey = await getStoredWorkspaceKey(this.db);
+    if (!workspaceKey) {
+      throw new SyncEngineError("needs_key", "Workspace key is not configured.");
+    }
+    const devices = await this.refreshDevicesFromDrive(workspaceKey);
+    const activeTargets: ActiveDeviceKeyTarget[] = devices.map((d) => ({
+      deviceId: d.deviceId,
+      devicePubKey: d.devicePubKey,
+      status: d.status,
+    }));
+
+    const { nextKey } = await revokeDeviceAndRotateKey(
+      this.db,
+      this.transport,
+      folders.revocationsId,
+      {
+        targetDeviceId,
+        myDeviceId,
+        activeDevices: activeTargets,
+        nowMs,
+      },
+    );
+    await this.updateOwnDeviceFile(myDeviceId, nextKey, folders, nowMs);
+    return { newKeyVersion: nextKey.keyVersion };
+  }
+
+  /**
+   * Executes one full pull-before-push sync cycle (Phase 4 complete):
+   * 0. Process revocations & key rotation
+   * 1a. Check for newer snapshot (returning long-offline device or restore)
+   * 1b. Pull remote change batches (ignoring revoked devices)
+   * 1c. Replay local pending outbox on top if a snapshot was loaded
+   * 1d. Hydrate missing binary attachments (pageAssets & whiteboard images)
+   * 2. Push local pending outbox batches (uploading binary attachments first)
+   * 3. Update single-writer devices/<thisDeviceId>.nbx & refresh devices list
+   * 4. Compact & safely prune if thresholds met
    */
   async syncOnce(options?: SyncCycleOptions): Promise<SyncCycleResult> {
     const nowMs = options?.nowMs ?? Date.now();
@@ -1143,23 +1832,61 @@ export class SyncEngine {
     const account = await this.transport.getAccountInfo();
     const folders = await this.ensureFolders(myDeviceId);
 
-    const { workspaceKey } = await this.ensureWorkspace(
+    const { workspaceKey: initialKey } = await this.ensureWorkspace(
       myDeviceId,
       folders,
       account,
       options,
     );
 
-    // 1. PULL remote changes first (safe even after >30 days offline)
+    // 0. Check revocations & apply any key rotation wrapped for this device
+    const revRes = await processRemoteRevocations(
+      this.db,
+      this.transport,
+      folders.revocationsId,
+      myDeviceId,
+      initialKey,
+    );
+    if (revRes.selfRevoked) {
+      throw new SyncEngineError(
+        "device_revoked",
+        "This device was revoked from the workspace. Re-pair or restore with your recovery passphrase to reconnect.",
+      );
+    }
+    const workspaceKey = revRes.storedKey;
+
+    // 1a. Check if a newer snapshot needs to be loaded (preserving pending outbox)
+    const snapRes = await this.maybeLoadSnapshotForRecovery(
+      workspaceKey,
+      folders,
+      nowMs,
+    );
+
+    // 1b. PULL remote changes first (safe even after >30 days offline)
     const pullRes = await this.pullRemoteChanges(
       myDeviceId,
       workspaceKey,
       folders,
-      Boolean(options?.forceFullList),
+      Boolean(options?.forceFullList) || Boolean(snapRes.loadedSnapshotId),
+      nowMs,
+      revRes.revokedDeviceIds,
+    );
+
+    // 1c. If a snapshot was loaded, replay local pending outbox on top
+    const replayConflicts = await this.replayPendingOutboxOnTop(
+      snapRes.pendingOutboxBeforeSnapshot,
       nowMs,
     );
 
-    // 2. PUSH local pending outbox batches
+    // 1d. Download any missing binary attachments (pageAssets blobs & whiteboard images)
+    const hydratedAttachments = await hydrateMissingAttachments(
+      this.db,
+      this.transport,
+      folders.attachmentsId,
+      workspaceKey,
+    );
+
+    // 2. PUSH local pending outbox batches (uploading binary attachments first)
     const pushRes = await this.pushLocalOutbox(
       myDeviceId,
       workspaceKey,
@@ -1168,8 +1895,26 @@ export class SyncEngine {
     );
 
     // 3. Update single-writer devices/<thisDeviceId>.nbx
-    if (pullRes.pulledFiles > 0 || pushRes.pushedBatches > 0 || this.syncCount === 0) {
+    if (
+      pullRes.pulledFiles > 0 ||
+      pushRes.pushedBatches > 0 ||
+      snapRes.loadedSnapshotId ||
+      this.syncCount === 0
+    ) {
       await this.updateOwnDeviceFile(myDeviceId, workspaceKey, folders, nowMs);
+    }
+
+    // Refresh remote devices list
+    await this.refreshDevicesFromDrive(workspaceKey, revRes.revokedDeviceIds);
+
+    // 4. Compact & safely prune if thresholds met
+    let compactRes = {
+      createdSnapshotId: null as string | null,
+      prunedChangeFiles: 0,
+      gcAttachments: 0,
+    };
+    if (!options?.skipCompaction) {
+      compactRes = await this.compactAndPrune({ nowMs });
     }
 
     this.syncCount += 1;
@@ -1183,7 +1928,12 @@ export class SyncEngine {
       skippedDuplicateOps: pullRes.skippedDuplicateOps,
       pushedBatches: pushRes.pushedBatches,
       pushedOps: pushRes.pushedOps,
-      conflictsCreated: pullRes.conflictsCreated,
+      conflictsCreated: pullRes.conflictsCreated + replayConflicts,
+      hydratedAttachments,
+      loadedSnapshotId: snapRes.loadedSnapshotId,
+      createdSnapshotId: compactRes.createdSnapshotId,
+      prunedChangeFiles: compactRes.prunedChangeFiles,
+      gcAttachments: compactRes.gcAttachments,
     };
   }
 }

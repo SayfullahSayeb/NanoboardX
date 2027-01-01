@@ -6,6 +6,7 @@ import {
   type DriveChangesPage,
   type DriveFileMeta,
   type SyncTransport,
+  type UploadResumableInput,
 } from "./drive-transport";
 
 interface StoredDriveObject {
@@ -42,6 +43,21 @@ export class MemoryDriveServer {
   failNextUploadAfterCreateCount = 0;
   /** Test fault hook: optional page size for changes.list pagination tests. */
   changesPageSize = 50;
+  /** Test fault hook: fail resumable upload after uploading N chunks to test resume. */
+  failResumableAfterChunks: number | null = null;
+  /** Tracks resumable upload sessions by sessionUri. */
+  private readonly resumableSessions = new Map<
+    string,
+    {
+      id: string;
+      name: string;
+      parentId: string;
+      mimeType: string;
+      totalBytes: number;
+      buffer: Uint8Array;
+      offset: number;
+    }
+  >();
 
   private allocateId(): string {
     const id = `drv_${String(this.nextIdCounter).padStart(6, "0")}`;
@@ -149,6 +165,63 @@ export class MemoryDriveServer {
           throw new DriveApiError(503, "Simulated network timeout after server write");
         }
 
+        return this.toMeta(obj);
+      },
+
+      uploadResumableFile: async (input: UploadResumableInput) => {
+        const id = input.id ?? this.allocateId();
+        const existing = this.objects.get(id);
+        if (existing && input.id) {
+          return this.toMeta(existing);
+        }
+        const chunkSize = Math.max(1024, input.chunkSizeBytes ?? 256 * 1024);
+        let sessionUri = input.session?.sessionUri ?? "";
+        let session = sessionUri ? this.resumableSessions.get(sessionUri) : undefined;
+        if (!session) {
+          sessionUri = `mem://resumable/${this.allocateId()}`;
+          session = {
+            id,
+            name: input.name,
+            parentId: input.parentId,
+            mimeType: input.mimeType ?? "application/octet-stream",
+            totalBytes: input.body.byteLength,
+            buffer: new Uint8Array(input.body.byteLength),
+            offset: 0,
+          };
+          this.resumableSessions.set(sessionUri, session);
+          input.onSessionUpdate?.({ sessionUri, offset: 0 });
+        }
+
+        let chunksUploadedThisCall = 0;
+        while (session.offset < session.totalBytes) {
+          if (
+            this.failResumableAfterChunks !== null &&
+            chunksUploadedThisCall >= this.failResumableAfterChunks
+          ) {
+            this.failResumableAfterChunks = null;
+            throw new DriveApiError(503, "Simulated resumable upload interruption");
+          }
+          const end = Math.min(session.offset + chunkSize, session.totalBytes);
+          session.buffer.set(input.body.subarray(session.offset, end), session.offset);
+          session.offset = end;
+          chunksUploadedThisCall += 1;
+          input.onSessionUpdate?.({ sessionUri, offset: session.offset });
+        }
+
+        const now = (this.clock += 1);
+        const obj: StoredDriveObject = {
+          id: session.id,
+          name: session.name,
+          mimeType: session.mimeType,
+          parents: [session.parentId],
+          trashed: false,
+          body: new Uint8Array(session.buffer),
+          createdAt: now,
+          modifiedAt: now,
+        };
+        this.objects.set(obj.id, obj);
+        this.resumableSessions.delete(sessionUri);
+        this.recordChange(obj);
         return this.toMeta(obj);
       },
 

@@ -3,6 +3,26 @@ const DRIVE_UPLOAD_BASE = "https://www.googleapis.com/upload/drive/v3";
 export const FOLDER_MIME_TYPE = "application/vnd.google-apps.folder";
 export const WORKSPACE_FOLDER_NAME = "NanoboardX";
 
+export const RESUMABLE_UPLOAD_THRESHOLD_BYTES = 5 * 1024 * 1024; // 5 MB per Google Drive API v3 guidance
+export const RESUMABLE_CHUNK_SIZE_BYTES = 1024 * 1024; // 1 MB (multiple of 256 KiB)
+
+export interface ResumableUploadSession {
+  sessionUri: string;
+  offset: number;
+}
+
+export interface UploadResumableInput {
+  id?: string;
+  name: string;
+  parentId: string;
+  mimeType?: string;
+  body: Uint8Array;
+  chunkSizeBytes?: number;
+  session?: ResumableUploadSession;
+  onSessionUpdate?: (session: ResumableUploadSession) => void;
+}
+
+
 export interface DriveAccountInfo {
   displayName: string | null;
   emailAddress: string | null;
@@ -42,6 +62,7 @@ export interface SyncTransport {
     mimeType?: string;
     body: Uint8Array;
   }): Promise<DriveFileMeta>;
+  uploadResumableFile?(input: UploadResumableInput): Promise<DriveFileMeta>;
   updateFile(input: {
     fileId: string;
     mimeType?: string;
@@ -261,6 +282,148 @@ export async function uploadFile(
   return (await response.json()) as DriveFileMeta;
 }
 
+
+function parseRangeEnd(rangeHeader: string | null): number {
+  if (!rangeHeader) return 0;
+  const match = /bytes=0-(\d+)/i.exec(rangeHeader);
+  if (!match) return 0;
+  return Number(match[1]) + 1;
+}
+
+export async function uploadFileResumable(
+  accessToken: string,
+  input: UploadResumableInput,
+): Promise<DriveFileMeta> {
+  const mimeType = input.mimeType ?? "application/octet-stream";
+  const totalBytes = input.body.byteLength;
+  const chunkSize = Math.max(
+    256 * 1024,
+    input.chunkSizeBytes ?? RESUMABLE_CHUNK_SIZE_BYTES,
+  );
+
+  let sessionUri = input.session?.sessionUri ?? "";
+  let offset: number;
+
+  const initiateSession = async (): Promise<string | DriveFileMeta> => {
+    const metadata: Record<string, unknown> = {
+      name: input.name,
+      parents: [input.parentId],
+    };
+    if (input.id) {
+      metadata.id = input.id;
+    }
+    const initRes = await fetch(
+      `${DRIVE_UPLOAD_BASE}/files?uploadType=resumable&fields=id,name,mimeType,parents,size,modifiedTime`,
+      {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+          "Content-Type": "application/json; charset=UTF-8",
+          "X-Upload-Content-Type": mimeType,
+          "X-Upload-Content-Length": String(totalBytes),
+        },
+        body: JSON.stringify(metadata),
+      },
+    );
+    if (initRes.status === 409 && input.id) {
+      return driveJson<DriveFileMeta>(
+        `${DRIVE_API_BASE}/files/${encodeURIComponent(input.id)}?fields=id,name,mimeType,parents,size,modifiedTime`,
+        accessToken,
+      );
+    }
+    if (!initRes.ok) {
+      throw new DriveApiError(
+        initRes.status,
+        `Drive resumable init failed (${initRes.status})`,
+      );
+    }
+    const location = initRes.headers.get("Location");
+    if (!location) {
+      throw new DriveApiError(500, "Drive resumable init missing Location header");
+    }
+    return location;
+  };
+
+  if (!sessionUri) {
+    const initiated = await initiateSession();
+    if (typeof initiated !== "string") return initiated;
+    sessionUri = initiated;
+    offset = 0;
+    input.onSessionUpdate?.({ sessionUri, offset });
+  } else {
+    // Query existing resumable session for last confirmed byte offset
+    const statusRes = await fetch(sessionUri, {
+      method: "PUT",
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+        "Content-Range": `bytes */${totalBytes}`,
+      },
+    });
+    if (statusRes.status === 200 || statusRes.status === 201) {
+      return (await statusRes.json()) as DriveFileMeta;
+    }
+    if (statusRes.status === 308) {
+      offset = parseRangeEnd(statusRes.headers.get("Range"));
+      input.onSessionUpdate?.({ sessionUri, offset });
+    } else if (statusRes.status === 404 || statusRes.status === 410) {
+      // Session expired: start a fresh session with the same pre-generated file ID
+      const initiated = await initiateSession();
+      if (typeof initiated !== "string") return initiated;
+      sessionUri = initiated;
+      offset = 0;
+      input.onSessionUpdate?.({ sessionUri, offset });
+    } else if (statusRes.status === 409 && input.id) {
+      return driveJson<DriveFileMeta>(
+        `${DRIVE_API_BASE}/files/${encodeURIComponent(input.id)}?fields=id,name,mimeType,parents,size,modifiedTime`,
+        accessToken,
+      );
+    } else {
+      throw new DriveApiError(
+        statusRes.status,
+        `Drive resumable status check failed (${statusRes.status})`,
+      );
+    }
+  }
+
+  while (offset < totalBytes || totalBytes === 0) {
+    const end = Math.min(offset + chunkSize, totalBytes);
+    const chunk = input.body.subarray(offset, end);
+    const headers: Record<string, string> = {
+      Authorization: `Bearer ${accessToken}`,
+      "Content-Type": mimeType,
+    };
+    if (totalBytes > 0) {
+      headers["Content-Range"] = `bytes ${offset}-${end - 1}/${totalBytes}`;
+    }
+    const res = await fetch(sessionUri, {
+      method: "PUT",
+      headers,
+      body: new Blob([new Uint8Array(chunk)], { type: mimeType }),
+    });
+    if (res.status === 200 || res.status === 201) {
+      return (await res.json()) as DriveFileMeta;
+    }
+    if (res.status === 308) {
+      const confirmed = parseRangeEnd(res.headers.get("Range"));
+      offset = confirmed > offset ? confirmed : end;
+      input.onSessionUpdate?.({ sessionUri, offset });
+      continue;
+    }
+    if (res.status === 409 && input.id) {
+      return driveJson<DriveFileMeta>(
+        `${DRIVE_API_BASE}/files/${encodeURIComponent(input.id)}?fields=id,name,mimeType,parents,size,modifiedTime`,
+        accessToken,
+      );
+    }
+    throw new DriveApiError(
+      res.status,
+      `Drive resumable chunk upload failed (${res.status})`,
+    );
+  }
+
+  throw new DriveApiError(500, "Drive resumable upload ended without completion");
+}
+
 export async function updateFile(
   accessToken: string,
   input: {
@@ -476,7 +639,14 @@ export function createGoogleDriveTransport(
     findOrCreateFolder: (name, parentId) =>
       withRetry((token) => findOrCreateFolder(token, name, parentId)),
     generateFileId: () => withRetry((token) => generateFileId(token)),
-    uploadFile: (input) => withRetry((token) => uploadFile(token, input)),
+    uploadFile: (input) =>
+      withRetry((token) =>
+        input.body.byteLength > RESUMABLE_UPLOAD_THRESHOLD_BYTES
+          ? uploadFileResumable(token, input)
+          : uploadFile(token, input),
+      ),
+    uploadResumableFile: (input) =>
+      withRetry((token) => uploadFileResumable(token, input)),
     updateFile: (input) => withRetry((token) => updateFile(token, input)),
     getFileMeta: (fileId) => withRetry((token) => getFileMeta(token, fileId)),
     listFiles: (parentId) => withRetry((token) => listFiles(token, parentId)),

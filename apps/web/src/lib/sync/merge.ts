@@ -559,6 +559,33 @@ async function putLabelWithNameResolution(
  * preserving local-only appState and resolving concurrent &[projectId] creation
  * into the lexicographically canonical whiteboardId.
  */
+
+function mergeWhiteboardFiles(
+  existingFiles: Record<string, unknown> | undefined,
+  incomingFiles: unknown,
+): Record<string, unknown> {
+  const merged: Record<string, unknown> = { ...(existingFiles ?? {}) };
+  if (incomingFiles && typeof incomingFiles === "object") {
+    for (const [fid, incoming] of Object.entries(
+      incomingFiles as Record<string, Record<string, unknown>>,
+    )) {
+      if (!incoming || typeof incoming !== "object") continue;
+      const prev = merged[fid] as Record<string, unknown> | undefined;
+      if (prev && typeof prev.dataURL === "string" && prev.dataURL.length > 0) {
+        // Preserve already-hydrated local dataURL while keeping attachmentId metadata
+        merged[fid] = {
+          ...incoming,
+          ...prev,
+          attachmentId: incoming.attachmentId ?? prev.attachmentId,
+        };
+      } else {
+        merged[fid] = { ...incoming };
+      }
+    }
+  }
+  return merged;
+}
+
 async function applyWhiteboardOp(
   db: NanoboardXDB,
   op: SyncBatchOp,
@@ -629,8 +656,11 @@ async function applyWhiteboardOp(
       elements: reconciled,
       // appState stays strictly local-only
       appState: existing.appState ?? {},
-      // Preserve local binary files when remote omitted dataURLs
-      files: existing.files ?? {},
+      // Merge remote file metadata (with attachmentId) while preserving hydrated local dataURLs
+      files: mergeWhiteboardFiles(
+        existing.files as Record<string, unknown> | undefined,
+        incomingFields.files,
+      ) as Whiteboard["files"],
       updatedAt: Math.max(
         existing.updatedAt ?? 0,
         typeof incomingFields.updatedAt === "number"
@@ -652,7 +682,10 @@ async function applyWhiteboardOp(
       projectId: projectId ?? "",
       elements: reconcileExcalidrawElements([], remoteElements),
       appState: {},
-      files: {},
+      files: mergeWhiteboardFiles(
+        undefined,
+        incomingFields.files,
+      ) as Whiteboard["files"],
       createdAt:
         typeof incomingFields.createdAt === "number"
           ? incomingFields.createdAt

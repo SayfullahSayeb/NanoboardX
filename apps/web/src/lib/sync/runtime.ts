@@ -25,6 +25,7 @@ export type SyncRuntimePhase =
   | "wrong_key"
   | "account_mismatch"
   | "needs_join_choice"
+  | "device_revoked"
   | "auth_required";
 
 export interface SyncRuntimeState {
@@ -111,12 +112,19 @@ export function subscribeSyncRuntime(listener: RuntimeListener): () => void {
   };
 }
 
-function getOrCreateEngine(): SyncEngine {
+export function getSyncTransport() {
+  return createGoogleDriveTransport((opts) => getAccessToken(opts));
+}
+
+export function getSyncEngine(): SyncEngine {
   if (!engine) {
-    const transport = createGoogleDriveTransport(getAccessToken);
-    engine = new SyncEngine(db, transport);
+    engine = new SyncEngine(db, getSyncTransport());
   }
   return engine;
+}
+
+function getOrCreateEngine(): SyncEngine {
+  return getSyncEngine();
 }
 
 function clearTimers(): void {
@@ -193,6 +201,10 @@ async function runSyncCycleInternal(
       }
       if (err.code === "needs_join_choice") {
         setState({ phase: "needs_join_choice", lastError: err.message });
+        return null;
+      }
+      if (err.code === "device_revoked") {
+        setState({ phase: "device_revoked", lastError: err.message });
         return null;
       }
     }

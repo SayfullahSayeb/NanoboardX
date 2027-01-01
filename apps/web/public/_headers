@@ -27,5 +27,5 @@
 /*
   Strict-Transport-Security: max-age=15552000; includeSubDomains
   X-Frame-Options: DENY
-  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Permissions-Policy: camera=(self), microphone=(), geolocation=()
   Content-Security-Policy-Report-Only: default-src 'self'; script-src 'self' 'sha256-GJqQmhupBbJw6GH3EBDhDhJ5DWqwOjk/tzH+M3FOkAM=' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://www.googleapis.com https://cloudflareinsights.com https://static.cloudflareinsights.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; frame-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'

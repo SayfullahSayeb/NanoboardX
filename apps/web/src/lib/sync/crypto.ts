@@ -11,7 +11,8 @@ export type NbxFileFormat =
   | "nanoboard-x-device"
   | "nanoboard-x-sync-batch"
   | "nanoboard-x-snapshot"
-  | "nanoboard-x-attachment";
+  | "nanoboard-x-attachment"
+  | "nanoboard-x-revocation";
 
 export interface NbxEncryptedEnvelope {
   format: NbxFileFormat;
@@ -346,4 +347,308 @@ export async function decryptNbxJson<T>(
     },
     payload,
   };
+}
+
+export function peekNbxEnvelopeKeyVersion(bytes: Uint8Array): number | null {
+  try {
+    const parsed = JSON.parse(decoder.decode(bytes)) as Partial<NbxEncryptedEnvelope>;
+    if (
+      typeof parsed.keyVersion === "number" &&
+      Number.isInteger(parsed.keyVersion) &&
+      parsed.keyVersion >= 1
+    ) {
+      return parsed.keyVersion;
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+// Binary attachment envelope: 4-byte big-endian header length + UTF-8 JSON header + raw AES-GCM ciphertext
+// Avoids 33% base64 bloat for large (>5 MB) binary attachments while still binding the header as AAD.
+export interface NbxBinaryHeader {
+  format: "nanoboard-x-attachment";
+  version: 1;
+  keyVersion: number;
+  hmacId: string;
+  iv: string;
+}
+
+export async function encryptNbxBinary(
+  plaintext: Uint8Array,
+  hmacId: string,
+  keyVersion: number,
+  key: CryptoKey,
+): Promise<Uint8Array<ArrayBuffer>> {
+  const iv = crypto.getRandomValues(new Uint8Array(IV_BYTES));
+  const header: NbxBinaryHeader = {
+    format: "nanoboard-x-attachment",
+    version: 1,
+    keyVersion,
+    hmacId,
+    iv: bytesToBase64(iv),
+  };
+  const headerBytes = encoder.encode(JSON.stringify(header));
+  const ciphertext = new Uint8Array(
+    await crypto.subtle.encrypt(
+      { name: "AES-GCM", iv, additionalData: toBufferSource(headerBytes) },
+      key,
+      toBufferSource(plaintext),
+    ),
+  );
+  const out = new Uint8Array(4 + headerBytes.byteLength + ciphertext.byteLength);
+  const view = new DataView(out.buffer);
+  view.setUint32(0, headerBytes.byteLength, false);
+  out.set(headerBytes, 4);
+  out.set(ciphertext, 4 + headerBytes.byteLength);
+  return out;
+}
+
+export function peekNbxBinaryHeader(bytes: Uint8Array): NbxBinaryHeader | null {
+  if (bytes.byteLength < 8) return null;
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  const headerLen = view.getUint32(0, false);
+  if (headerLen === 0 || 4 + headerLen >= bytes.byteLength) return null;
+  try {
+    const header = JSON.parse(
+      decoder.decode(bytes.subarray(4, 4 + headerLen)),
+    ) as NbxBinaryHeader;
+    if (
+      header.format === "nanoboard-x-attachment" &&
+      header.version === 1 &&
+      typeof header.keyVersion === "number" &&
+      typeof header.hmacId === "string" &&
+      typeof header.iv === "string"
+    ) {
+      return header;
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+export async function decryptNbxBinary(
+  bytes: Uint8Array,
+  expectedHmacId: string,
+  resolveKey: (keyVersion: number) => Promise<CryptoKey | null> | CryptoKey | null,
+): Promise<{ header: NbxBinaryHeader; plaintext: Uint8Array<ArrayBuffer> }> {
+  if (bytes.byteLength < 8) {
+    throw new Error("Invalid encrypted attachment: too short");
+  }
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  const headerLen = view.getUint32(0, false);
+  if (headerLen === 0 || 4 + headerLen >= bytes.byteLength) {
+    throw new Error("Invalid encrypted attachment header length");
+  }
+  const headerBytes = bytes.subarray(4, 4 + headerLen);
+  let header: NbxBinaryHeader;
+  try {
+    header = JSON.parse(decoder.decode(headerBytes)) as NbxBinaryHeader;
+  } catch {
+    throw new Error("Invalid encrypted attachment header JSON");
+  }
+  if (
+    header.format !== "nanoboard-x-attachment" ||
+    header.version !== 1 ||
+    !Number.isInteger(header.keyVersion) ||
+    header.keyVersion < 1 ||
+    header.hmacId !== expectedHmacId
+  ) {
+    throw new Error("Attachment header validation failed");
+  }
+  const key = await resolveKey(header.keyVersion);
+  if (!key) {
+    throw new Error(`Missing workspace key for keyVersion ${header.keyVersion}`);
+  }
+  const iv = base64ToBytes(header.iv);
+  if (iv.length !== IV_BYTES) {
+    throw new Error("Invalid IV length in attachment header");
+  }
+  const ciphertext = bytes.subarray(4 + headerLen);
+  const plaintext = new Uint8Array(
+    await crypto.subtle.decrypt(
+      { name: "AES-GCM", iv, additionalData: toBufferSource(headerBytes) },
+      key,
+      toBufferSource(ciphertext),
+    ),
+  );
+  return { header, plaintext };
+}
+
+// --- ECDH P-256 + HKDF + HMAC primitives for QR Pairing & Key Rotation ---
+
+export async function generateEcdhKeyPair(
+  extractable = false,
+): Promise<CryptoKeyPair> {
+  return crypto.subtle.generateKey(
+    { name: "ECDH", namedCurve: "P-256" },
+    extractable,
+    ["deriveBits"],
+  );
+}
+
+export async function exportEcdhPublicKey(publicKey: CryptoKey): Promise<string> {
+  const raw = new Uint8Array(await crypto.subtle.exportKey("raw", publicKey));
+  return bytesToBase64Url(raw);
+}
+
+export async function importEcdhPublicKey(
+  encoded: string,
+): Promise<CryptoKey> {
+  const raw = base64UrlToBytes(encoded);
+  return crypto.subtle.importKey(
+    "raw",
+    toBufferSource(raw),
+    { name: "ECDH", namedCurve: "P-256" },
+    true,
+    [],
+  );
+}
+
+export async function deriveEcdhSharedBits(
+  privateKey: CryptoKey,
+  peerPublicKey: CryptoKey,
+): Promise<Uint8Array<ArrayBuffer>> {
+  const bits = await crypto.subtle.deriveBits(
+    { name: "ECDH", public: peerPublicKey },
+    privateKey,
+    256,
+  );
+  return new Uint8Array(bits);
+}
+
+export async function hkdfDeriveBytes(
+  secret: Uint8Array,
+  info: string,
+  lengthBytes: number,
+  salt?: Uint8Array,
+): Promise<Uint8Array<ArrayBuffer>> {
+  const baseKey = await crypto.subtle.importKey(
+    "raw",
+    toBufferSource(secret),
+    "HKDF",
+    false,
+    ["deriveBits"],
+  );
+  const bits = await crypto.subtle.deriveBits(
+    {
+      name: "HKDF",
+      hash: "SHA-256",
+      salt: salt ? toBufferSource(salt) : new Uint8Array(32),
+      info: toBufferSource(encoder.encode(info)),
+    },
+    baseKey,
+    lengthBytes * 8,
+  );
+  return new Uint8Array(bits);
+}
+
+export async function hmacSha256(
+  rawKey: Uint8Array,
+  message: string,
+): Promise<string> {
+  const key = await crypto.subtle.importKey(
+    "raw",
+    toBufferSource(rawKey),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign"],
+  );
+  const sig = await crypto.subtle.sign(
+    "HMAC",
+    key,
+    toBufferSource(encoder.encode(message)),
+  );
+  return bytesToBase64Url(new Uint8Array(sig));
+}
+
+export async function verifyHmacSha256(
+  rawKey: Uint8Array,
+  message: string,
+  expectedBase64Url: string,
+): Promise<boolean> {
+  const key = await crypto.subtle.importKey(
+    "raw",
+    toBufferSource(rawKey),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["verify"],
+  );
+  try {
+    const sig = base64UrlToBytes(expectedBase64Url);
+    return await crypto.subtle.verify(
+      "HMAC",
+      key,
+      toBufferSource(sig),
+      toBufferSource(encoder.encode(message)),
+    );
+  } catch {
+    return false;
+  }
+}
+
+export interface EcdhWrappedPayload {
+  ephemeralPubKey: string;
+  iv: string;
+  ciphertext: string;
+}
+
+/**
+ * Encrypts a JSON payload to a recipient's P-256 ECDH public key using an
+ * ephemeral sender keypair + HKDF-SHA256 + AES-256-GCM.
+ */
+export async function wrapJsonForEcdhRecipient(
+  recipientPubKeyEncoded: string,
+  payload: unknown,
+  aad: string,
+): Promise<EcdhWrappedPayload> {
+  const recipientPub = await importEcdhPublicKey(recipientPubKeyEncoded);
+  const eph = await generateEcdhKeyPair(false);
+  const ephPubEncoded = await exportEcdhPublicKey(eph.publicKey);
+  const shared = await deriveEcdhSharedBits(eph.privateKey, recipientPub);
+  const wrapKeyBytes = await hkdfDeriveBytes(
+    shared,
+    `nbx-device-wrap|${ephPubEncoded}|${recipientPubKeyEncoded}|${aad}`,
+    32,
+  );
+  const wrapKey = await importWorkspaceKey(wrapKeyBytes);
+  const iv = crypto.getRandomValues(new Uint8Array(IV_BYTES));
+  const ct = new Uint8Array(
+    await crypto.subtle.encrypt(
+      { name: "AES-GCM", iv, additionalData: toBufferSource(encoder.encode(aad)) },
+      wrapKey,
+      toBufferSource(encoder.encode(JSON.stringify(payload))),
+    ),
+  );
+  return {
+    ephemeralPubKey: ephPubEncoded,
+    iv: bytesToBase64(iv),
+    ciphertext: bytesToBase64(ct),
+  };
+}
+
+export async function unwrapJsonFromEcdhSender<T>(
+  recipientPrivateKey: CryptoKey,
+  recipientPubKeyEncoded: string,
+  wrapped: EcdhWrappedPayload,
+  aad: string,
+): Promise<T> {
+  const senderPub = await importEcdhPublicKey(wrapped.ephemeralPubKey);
+  const shared = await deriveEcdhSharedBits(recipientPrivateKey, senderPub);
+  const wrapKeyBytes = await hkdfDeriveBytes(
+    shared,
+    `nbx-device-wrap|${wrapped.ephemeralPubKey}|${recipientPubKeyEncoded}|${aad}`,
+    32,
+  );
+  const wrapKey = await importWorkspaceKey(wrapKeyBytes);
+  const iv = base64ToBytes(wrapped.iv);
+  const ct = base64ToBytes(wrapped.ciphertext);
+  const pt = await crypto.subtle.decrypt(
+    { name: "AES-GCM", iv, additionalData: toBufferSource(encoder.encode(aad)) },
+    wrapKey,
+    toBufferSource(ct),
+  );
+  return JSON.parse(decoder.decode(pt)) as T;
 }
