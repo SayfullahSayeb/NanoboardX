@@ -1,9 +1,0 @@
-{
-  "title": "Data & Privacy",
-  "pages": [
-    "local-storage",
-    "backups-and-encryption",
-    "task-transfer",
-    "offline-pwa"
-  ]
-}

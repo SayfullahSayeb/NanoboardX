@@ -1,7 +1,6 @@
 .DS_Store
 node_modules
 .turbo
-.astro
 *.log
 dist
 dist-ssr

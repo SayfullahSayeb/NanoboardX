@@ -1,0 +1,21 @@
+
+export default new Map([
+["content/docs/data-and-privacy/backups-and-encryption.mdx", () => import("astro:content-layer-deferred-module?astro%3Acontent-layer-deferred-module=&fileName=content%2Fdocs%2Fdata-and-privacy%2Fbackups-and-encryption.mdx&astroContentModuleFlag=true")],
+["content/docs/data-and-privacy/local-storage.mdx", () => import("astro:content-layer-deferred-module?astro%3Acontent-layer-deferred-module=&fileName=content%2Fdocs%2Fdata-and-privacy%2Flocal-storage.mdx&astroContentModuleFlag=true")],
+["content/docs/data-and-privacy/offline-pwa.mdx", () => import("astro:content-layer-deferred-module?astro%3Acontent-layer-deferred-module=&fileName=content%2Fdocs%2Fdata-and-privacy%2Foffline-pwa.mdx&astroContentModuleFlag=true")],
+["content/docs/data-and-privacy/task-transfer.mdx", () => import("astro:content-layer-deferred-module?astro%3Acontent-layer-deferred-module=&fileName=content%2Fdocs%2Fdata-and-privacy%2Ftask-transfer.mdx&astroContentModuleFlag=true")],
+["content/docs/getting-started/core-concepts.mdx", () => import("astro:content-layer-deferred-module?astro%3Acontent-layer-deferred-module=&fileName=content%2Fdocs%2Fgetting-started%2Fcore-concepts.mdx&astroContentModuleFlag=true")],
+["content/docs/getting-started/quickstart.mdx", () => import("astro:content-layer-deferred-module?astro%3Acontent-layer-deferred-module=&fileName=content%2Fdocs%2Fgetting-started%2Fquickstart.mdx&astroContentModuleFlag=true")],
+["content/docs/index.mdx", () => import("astro:content-layer-deferred-module?astro%3Acontent-layer-deferred-module=&fileName=content%2Fdocs%2Findex.mdx&astroContentModuleFlag=true")],
+["content/docs/notes-and-canvas/pages.mdx", () => import("astro:content-layer-deferred-module?astro%3Acontent-layer-deferred-module=&fileName=content%2Fdocs%2Fnotes-and-canvas%2Fpages.mdx&astroContentModuleFlag=true")],
+["content/docs/notes-and-canvas/stickies.mdx", () => import("astro:content-layer-deferred-module?astro%3Acontent-layer-deferred-module=&fileName=content%2Fdocs%2Fnotes-and-canvas%2Fstickies.mdx&astroContentModuleFlag=true")],
+["content/docs/notes-and-canvas/whiteboard.mdx", () => import("astro:content-layer-deferred-module?astro%3Acontent-layer-deferred-module=&fileName=content%2Fdocs%2Fnotes-and-canvas%2Fwhiteboard.mdx&astroContentModuleFlag=true")],
+["content/docs/reference/data-formats.mdx", () => import("astro:content-layer-deferred-module?astro%3Acontent-layer-deferred-module=&fileName=content%2Fdocs%2Freference%2Fdata-formats.mdx&astroContentModuleFlag=true")],
+["content/docs/reference/preferences-and-shortcuts.mdx", () => import("astro:content-layer-deferred-module?astro%3Acontent-layer-deferred-module=&fileName=content%2Fdocs%2Freference%2Fpreferences-and-shortcuts.mdx&astroContentModuleFlag=true")],
+["content/docs/reference/self-hosting.mdx", () => import("astro:content-layer-deferred-module?astro%3Acontent-layer-deferred-module=&fileName=content%2Fdocs%2Freference%2Fself-hosting.mdx&astroContentModuleFlag=true")],
+["content/docs/work-surfaces/archives.mdx", () => import("astro:content-layer-deferred-module?astro%3Acontent-layer-deferred-module=&fileName=content%2Fdocs%2Fwork-surfaces%2Farchives.mdx&astroContentModuleFlag=true")],
+["content/docs/work-surfaces/board-and-list.mdx", () => import("astro:content-layer-deferred-module?astro%3Acontent-layer-deferred-module=&fileName=content%2Fdocs%2Fwork-surfaces%2Fboard-and-list.mdx&astroContentModuleFlag=true")],
+["content/docs/work-surfaces/calendar-and-timeline.mdx", () => import("astro:content-layer-deferred-module?astro%3Acontent-layer-deferred-module=&fileName=content%2Fdocs%2Fwork-surfaces%2Fcalendar-and-timeline.mdx&astroContentModuleFlag=true")],
+["content/docs/work-surfaces/projects-and-columns.mdx", () => import("astro:content-layer-deferred-module?astro%3Acontent-layer-deferred-module=&fileName=content%2Fdocs%2Fwork-surfaces%2Fprojects-and-columns.mdx&astroContentModuleFlag=true")],
+["content/docs/work-surfaces/tasks-and-labels.mdx", () => import("astro:content-layer-deferred-module?astro%3Acontent-layer-deferred-module=&fileName=content%2Fdocs%2Fwork-surfaces%2Ftasks-and-labels.mdx&astroContentModuleFlag=true")]]);
+		
