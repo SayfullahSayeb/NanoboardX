@@ -18,11 +18,7 @@ export function SettingsSidebarItemCategories(props: Props) {
           key={item.key}
           icon={item.icon}
           isActive={activeTab === item.key}
-          label={
-            item.labelKey === "tabs.preferences"
-              ? t("tabs.preferences")
-              : t("tabs.data")
-          }
+          label={t(item.labelKey)}
           onClick={() => updateActiveTab(item.key)}
         />
       ))}

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { SettingTab } from "@/constants/setting";
 import { Dialog, DialogContent, DialogTitle } from "../ui/dialog";
@@ -8,12 +8,20 @@ import { SettingsSidebarRoot } from "./sidebar/root";
 export default function AppSettingDialog({
   open,
   onClose,
+  initialTab = "preferences",
 }: {
   open: boolean;
   onClose: () => void;
+  initialTab?: SettingTab;
 }) {
-  const [activeTab, setActiveTab] = useState<SettingTab>("preferences");
+  const [activeTab, setActiveTab] = useState<SettingTab>(initialTab);
   const { t } = useTranslation("settings");
+
+  useEffect(() => {
+    if (open) {
+      setActiveTab(initialTab);
+    }
+  }, [open, initialTab]);
 
   return (
     <Dialog

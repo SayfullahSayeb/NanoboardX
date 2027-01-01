@@ -18,3 +18,7 @@ examples/
 .scratch/
 # Copied from node_modules at build time (vite.config.ts)
 apps/web/public/excalidraw/
+
+# Local Cloudflare Pages Functions secrets & wrangler state
+.dev.vars
+.wrangler/

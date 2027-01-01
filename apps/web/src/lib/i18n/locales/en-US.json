@@ -1253,7 +1253,8 @@
     },
     "tabs": {
       "data": "Data",
-      "preferences": "Preferences"
+      "preferences": "Preferences",
+      "sync": "Sync (beta)"
     },
     "theme": {
       "dark": "Dark",
@@ -1302,6 +1303,47 @@
         "enabled": "Screen lock on",
         "disabled": "Screen lock off",
         "pinChanged": "PIN changed"
+      }
+    },
+    "sync": {
+      "title": "Sync (beta)",
+      "description": "Connect your own Google Drive to test encrypted file sync. Only files created by NanoboardX are accessible.",
+      "statusTitle": "Google Drive connection",
+      "statusChecking": "Checking Google Drive connection...",
+      "statusConnected": "Connected as {{account}}",
+      "statusConnectedUnknown": "Connected to Google Drive",
+      "statusDisconnected": "Not connected. Your workspace stays only in this browser.",
+      "statusNotConfiguredTitle": "Not configured yet",
+      "statusNotConfiguredDescription": "Google Drive sync is not configured on this deployment yet. Once the site owner adds the Google and Cloudflare settings, you will be able to connect here.",
+      "connectButton": "Connect Google Drive",
+      "disconnectButton": "Disconnect",
+      "disconnecting": "Disconnecting...",
+      "testTitle": "Encrypted Drive smoke test",
+      "testDescription": "Encrypts a small test file on this device, uploads it to NanoboardX/phase1-test in your Google Drive, downloads it back, and verifies decryption.",
+      "testButton": "Run encrypted test",
+      "testing": "Running test...",
+      "testPassed": "Passed — uploaded, downloaded, and decrypted identically.",
+      "testFailed": "Test failed: {{message}}",
+      "testFileId": "Drive file ID: {{id}}",
+      "deleteTestFile": "Delete test file",
+      "deletingTestFile": "Deleting...",
+      "testFileDeleted": "Test file removed from Google Drive.",
+      "localKeyNote": "Phase 1 uses a local encryption key stored on this device. Multi-device QR pairing and recovery passphrase arrive in Phase 2.",
+      "callbackConnected": "Google Drive connected.",
+      "callbackErrors": {
+        "not_configured": "Google Drive sync is not configured on this deployment yet.",
+        "access_denied": "Google sign-in was canceled.",
+        "invalid_state": "Sign-in session expired or did not match. Please try connecting again.",
+        "token_exchange_failed": "Could not complete sign-in with Google. Please try again.",
+        "missing_refresh_token": "Google did not return an offline session token. Please try connecting again.",
+        "server_config": "Server configuration error. Please contact the site owner.",
+        "oauth_error": "Google sign-in failed. Please try again."
+      },
+      "errors": {
+        "invalid_grant": "Your Google Drive session expired or was revoked. Please reconnect.",
+        "forbidden_origin": "This address is not authorized for Google Drive sync.",
+        "network": "Network error while contacting the sync service.",
+        "generic": "Something went wrong: {{message}}"
       }
     }
   },

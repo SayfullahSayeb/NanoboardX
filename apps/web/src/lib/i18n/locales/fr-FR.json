@@ -1253,7 +1253,8 @@
     },
     "tabs": {
       "data": "Données",
-      "preferences": "Préférences"
+      "preferences": "Préférences",
+      "sync": "Synchronisation (bêta)"
     },
     "theme": {
       "dark": "Sombre",
@@ -1302,6 +1303,47 @@
         "enabled": "Verrouillage activé",
         "disabled": "Verrouillage désactivé",
         "pinChanged": "Code PIN modifié"
+      }
+    },
+    "sync": {
+      "title": "Synchronisation (bêta)",
+      "description": "Connectez votre propre Google Drive pour tester la synchronisation chiffrée. Seuls les fichiers créés par NanoboardX sont accessibles.",
+      "statusTitle": "Connexion Google Drive",
+      "statusChecking": "Vérification de la connexion Google Drive...",
+      "statusConnected": "Connecté en tant que {{account}}",
+      "statusConnectedUnknown": "Connecté à Google Drive",
+      "statusDisconnected": "Non connecté. Votre espace de travail reste uniquement dans ce navigateur.",
+      "statusNotConfiguredTitle": "Pas encore configuré",
+      "statusNotConfiguredDescription": "La synchronisation Google Drive n'est pas encore configurée sur ce déploiement. Une fois les paramètres Google et Cloudflare ajoutés par le propriétaire du site, vous pourrez vous connecter ici.",
+      "connectButton": "Connecter Google Drive",
+      "disconnectButton": "Déconnecter",
+      "disconnecting": "Déconnexion...",
+      "testTitle": "Test chiffré sur Drive",
+      "testDescription": "Chiffre un petit fichier test sur cet appareil, l'envoie dans NanoboardX/phase1-test sur votre Google Drive, le télécharge et vérifie le déchiffrement.",
+      "testButton": "Lancer le test chiffré",
+      "testing": "Test en cours...",
+      "testPassed": "Réussi — envoyé, téléchargé et déchiffré à l'identique.",
+      "testFailed": "Échec du test : {{message}}",
+      "testFileId": "ID du fichier Drive : {{id}}",
+      "deleteTestFile": "Supprimer le fichier test",
+      "deletingTestFile": "Suppression...",
+      "testFileDeleted": "Fichier test supprimé de Google Drive.",
+      "localKeyNote": "La phase 1 utilise une clé de chiffrement locale stockée sur cet appareil. L'appairage QR multi-appareils et la phrase de récupération arriveront en phase 2.",
+      "callbackConnected": "Google Drive connecté.",
+      "callbackErrors": {
+        "not_configured": "La synchronisation Google Drive n'est pas encore configurée sur ce déploiement.",
+        "access_denied": "La connexion Google a été annulée.",
+        "invalid_state": "La session de connexion a expiré ou ne correspond pas. Veuillez réessayer.",
+        "token_exchange_failed": "Impossible de terminer la connexion avec Google. Veuillez réessayer.",
+        "missing_refresh_token": "Google n'a pas renvoyé de jeton hors ligne. Veuillez réessayer.",
+        "server_config": "Erreur de configuration du serveur. Veuillez contacter le propriétaire du site.",
+        "oauth_error": "La connexion Google a échoué. Veuillez réessayer."
+      },
+      "errors": {
+        "invalid_grant": "Votre session Google Drive a expiré ou a été révoquée. Veuillez vous reconnecter.",
+        "forbidden_origin": "Cette adresse n'est pas autorisée pour la synchronisation Google Drive.",
+        "network": "Erreur réseau lors de l'appel au service de synchronisation.",
+        "generic": "Une erreur s'est produite : {{message}}"
       }
     }
   },
