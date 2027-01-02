@@ -91,6 +91,10 @@ NanoboardX is a pnpm + Turborepo monorepo:
 
 See [CONTRIBUTING.md](./CONTRIBUTING.md) for local setup, development commands, project guidelines, and how to submit a pull request. For bugs and feature requests, [open an issue](https://github.com/SayfullahSayeb/NanoboardX/issues).
 
+## Acknowledgments
+
+- [Nanoboard](https://github.com/ifelx74/nanoboard)
+
 ## License
 
 NanoboardX is released under the [MIT license](LICENSE).
