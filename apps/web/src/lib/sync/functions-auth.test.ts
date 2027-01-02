@@ -140,7 +140,7 @@ describe("CSRF & origin allowlist checks", () => {
   it("rejects missing custom CSRF header with 403", async () => {
     const env = makeEnv();
     const req = new Request(
-      "https://nanoboardx.pages.dev/app/api/auth/google/token",
+      "https://nanoboardx.pages.dev/api/auth/google/token",
       {
         method: "POST",
         headers: { Origin: "https://nanoboardx.pages.dev" },
@@ -154,7 +154,7 @@ describe("CSRF & origin allowlist checks", () => {
     const env: GoogleAuthEnv = {};
     expect(isGoogleAuthConfigured(env)).toBe(false);
     const req = new Request(
-      "https://nanoboardx.pages.dev/app/api/auth/google/token",
+      "https://nanoboardx.pages.dev/api/auth/google/token",
       {
         method: "POST",
         headers: {
@@ -175,7 +175,7 @@ describe("CSRF & origin allowlist checks", () => {
     expect(isOriginAllowed("https://evil.example", env)).toBe(false);
 
     const badOriginReq = new Request(
-      "https://nanoboardx.pages.dev/app/api/auth/google/token",
+      "https://nanoboardx.pages.dev/api/auth/google/token",
       {
         method: "POST",
         headers: {
@@ -187,7 +187,7 @@ describe("CSRF & origin allowlist checks", () => {
     expect(verifyPostCsrf(badOriginReq, env)?.status).toBe(403);
 
     const mismatchReq = new Request(
-      "https://nanoboardx.pages.dev/app/api/auth/google/token",
+      "https://nanoboardx.pages.dev/api/auth/google/token",
       {
         method: "POST",
         headers: {
@@ -202,7 +202,7 @@ describe("CSRF & origin allowlist checks", () => {
   it("allows valid POST with matching allowed Origin and CSRF header", () => {
     const env = makeEnv();
     const okReq = new Request(
-      "https://nanoboardx.pages.dev/app/api/auth/google/token",
+      "https://nanoboardx.pages.dev/api/auth/google/token",
       {
         method: "POST",
         headers: {
