@@ -8,6 +8,7 @@ const EXPECTED_NAMESPACES = [
   "calendar",
   "common",
   "home",
+  "landing",
   "list",
   "navigation",
   "pages",

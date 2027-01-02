@@ -8,387 +8,447 @@
 // You should NOT make any changes in this file as it will be overwritten.
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
-import { Route as rootRouteImport } from './routes/__root'
-import { Route as AppRouteImport } from './routes/_app'
-import { Route as AppIndexRouteImport } from './routes/_app/index'
-import { Route as AppPagesRouteImport } from './routes/_app/pages'
-import { Route as AppStickiesRouteImport } from './routes/_app/stickies'
-import { Route as AppWhiteboardRouteImport } from './routes/_app/whiteboard'
-import { Route as AppProjectProjectIdIndexRouteImport } from './routes/_app/project/$projectId/index'
-import { Route as AppProjectProjectIdArchivesRouteImport } from './routes/_app/project/$projectId/archives'
-import { Route as AppProjectProjectIdBoardRouteImport } from './routes/_app/project/$projectId/board'
-import { Route as AppProjectProjectIdCalendarRouteImport } from './routes/_app/project/$projectId/calendar'
-import { Route as AppProjectProjectIdListRouteImport } from './routes/_app/project/$projectId/list'
-import { Route as AppProjectProjectIdTableRouteImport } from './routes/_app/project/$projectId/table'
-import { Route as AppProjectProjectIdTimelineRouteImport } from './routes/_app/project/$projectId/timeline'
-import { Route as AppProjectProjectIdWhiteboardRouteImport } from './routes/_app/project/$projectId/whiteboard'
-import { Route as AppProjectProjectIdPagesIndexRouteImport } from './routes/_app/project/$projectId/pages/index'
-import { Route as AppProjectProjectIdPagesPageIdRouteImport } from './routes/_app/project/$projectId/pages/$pageId'
-import { Route as AppProjectProjectIdSettingsIndexRouteImport } from './routes/_app/project/$projectId/settings/index'
-import { Route as AppProjectProjectIdSettingsGeneralRouteImport } from './routes/_app/project/$projectId/settings/general'
+import { Route as rootRouteImport } from "./routes/__root";
+import { Route as IndexRouteImport } from "./routes/index";
+import { Route as AppRouteImport } from "./routes/_app";
+import { Route as PrivacyRouteImport } from "./routes/privacy";
+import { Route as TermsRouteImport } from "./routes/terms";
+import { Route as AppAppRouteImport } from "./routes/_app/app";
+import { Route as AppPagesRouteImport } from "./routes/_app/pages";
+import { Route as AppStickiesRouteImport } from "./routes/_app/stickies";
+import { Route as AppWhiteboardRouteImport } from "./routes/_app/whiteboard";
+import { Route as AppProjectProjectIdIndexRouteImport } from "./routes/_app/project/$projectId/index";
+import { Route as AppProjectProjectIdArchivesRouteImport } from "./routes/_app/project/$projectId/archives";
+import { Route as AppProjectProjectIdBoardRouteImport } from "./routes/_app/project/$projectId/board";
+import { Route as AppProjectProjectIdCalendarRouteImport } from "./routes/_app/project/$projectId/calendar";
+import { Route as AppProjectProjectIdListRouteImport } from "./routes/_app/project/$projectId/list";
+import { Route as AppProjectProjectIdTableRouteImport } from "./routes/_app/project/$projectId/table";
+import { Route as AppProjectProjectIdTimelineRouteImport } from "./routes/_app/project/$projectId/timeline";
+import { Route as AppProjectProjectIdWhiteboardRouteImport } from "./routes/_app/project/$projectId/whiteboard";
+import { Route as AppProjectProjectIdPagesIndexRouteImport } from "./routes/_app/project/$projectId/pages/index";
+import { Route as AppProjectProjectIdPagesPageIdRouteImport } from "./routes/_app/project/$projectId/pages/$pageId";
+import { Route as AppProjectProjectIdSettingsIndexRouteImport } from "./routes/_app/project/$projectId/settings/index";
+import { Route as AppProjectProjectIdSettingsGeneralRouteImport } from "./routes/_app/project/$projectId/settings/general";
 
-const AppRoute = AppRouteImport.update({
-  id: '/_app',
+const IndexRoute = IndexRouteImport.update({
+  id: "/",
+  path: "/",
   getParentRoute: () => rootRouteImport,
-} as any)
-const AppIndexRoute = AppIndexRouteImport.update({
-  id: '/',
-  path: '/',
+} as any);
+const AppRoute = AppRouteImport.update({
+  id: "/_app",
+  getParentRoute: () => rootRouteImport,
+} as any);
+const PrivacyRoute = PrivacyRouteImport.update({
+  id: "/privacy",
+  path: "/privacy",
+  getParentRoute: () => rootRouteImport,
+} as any);
+const TermsRoute = TermsRouteImport.update({
+  id: "/terms",
+  path: "/terms",
+  getParentRoute: () => rootRouteImport,
+} as any);
+const AppAppRoute = AppAppRouteImport.update({
+  id: "/app",
+  path: "/app",
   getParentRoute: () => AppRoute,
-} as any)
+} as any);
 const AppPagesRoute = AppPagesRouteImport.update({
-  id: '/pages',
-  path: '/pages',
+  id: "/pages",
+  path: "/pages",
   getParentRoute: () => AppRoute,
-} as any)
+} as any);
 const AppStickiesRoute = AppStickiesRouteImport.update({
-  id: '/stickies',
-  path: '/stickies',
+  id: "/stickies",
+  path: "/stickies",
   getParentRoute: () => AppRoute,
-} as any)
+} as any);
 const AppWhiteboardRoute = AppWhiteboardRouteImport.update({
-  id: '/whiteboard',
-  path: '/whiteboard',
+  id: "/whiteboard",
+  path: "/whiteboard",
   getParentRoute: () => AppRoute,
-} as any)
+} as any);
 const AppProjectProjectIdIndexRoute =
   AppProjectProjectIdIndexRouteImport.update({
-    id: '/project/$projectId/',
-    path: '/project/$projectId/',
+    id: "/project/$projectId/",
+    path: "/project/$projectId/",
     getParentRoute: () => AppRoute,
-  } as any)
+  } as any);
 const AppProjectProjectIdArchivesRoute =
   AppProjectProjectIdArchivesRouteImport.update({
-    id: '/project/$projectId/archives',
-    path: '/project/$projectId/archives',
+    id: "/project/$projectId/archives",
+    path: "/project/$projectId/archives",
     getParentRoute: () => AppRoute,
-  } as any)
+  } as any);
 const AppProjectProjectIdBoardRoute =
   AppProjectProjectIdBoardRouteImport.update({
-    id: '/project/$projectId/board',
-    path: '/project/$projectId/board',
+    id: "/project/$projectId/board",
+    path: "/project/$projectId/board",
     getParentRoute: () => AppRoute,
-  } as any)
+  } as any);
 const AppProjectProjectIdCalendarRoute =
   AppProjectProjectIdCalendarRouteImport.update({
-    id: '/project/$projectId/calendar',
-    path: '/project/$projectId/calendar',
+    id: "/project/$projectId/calendar",
+    path: "/project/$projectId/calendar",
     getParentRoute: () => AppRoute,
-  } as any)
+  } as any);
 const AppProjectProjectIdListRoute = AppProjectProjectIdListRouteImport.update({
-  id: '/project/$projectId/list',
-  path: '/project/$projectId/list',
+  id: "/project/$projectId/list",
+  path: "/project/$projectId/list",
   getParentRoute: () => AppRoute,
-} as any)
+} as any);
 const AppProjectProjectIdTableRoute =
   AppProjectProjectIdTableRouteImport.update({
-    id: '/project/$projectId/table',
-    path: '/project/$projectId/table',
+    id: "/project/$projectId/table",
+    path: "/project/$projectId/table",
     getParentRoute: () => AppRoute,
-  } as any)
+  } as any);
 const AppProjectProjectIdTimelineRoute =
   AppProjectProjectIdTimelineRouteImport.update({
-    id: '/project/$projectId/timeline',
-    path: '/project/$projectId/timeline',
+    id: "/project/$projectId/timeline",
+    path: "/project/$projectId/timeline",
     getParentRoute: () => AppRoute,
-  } as any)
+  } as any);
 const AppProjectProjectIdWhiteboardRoute =
   AppProjectProjectIdWhiteboardRouteImport.update({
-    id: '/project/$projectId/whiteboard',
-    path: '/project/$projectId/whiteboard',
+    id: "/project/$projectId/whiteboard",
+    path: "/project/$projectId/whiteboard",
     getParentRoute: () => AppRoute,
-  } as any)
+  } as any);
 const AppProjectProjectIdPagesIndexRoute =
   AppProjectProjectIdPagesIndexRouteImport.update({
-    id: '/project/$projectId/pages/',
-    path: '/project/$projectId/pages/',
+    id: "/project/$projectId/pages/",
+    path: "/project/$projectId/pages/",
     getParentRoute: () => AppRoute,
-  } as any)
+  } as any);
 const AppProjectProjectIdPagesPageIdRoute =
   AppProjectProjectIdPagesPageIdRouteImport.update({
-    id: '/project/$projectId/pages/$pageId',
-    path: '/project/$projectId/pages/$pageId',
+    id: "/project/$projectId/pages/$pageId",
+    path: "/project/$projectId/pages/$pageId",
     getParentRoute: () => AppRoute,
-  } as any)
+  } as any);
 const AppProjectProjectIdSettingsIndexRoute =
   AppProjectProjectIdSettingsIndexRouteImport.update({
-    id: '/project/$projectId/settings/',
-    path: '/project/$projectId/settings/',
+    id: "/project/$projectId/settings/",
+    path: "/project/$projectId/settings/",
     getParentRoute: () => AppRoute,
-  } as any)
+  } as any);
 const AppProjectProjectIdSettingsGeneralRoute =
   AppProjectProjectIdSettingsGeneralRouteImport.update({
-    id: '/project/$projectId/settings/general',
-    path: '/project/$projectId/settings/general',
+    id: "/project/$projectId/settings/general",
+    path: "/project/$projectId/settings/general",
     getParentRoute: () => AppRoute,
-  } as any)
+  } as any);
 
 export interface FileRoutesByFullPath {
-  '/': typeof AppIndexRoute
-  '/pages': typeof AppPagesRoute
-  '/stickies': typeof AppStickiesRoute
-  '/whiteboard': typeof AppWhiteboardRoute
-  '/project/$projectId/archives': typeof AppProjectProjectIdArchivesRoute
-  '/project/$projectId/board': typeof AppProjectProjectIdBoardRoute
-  '/project/$projectId/calendar': typeof AppProjectProjectIdCalendarRoute
-  '/project/$projectId/list': typeof AppProjectProjectIdListRoute
-  '/project/$projectId/table': typeof AppProjectProjectIdTableRoute
-  '/project/$projectId/timeline': typeof AppProjectProjectIdTimelineRoute
-  '/project/$projectId/whiteboard': typeof AppProjectProjectIdWhiteboardRoute
-  '/project/$projectId/': typeof AppProjectProjectIdIndexRoute
-  '/project/$projectId/pages/$pageId': typeof AppProjectProjectIdPagesPageIdRoute
-  '/project/$projectId/settings/general': typeof AppProjectProjectIdSettingsGeneralRoute
-  '/project/$projectId/pages/': typeof AppProjectProjectIdPagesIndexRoute
-  '/project/$projectId/settings/': typeof AppProjectProjectIdSettingsIndexRoute
+  "/": typeof IndexRoute;
+  "/privacy": typeof PrivacyRoute;
+  "/terms": typeof TermsRoute;
+  "/app": typeof AppAppRoute;
+  "/pages": typeof AppPagesRoute;
+  "/stickies": typeof AppStickiesRoute;
+  "/whiteboard": typeof AppWhiteboardRoute;
+  "/project/$projectId/archives": typeof AppProjectProjectIdArchivesRoute;
+  "/project/$projectId/board": typeof AppProjectProjectIdBoardRoute;
+  "/project/$projectId/calendar": typeof AppProjectProjectIdCalendarRoute;
+  "/project/$projectId/list": typeof AppProjectProjectIdListRoute;
+  "/project/$projectId/table": typeof AppProjectProjectIdTableRoute;
+  "/project/$projectId/timeline": typeof AppProjectProjectIdTimelineRoute;
+  "/project/$projectId/whiteboard": typeof AppProjectProjectIdWhiteboardRoute;
+  "/project/$projectId/": typeof AppProjectProjectIdIndexRoute;
+  "/project/$projectId/pages/$pageId": typeof AppProjectProjectIdPagesPageIdRoute;
+  "/project/$projectId/settings/general": typeof AppProjectProjectIdSettingsGeneralRoute;
+  "/project/$projectId/pages/": typeof AppProjectProjectIdPagesIndexRoute;
+  "/project/$projectId/settings/": typeof AppProjectProjectIdSettingsIndexRoute;
 }
 export interface FileRoutesByTo {
-  '/pages': typeof AppPagesRoute
-  '/stickies': typeof AppStickiesRoute
-  '/whiteboard': typeof AppWhiteboardRoute
-  '/': typeof AppIndexRoute
-  '/project/$projectId/archives': typeof AppProjectProjectIdArchivesRoute
-  '/project/$projectId/board': typeof AppProjectProjectIdBoardRoute
-  '/project/$projectId/calendar': typeof AppProjectProjectIdCalendarRoute
-  '/project/$projectId/list': typeof AppProjectProjectIdListRoute
-  '/project/$projectId/table': typeof AppProjectProjectIdTableRoute
-  '/project/$projectId/timeline': typeof AppProjectProjectIdTimelineRoute
-  '/project/$projectId/whiteboard': typeof AppProjectProjectIdWhiteboardRoute
-  '/project/$projectId': typeof AppProjectProjectIdIndexRoute
-  '/project/$projectId/pages/$pageId': typeof AppProjectProjectIdPagesPageIdRoute
-  '/project/$projectId/settings/general': typeof AppProjectProjectIdSettingsGeneralRoute
-  '/project/$projectId/pages': typeof AppProjectProjectIdPagesIndexRoute
-  '/project/$projectId/settings': typeof AppProjectProjectIdSettingsIndexRoute
+  "/": typeof IndexRoute;
+  "/privacy": typeof PrivacyRoute;
+  "/terms": typeof TermsRoute;
+  "/app": typeof AppAppRoute;
+  "/pages": typeof AppPagesRoute;
+  "/stickies": typeof AppStickiesRoute;
+  "/whiteboard": typeof AppWhiteboardRoute;
+  "/project/$projectId/archives": typeof AppProjectProjectIdArchivesRoute;
+  "/project/$projectId/board": typeof AppProjectProjectIdBoardRoute;
+  "/project/$projectId/calendar": typeof AppProjectProjectIdCalendarRoute;
+  "/project/$projectId/list": typeof AppProjectProjectIdListRoute;
+  "/project/$projectId/table": typeof AppProjectProjectIdTableRoute;
+  "/project/$projectId/timeline": typeof AppProjectProjectIdTimelineRoute;
+  "/project/$projectId/whiteboard": typeof AppProjectProjectIdWhiteboardRoute;
+  "/project/$projectId": typeof AppProjectProjectIdIndexRoute;
+  "/project/$projectId/pages/$pageId": typeof AppProjectProjectIdPagesPageIdRoute;
+  "/project/$projectId/settings/general": typeof AppProjectProjectIdSettingsGeneralRoute;
+  "/project/$projectId/pages": typeof AppProjectProjectIdPagesIndexRoute;
+  "/project/$projectId/settings": typeof AppProjectProjectIdSettingsIndexRoute;
 }
 export interface FileRoutesById {
-  __root__: typeof rootRouteImport
-  '/_app': typeof AppRouteWithChildren
-  '/_app/pages': typeof AppPagesRoute
-  '/_app/stickies': typeof AppStickiesRoute
-  '/_app/whiteboard': typeof AppWhiteboardRoute
-  '/_app/': typeof AppIndexRoute
-  '/_app/project/$projectId/archives': typeof AppProjectProjectIdArchivesRoute
-  '/_app/project/$projectId/board': typeof AppProjectProjectIdBoardRoute
-  '/_app/project/$projectId/calendar': typeof AppProjectProjectIdCalendarRoute
-  '/_app/project/$projectId/list': typeof AppProjectProjectIdListRoute
-  '/_app/project/$projectId/table': typeof AppProjectProjectIdTableRoute
-  '/_app/project/$projectId/timeline': typeof AppProjectProjectIdTimelineRoute
-  '/_app/project/$projectId/whiteboard': typeof AppProjectProjectIdWhiteboardRoute
-  '/_app/project/$projectId/': typeof AppProjectProjectIdIndexRoute
-  '/_app/project/$projectId/pages/$pageId': typeof AppProjectProjectIdPagesPageIdRoute
-  '/_app/project/$projectId/settings/general': typeof AppProjectProjectIdSettingsGeneralRoute
-  '/_app/project/$projectId/pages/': typeof AppProjectProjectIdPagesIndexRoute
-  '/_app/project/$projectId/settings/': typeof AppProjectProjectIdSettingsIndexRoute
+  __root__: typeof rootRouteImport;
+  "/": typeof IndexRoute;
+  "/_app": typeof AppRouteWithChildren;
+  "/privacy": typeof PrivacyRoute;
+  "/terms": typeof TermsRoute;
+  "/_app/app": typeof AppAppRoute;
+  "/_app/pages": typeof AppPagesRoute;
+  "/_app/stickies": typeof AppStickiesRoute;
+  "/_app/whiteboard": typeof AppWhiteboardRoute;
+  "/_app/project/$projectId/archives": typeof AppProjectProjectIdArchivesRoute;
+  "/_app/project/$projectId/board": typeof AppProjectProjectIdBoardRoute;
+  "/_app/project/$projectId/calendar": typeof AppProjectProjectIdCalendarRoute;
+  "/_app/project/$projectId/list": typeof AppProjectProjectIdListRoute;
+  "/_app/project/$projectId/table": typeof AppProjectProjectIdTableRoute;
+  "/_app/project/$projectId/timeline": typeof AppProjectProjectIdTimelineRoute;
+  "/_app/project/$projectId/whiteboard": typeof AppProjectProjectIdWhiteboardRoute;
+  "/_app/project/$projectId/": typeof AppProjectProjectIdIndexRoute;
+  "/_app/project/$projectId/pages/$pageId": typeof AppProjectProjectIdPagesPageIdRoute;
+  "/_app/project/$projectId/settings/general": typeof AppProjectProjectIdSettingsGeneralRoute;
+  "/_app/project/$projectId/pages/": typeof AppProjectProjectIdPagesIndexRoute;
+  "/_app/project/$projectId/settings/": typeof AppProjectProjectIdSettingsIndexRoute;
 }
 export interface FileRouteTypes {
-  fileRoutesByFullPath: FileRoutesByFullPath
+  fileRoutesByFullPath: FileRoutesByFullPath;
   fullPaths:
-    | '/'
-    | '/pages'
-    | '/stickies'
-    | '/whiteboard'
-    | '/project/$projectId/archives'
-    | '/project/$projectId/board'
-    | '/project/$projectId/calendar'
-    | '/project/$projectId/list'
-    | '/project/$projectId/table'
-    | '/project/$projectId/timeline'
-    | '/project/$projectId/whiteboard'
-    | '/project/$projectId/'
-    | '/project/$projectId/pages/$pageId'
-    | '/project/$projectId/settings/general'
-    | '/project/$projectId/pages/'
-    | '/project/$projectId/settings/'
-  fileRoutesByTo: FileRoutesByTo
+    | "/"
+    | "/privacy"
+    | "/terms"
+    | "/app"
+    | "/pages"
+    | "/stickies"
+    | "/whiteboard"
+    | "/project/$projectId/archives"
+    | "/project/$projectId/board"
+    | "/project/$projectId/calendar"
+    | "/project/$projectId/list"
+    | "/project/$projectId/table"
+    | "/project/$projectId/timeline"
+    | "/project/$projectId/whiteboard"
+    | "/project/$projectId/"
+    | "/project/$projectId/pages/$pageId"
+    | "/project/$projectId/settings/general"
+    | "/project/$projectId/pages/"
+    | "/project/$projectId/settings/";
+  fileRoutesByTo: FileRoutesByTo;
   to:
-    | '/pages'
-    | '/stickies'
-    | '/whiteboard'
-    | '/'
-    | '/project/$projectId/archives'
-    | '/project/$projectId/board'
-    | '/project/$projectId/calendar'
-    | '/project/$projectId/list'
-    | '/project/$projectId/table'
-    | '/project/$projectId/timeline'
-    | '/project/$projectId/whiteboard'
-    | '/project/$projectId'
-    | '/project/$projectId/pages/$pageId'
-    | '/project/$projectId/settings/general'
-    | '/project/$projectId/pages'
-    | '/project/$projectId/settings'
+    | "/"
+    | "/privacy"
+    | "/terms"
+    | "/app"
+    | "/pages"
+    | "/stickies"
+    | "/whiteboard"
+    | "/project/$projectId/archives"
+    | "/project/$projectId/board"
+    | "/project/$projectId/calendar"
+    | "/project/$projectId/list"
+    | "/project/$projectId/table"
+    | "/project/$projectId/timeline"
+    | "/project/$projectId/whiteboard"
+    | "/project/$projectId"
+    | "/project/$projectId/pages/$pageId"
+    | "/project/$projectId/settings/general"
+    | "/project/$projectId/pages"
+    | "/project/$projectId/settings";
   id:
-    | '__root__'
-    | '/_app'
-    | '/_app/pages'
-    | '/_app/stickies'
-    | '/_app/whiteboard'
-    | '/_app/'
-    | '/_app/project/$projectId/archives'
-    | '/_app/project/$projectId/board'
-    | '/_app/project/$projectId/calendar'
-    | '/_app/project/$projectId/list'
-    | '/_app/project/$projectId/table'
-    | '/_app/project/$projectId/timeline'
-    | '/_app/project/$projectId/whiteboard'
-    | '/_app/project/$projectId/'
-    | '/_app/project/$projectId/pages/$pageId'
-    | '/_app/project/$projectId/settings/general'
-    | '/_app/project/$projectId/pages/'
-    | '/_app/project/$projectId/settings/'
-  fileRoutesById: FileRoutesById
+    | "__root__"
+    | "/"
+    | "/_app"
+    | "/privacy"
+    | "/terms"
+    | "/_app/app"
+    | "/_app/pages"
+    | "/_app/stickies"
+    | "/_app/whiteboard"
+    | "/_app/project/$projectId/archives"
+    | "/_app/project/$projectId/board"
+    | "/_app/project/$projectId/calendar"
+    | "/_app/project/$projectId/list"
+    | "/_app/project/$projectId/table"
+    | "/_app/project/$projectId/timeline"
+    | "/_app/project/$projectId/whiteboard"
+    | "/_app/project/$projectId/"
+    | "/_app/project/$projectId/pages/$pageId"
+    | "/_app/project/$projectId/settings/general"
+    | "/_app/project/$projectId/pages/"
+    | "/_app/project/$projectId/settings/";
+  fileRoutesById: FileRoutesById;
 }
 export interface RootRouteChildren {
-  AppRoute: typeof AppRouteWithChildren
+  IndexRoute: typeof IndexRoute;
+  AppRoute: typeof AppRouteWithChildren;
+  PrivacyRoute: typeof PrivacyRoute;
+  TermsRoute: typeof TermsRoute;
 }
 
-declare module '@tanstack/react-router' {
+declare module "@tanstack/react-router" {
   interface FileRoutesByPath {
-    '/_app': {
-      id: '/_app'
-      path: ''
-      fullPath: '/'
-      preLoaderRoute: typeof AppRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/_app/': {
-      id: '/_app/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof AppIndexRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/pages': {
-      id: '/_app/pages'
-      path: '/pages'
-      fullPath: '/pages'
-      preLoaderRoute: typeof AppPagesRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/stickies': {
-      id: '/_app/stickies'
-      path: '/stickies'
-      fullPath: '/stickies'
-      preLoaderRoute: typeof AppStickiesRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/whiteboard': {
-      id: '/_app/whiteboard'
-      path: '/whiteboard'
-      fullPath: '/whiteboard'
-      preLoaderRoute: typeof AppWhiteboardRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/project/$projectId/': {
-      id: '/_app/project/$projectId/'
-      path: '/project/$projectId'
-      fullPath: '/project/$projectId/'
-      preLoaderRoute: typeof AppProjectProjectIdIndexRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/project/$projectId/archives': {
-      id: '/_app/project/$projectId/archives'
-      path: '/project/$projectId/archives'
-      fullPath: '/project/$projectId/archives'
-      preLoaderRoute: typeof AppProjectProjectIdArchivesRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/project/$projectId/board': {
-      id: '/_app/project/$projectId/board'
-      path: '/project/$projectId/board'
-      fullPath: '/project/$projectId/board'
-      preLoaderRoute: typeof AppProjectProjectIdBoardRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/project/$projectId/calendar': {
-      id: '/_app/project/$projectId/calendar'
-      path: '/project/$projectId/calendar'
-      fullPath: '/project/$projectId/calendar'
-      preLoaderRoute: typeof AppProjectProjectIdCalendarRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/project/$projectId/list': {
-      id: '/_app/project/$projectId/list'
-      path: '/project/$projectId/list'
-      fullPath: '/project/$projectId/list'
-      preLoaderRoute: typeof AppProjectProjectIdListRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/project/$projectId/table': {
-      id: '/_app/project/$projectId/table'
-      path: '/project/$projectId/table'
-      fullPath: '/project/$projectId/table'
-      preLoaderRoute: typeof AppProjectProjectIdTableRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/project/$projectId/timeline': {
-      id: '/_app/project/$projectId/timeline'
-      path: '/project/$projectId/timeline'
-      fullPath: '/project/$projectId/timeline'
-      preLoaderRoute: typeof AppProjectProjectIdTimelineRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/project/$projectId/whiteboard': {
-      id: '/_app/project/$projectId/whiteboard'
-      path: '/project/$projectId/whiteboard'
-      fullPath: '/project/$projectId/whiteboard'
-      preLoaderRoute: typeof AppProjectProjectIdWhiteboardRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/project/$projectId/pages/': {
-      id: '/_app/project/$projectId/pages/'
-      path: '/project/$projectId/pages'
-      fullPath: '/project/$projectId/pages/'
-      preLoaderRoute: typeof AppProjectProjectIdPagesIndexRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/project/$projectId/pages/$pageId': {
-      id: '/_app/project/$projectId/pages/$pageId'
-      path: '/project/$projectId/pages/$pageId'
-      fullPath: '/project/$projectId/pages/$pageId'
-      preLoaderRoute: typeof AppProjectProjectIdPagesPageIdRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/project/$projectId/settings/': {
-      id: '/_app/project/$projectId/settings/'
-      path: '/project/$projectId/settings'
-      fullPath: '/project/$projectId/settings/'
-      preLoaderRoute: typeof AppProjectProjectIdSettingsIndexRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/project/$projectId/settings/general': {
-      id: '/_app/project/$projectId/settings/general'
-      path: '/project/$projectId/settings/general'
-      fullPath: '/project/$projectId/settings/general'
-      preLoaderRoute: typeof AppProjectProjectIdSettingsGeneralRouteImport
-      parentRoute: typeof AppRoute
-    }
+    "/": {
+      id: "/";
+      path: "/";
+      fullPath: "/";
+      preLoaderRoute: typeof IndexRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/_app": {
+      id: "/_app";
+      path: "";
+      fullPath: "/";
+      preLoaderRoute: typeof AppRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/privacy": {
+      id: "/privacy";
+      path: "/privacy";
+      fullPath: "/privacy";
+      preLoaderRoute: typeof PrivacyRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/terms": {
+      id: "/terms";
+      path: "/terms";
+      fullPath: "/terms";
+      preLoaderRoute: typeof TermsRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/_app/app": {
+      id: "/_app/app";
+      path: "/app";
+      fullPath: "/app";
+      preLoaderRoute: typeof AppAppRouteImport;
+      parentRoute: typeof AppRoute;
+    };
+    "/_app/pages": {
+      id: "/_app/pages";
+      path: "/pages";
+      fullPath: "/pages";
+      preLoaderRoute: typeof AppPagesRouteImport;
+      parentRoute: typeof AppRoute;
+    };
+    "/_app/stickies": {
+      id: "/_app/stickies";
+      path: "/stickies";
+      fullPath: "/stickies";
+      preLoaderRoute: typeof AppStickiesRouteImport;
+      parentRoute: typeof AppRoute;
+    };
+    "/_app/whiteboard": {
+      id: "/_app/whiteboard";
+      path: "/whiteboard";
+      fullPath: "/whiteboard";
+      preLoaderRoute: typeof AppWhiteboardRouteImport;
+      parentRoute: typeof AppRoute;
+    };
+    "/_app/project/$projectId/": {
+      id: "/_app/project/$projectId/";
+      path: "/project/$projectId";
+      fullPath: "/project/$projectId/";
+      preLoaderRoute: typeof AppProjectProjectIdIndexRouteImport;
+      parentRoute: typeof AppRoute;
+    };
+    "/_app/project/$projectId/archives": {
+      id: "/_app/project/$projectId/archives";
+      path: "/project/$projectId/archives";
+      fullPath: "/project/$projectId/archives";
+      preLoaderRoute: typeof AppProjectProjectIdArchivesRouteImport;
+      parentRoute: typeof AppRoute;
+    };
+    "/_app/project/$projectId/board": {
+      id: "/_app/project/$projectId/board";
+      path: "/project/$projectId/board";
+      fullPath: "/project/$projectId/board";
+      preLoaderRoute: typeof AppProjectProjectIdBoardRouteImport;
+      parentRoute: typeof AppRoute;
+    };
+    "/_app/project/$projectId/calendar": {
+      id: "/_app/project/$projectId/calendar";
+      path: "/project/$projectId/calendar";
+      fullPath: "/project/$projectId/calendar";
+      preLoaderRoute: typeof AppProjectProjectIdCalendarRouteImport;
+      parentRoute: typeof AppRoute;
+    };
+    "/_app/project/$projectId/list": {
+      id: "/_app/project/$projectId/list";
+      path: "/project/$projectId/list";
+      fullPath: "/project/$projectId/list";
+      preLoaderRoute: typeof AppProjectProjectIdListRouteImport;
+      parentRoute: typeof AppRoute;
+    };
+    "/_app/project/$projectId/table": {
+      id: "/_app/project/$projectId/table";
+      path: "/project/$projectId/table";
+      fullPath: "/project/$projectId/table";
+      preLoaderRoute: typeof AppProjectProjectIdTableRouteImport;
+      parentRoute: typeof AppRoute;
+    };
+    "/_app/project/$projectId/timeline": {
+      id: "/_app/project/$projectId/timeline";
+      path: "/project/$projectId/timeline";
+      fullPath: "/project/$projectId/timeline";
+      preLoaderRoute: typeof AppProjectProjectIdTimelineRouteImport;
+      parentRoute: typeof AppRoute;
+    };
+    "/_app/project/$projectId/whiteboard": {
+      id: "/_app/project/$projectId/whiteboard";
+      path: "/project/$projectId/whiteboard";
+      fullPath: "/project/$projectId/whiteboard";
+      preLoaderRoute: typeof AppProjectProjectIdWhiteboardRouteImport;
+      parentRoute: typeof AppRoute;
+    };
+    "/_app/project/$projectId/pages/": {
+      id: "/_app/project/$projectId/pages/";
+      path: "/project/$projectId/pages";
+      fullPath: "/project/$projectId/pages/";
+      preLoaderRoute: typeof AppProjectProjectIdPagesIndexRouteImport;
+      parentRoute: typeof AppRoute;
+    };
+    "/_app/project/$projectId/pages/$pageId": {
+      id: "/_app/project/$projectId/pages/$pageId";
+      path: "/project/$projectId/pages/$pageId";
+      fullPath: "/project/$projectId/pages/$pageId";
+      preLoaderRoute: typeof AppProjectProjectIdPagesPageIdRouteImport;
+      parentRoute: typeof AppRoute;
+    };
+    "/_app/project/$projectId/settings/": {
+      id: "/_app/project/$projectId/settings/";
+      path: "/project/$projectId/settings";
+      fullPath: "/project/$projectId/settings/";
+      preLoaderRoute: typeof AppProjectProjectIdSettingsIndexRouteImport;
+      parentRoute: typeof AppRoute;
+    };
+    "/_app/project/$projectId/settings/general": {
+      id: "/_app/project/$projectId/settings/general";
+      path: "/project/$projectId/settings/general";
+      fullPath: "/project/$projectId/settings/general";
+      preLoaderRoute: typeof AppProjectProjectIdSettingsGeneralRouteImport;
+      parentRoute: typeof AppRoute;
+    };
   }
 }
 
 interface AppRouteChildren {
-  AppPagesRoute: typeof AppPagesRoute
-  AppStickiesRoute: typeof AppStickiesRoute
-  AppWhiteboardRoute: typeof AppWhiteboardRoute
-  AppIndexRoute: typeof AppIndexRoute
-  AppProjectProjectIdArchivesRoute: typeof AppProjectProjectIdArchivesRoute
-  AppProjectProjectIdBoardRoute: typeof AppProjectProjectIdBoardRoute
-  AppProjectProjectIdCalendarRoute: typeof AppProjectProjectIdCalendarRoute
-  AppProjectProjectIdListRoute: typeof AppProjectProjectIdListRoute
-  AppProjectProjectIdTableRoute: typeof AppProjectProjectIdTableRoute
-  AppProjectProjectIdTimelineRoute: typeof AppProjectProjectIdTimelineRoute
-  AppProjectProjectIdWhiteboardRoute: typeof AppProjectProjectIdWhiteboardRoute
-  AppProjectProjectIdIndexRoute: typeof AppProjectProjectIdIndexRoute
-  AppProjectProjectIdPagesPageIdRoute: typeof AppProjectProjectIdPagesPageIdRoute
-  AppProjectProjectIdSettingsGeneralRoute: typeof AppProjectProjectIdSettingsGeneralRoute
-  AppProjectProjectIdPagesIndexRoute: typeof AppProjectProjectIdPagesIndexRoute
-  AppProjectProjectIdSettingsIndexRoute: typeof AppProjectProjectIdSettingsIndexRoute
+  AppAppRoute: typeof AppAppRoute;
+  AppPagesRoute: typeof AppPagesRoute;
+  AppStickiesRoute: typeof AppStickiesRoute;
+  AppWhiteboardRoute: typeof AppWhiteboardRoute;
+  AppProjectProjectIdArchivesRoute: typeof AppProjectProjectIdArchivesRoute;
+  AppProjectProjectIdBoardRoute: typeof AppProjectProjectIdBoardRoute;
+  AppProjectProjectIdCalendarRoute: typeof AppProjectProjectIdCalendarRoute;
+  AppProjectProjectIdListRoute: typeof AppProjectProjectIdListRoute;
+  AppProjectProjectIdTableRoute: typeof AppProjectProjectIdTableRoute;
+  AppProjectProjectIdTimelineRoute: typeof AppProjectProjectIdTimelineRoute;
+  AppProjectProjectIdWhiteboardRoute: typeof AppProjectProjectIdWhiteboardRoute;
+  AppProjectProjectIdIndexRoute: typeof AppProjectProjectIdIndexRoute;
+  AppProjectProjectIdPagesPageIdRoute: typeof AppProjectProjectIdPagesPageIdRoute;
+  AppProjectProjectIdSettingsGeneralRoute: typeof AppProjectProjectIdSettingsGeneralRoute;
+  AppProjectProjectIdPagesIndexRoute: typeof AppProjectProjectIdPagesIndexRoute;
+  AppProjectProjectIdSettingsIndexRoute: typeof AppProjectProjectIdSettingsIndexRoute;
 }
 
 const AppRouteChildren: AppRouteChildren = {
+  AppAppRoute: AppAppRoute,
   AppPagesRoute: AppPagesRoute,
   AppStickiesRoute: AppStickiesRoute,
   AppWhiteboardRoute: AppWhiteboardRoute,
-  AppIndexRoute: AppIndexRoute,
   AppProjectProjectIdArchivesRoute: AppProjectProjectIdArchivesRoute,
   AppProjectProjectIdBoardRoute: AppProjectProjectIdBoardRoute,
   AppProjectProjectIdCalendarRoute: AppProjectProjectIdCalendarRoute,
@@ -402,13 +462,16 @@ const AppRouteChildren: AppRouteChildren = {
     AppProjectProjectIdSettingsGeneralRoute,
   AppProjectProjectIdPagesIndexRoute: AppProjectProjectIdPagesIndexRoute,
   AppProjectProjectIdSettingsIndexRoute: AppProjectProjectIdSettingsIndexRoute,
-}
+};
 
-const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
+const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren);
 
 const rootRouteChildren: RootRouteChildren = {
+  IndexRoute: IndexRoute,
   AppRoute: AppRouteWithChildren,
-}
+  PrivacyRoute: PrivacyRoute,
+  TermsRoute: TermsRoute,
+};
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
-  ._addFileTypes<FileRouteTypes>()
+  ._addFileTypes<FileRouteTypes>();

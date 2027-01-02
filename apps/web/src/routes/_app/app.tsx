@@ -22,7 +22,7 @@ import { getProjectIcon } from "@/lib/project-icons";
 import { SidebarTriggerHeader } from "@/components/common/sidebar-trigger-header";
 import { useMask } from "@/store/privacy";
 
-export const Route = createFileRoute("/_app/")({
+export const Route = createFileRoute("/_app/app")({
   component: RouteComponent,
 });
 

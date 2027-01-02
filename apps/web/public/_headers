@@ -12,6 +12,8 @@
 # App routes are browser-local workspaces — unique per visitor, empty for
 # crawlers, and never meant to rank. Only / is indexable. X-Robots-Tag is
 # honored by crawlers that run no JavaScript, unlike a client-side meta tag.
+/app
+  X-Robots-Tag: noindex
 /project/*
   X-Robots-Tag: noindex
 /whiteboard

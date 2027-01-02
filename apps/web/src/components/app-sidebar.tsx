@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { NavMain } from "@/components/nav-main";
 import { NavProjects } from "@/components/nav-projects";
 import { PrivacyToggle } from "@/components/privacy/privacy-toggle";
+import { SyncToggle } from "@/components/sync/sync-toggle";
 import { ThemeSwitch } from "@/components/theme-switch";
 import {
   Sidebar,
@@ -53,7 +54,10 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
           >
             <Github />
           </Button>
-          <ThemeSwitch />
+          <div className="flex items-center gap-1.5">
+            <SyncToggle />
+            <ThemeSwitch />
+          </div>
         </div>
       </SidebarFooter>
     </Sidebar>

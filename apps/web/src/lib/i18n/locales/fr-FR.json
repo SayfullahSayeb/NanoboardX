@@ -72,6 +72,11 @@
       "title": "Données locales",
       "warningTitle": "Sauvegarder vos données"
     },
+    "syncToggle": {
+      "disable": "Désactiver la synchronisation",
+      "enable": "Activer la synchronisation",
+      "syncing": "Synchronisation..."
+    },
     "themeSwitch": {
       "toDark": "Passer au thème sombre (actuellement clair)",
       "toLight": "Passer au thème clair (actuellement sombre)"
@@ -1270,7 +1275,23 @@
       "languageTime": "Langue et heure",
       "title": "Préférences"
     },
+    "about": {
+      "title": "À propos",
+      "versionLine": "Version {{version}} · Gratuit et open source (MIT)",
+      "stackLine": "Tâches, tableau, tableau blanc, pages et post-it en local. Sans serveur, vos données restent sur votre appareil.",
+      "sourceCode": "Code source",
+      "reportIssue": "Signaler un problème",
+      "website": "Site web",
+      "licenses": "Licences open source",
+      "licensesDialogTitle": "Licences open source",
+      "licensesDialogDescription": "NanoboardX est publié sous licence MIT :",
+      "supportTitle": "Soutenir NanoboardX",
+      "supportDescription": "NanoboardX est gratuit, open source et sans publicité. Vos données restent dans votre navigateur. S'il vous aide, ajoutez une étoile au projet, partagez-le ou signalez un bug sur GitHub.",
+      "supportButton": "Ajouter une étoile sur GitHub",
+      "footnote": "NanoboardX est un logiciel open source sous licence MIT. © 2027 Sayfullah Sayeb."
+    },
     "tabs": {
+      "about": "À propos",
       "data": "Données",
       "preferences": "Préférences",
       "sync": "Synchronisation (bêta)"
@@ -1337,16 +1358,6 @@
       "connectButton": "Connecter Google Drive",
       "disconnectButton": "Déconnecter",
       "disconnecting": "Déconnexion...",
-      "testTitle": "Test chiffré sur Drive",
-      "testDescription": "Chiffre un petit fichier test sur cet appareil, l'envoie dans NanoboardX/phase1-test sur votre Google Drive, le télécharge et vérifie le déchiffrement.",
-      "testButton": "Lancer le test chiffré",
-      "testing": "Test en cours...",
-      "testPassed": "Réussi — envoyé, téléchargé et déchiffré à l'identique.",
-      "testFailed": "Échec du test : {{message}}",
-      "testFileId": "ID du fichier Drive : {{id}}",
-      "deleteTestFile": "Supprimer le fichier test",
-      "deletingTestFile": "Suppression...",
-      "testFileDeleted": "Fichier test supprimé de Google Drive.",
       "localKeyNote": "Toutes les données synchronisées, pièces jointes et instantanés sont chiffrés de bout en bout sur votre appareil avant l'envoi vers Google Drive.",
       "callbackConnected": "Google Drive connecté.",
       "callbackErrors": {
@@ -1537,6 +1548,211 @@
       "otherDeviceHint": "Pour utiliser NanoboardX sur un autre appareil, ouvrez-le sur cet appareil et connectez le même compte Google.",
       "pairWithCodeButton": "Associer avec un code à la place",
       "pairWithCodeDescription": "Utile uniquement si vous ne pouvez pas vous connecter au même compte Google, ou si vous avez oublié votre mot de passe de chiffrement."
+    }
+  },
+  "landing": {
+    "nav": {
+      "label": "Navigation principale",
+      "views": "Vues",
+      "features": "Fonctionnalités",
+      "sync": "Synchro",
+      "privacy": "Confidentialité",
+      "faq": "FAQ",
+      "openApp": "Ouvrir l'application"
+    },
+    "head": {
+      "title": "NanoboardX — Tâches, tableau blanc et notes en local",
+      "description": "Découvrez NanoboardX : un espace local-first pour vos tâches, votre tableau Kanban, votre calendrier, votre tableau blanc, vos pages et vos notes, stockés dans votre navigateur."
+    },
+    "hero": {
+      "badge": "Local-first · Open source · PWA hors ligne",
+      "titleLead": "Vos tâches, vos notes et vos tableaux blancs dans",
+      "titleHighlight": "un seul espace privé.",
+      "description": "NanoboardX réunit votre tableau Kanban, votre liste, votre calendrier, votre chronologie, votre tableau blanc, vos pages et vos post-it dans votre navigateur. Aucun compte. Aucun serveur.",
+      "openApp": "Ouvrir NanoboardX",
+      "source": "Voir sur GitHub",
+      "pointOffline": "Fonctionne hors ligne",
+      "pointPrivate": "100 % stocké en local",
+      "pointFree": "Gratuit et open source"
+    },
+    "showcase": {
+      "eyebrow": "Toutes les vues",
+      "title": "Toutes les vues de votre travail, au même endroit.",
+      "description": "Changez de vue sans recopier votre travail. Vos tâches, pages, dessins et notes lisent tous la même base de données locale.",
+      "groupLabel": "Choisissez une vue à afficher",
+      "imageAlt": "Vue {{view}} de NanoboardX"
+    },
+    "features": {
+      "items": {
+        "home": {
+          "title": "Tableau de bord",
+          "description": "Voyez la date du jour, les tâches ouvertes de la semaine et l'avancement des projets en un coup d'œil."
+        },
+        "board": {
+          "title": "Tableau Kanban",
+          "description": "Déplacez les tâches entre les colonnes avec des étiquettes, des priorités, des échéances et des listes de contrôle."
+        },
+        "list": {
+          "title": "Vue liste",
+          "description": "Parcourez les tâches regroupées par colonne, avec leurs priorités et leurs échéances."
+        },
+        "calendar": {
+          "title": "Calendrier",
+          "description": "Planifiez le travail par date et repérez les échéances et les tâches qui se chevauchent."
+        },
+        "timeline": {
+          "title": "Chronologie",
+          "description": "Placez les tâches datées sur une chronologie horizontale et déplacez les barres pour les replanifier."
+        },
+        "table": {
+          "title": "Vue tableau",
+          "description": "Modifiez les tâches dans un tableau compact avec le statut, la priorité et l'échéance."
+        },
+        "whiteboard": {
+          "title": "Tableau blanc",
+          "description": "Dessinez des schémas sur un canevas Excalidraw par projet, enregistré dans votre navigateur."
+        },
+        "pages": {
+          "title": "Pages",
+          "description": "Rédigez des spécifications et des notes dans un éditeur enrichi avec listes de contrôle, tableaux et images."
+        },
+        "stickies": {
+          "title": "Post-it",
+          "description": "Gardez des notes colorées hors de tout projet sur un tableau de post-it rapide."
+        }
+      }
+    },
+    "more": {
+      "eyebrow": "Intégré",
+      "title": "Plus qu'un tableau de tâches.",
+      "description": "Les outils du quotidien sont déjà là, sans extension et sans compte.",
+      "items": {
+        "tasks": {
+          "title": "Tâches riches",
+          "description": "Ajoutez une description, des listes de contrôle, des sous-tâches, des étiquettes, des priorités, des échéances et des liens à chaque tâche."
+        },
+        "search": {
+          "title": "Recherche et filtres",
+          "description": "Cherchez les tâches par clé ou par titre, et recherchez ou triez les pages dans le répertoire des pages."
+        },
+        "archive": {
+          "title": "Archivage et restauration",
+          "description": "Archivez les tâches terminées, parcourez-les dans Archives et restaurez-les quand vous en avez besoin."
+        },
+        "lock": {
+          "title": "Mode privé et verrouillage",
+          "description": "Masquez tout le contenu d'un clic, ou verrouillez l'espace de travail avec un code PIN."
+        },
+        "images": {
+          "title": "Images en local",
+          "description": "Ajoutez des images à vos pages et à vos tableaux blancs. Elles restent dans la base de données de votre navigateur."
+        },
+        "themes": {
+          "title": "Thèmes",
+          "description": "Choisissez un thème clair ou sombre, ou d'autres thèmes de couleur dans Paramètres."
+        },
+        "languages": {
+          "title": "Anglais et français",
+          "description": "Utilisez l'application en anglais ou en français. Changez de langue dans Paramètres quand vous voulez."
+        }
+      }
+    },
+    "sync": {
+      "eyebrow": "Mobile, hors ligne et synchro",
+      "badge": "Bêta",
+      "title": "Sur votre téléphone. Hors ligne. Sur tous vos appareils.",
+      "description": "Installez NanoboardX sur votre téléphone et continuez à travailler hors ligne. Quand vous activez la synchro, vos changements sont chiffrés sur votre appareil et envoyés via votre propre Google Drive vers vos autres appareils.",
+      "note": "La synchronisation est en bêta. Elle fonctionne pendant que NanoboardX est ouvert ; sur iPhone et iPad, elle s'arrête quand l'application est fermée. Des changements sont possibles pendant la bêta.",
+      "cta": "Ouvrir l'application",
+      "where": "Retrouvez-la dans Paramètres → Synchronisation.",
+      "items": {
+        "encrypted": {
+          "title": "Chiffrement de bout en bout",
+          "description": "Vos données, images et instantanés sont chiffrés sur votre appareil avant l'envoi. Votre Google Drive ne contient que des fichiers créés par NanoboardX."
+        },
+        "pairing": {
+          "title": "Association par QR code ou code",
+          "description": "Ajoutez un appareil en scannant un QR code ou en saisissant un code. Les deux appareils confirment d'abord un code de sécurité à 6 chiffres."
+        },
+        "recovery": {
+          "title": "Phrase secrète de récupération",
+          "description": "Enregistrez une phrase de récupération, ou utilisez un instantané chiffré dans votre Drive, pour restaurer votre espace si vous perdez tous vos appareils."
+        },
+        "conflicts": {
+          "title": "Rien n'est perdu",
+          "description": "Quand deux appareils modifient des données hors ligne, les deux versions sont conservées pour que vous puissiez les vérifier et les résoudre."
+        }
+      },
+      "demo": {
+        "label": "Essayez la démo",
+        "stageLabel": "Démo de l'utilisation hors ligne et de la synchro entre un téléphone et un ordinateur",
+        "goOnline": "Passer en ligne",
+        "goOffline": "Passer hors ligne",
+        "phoneLabel": "Téléphone",
+        "laptopLabel": "Ordinateur",
+        "driveLabel": "Synchro chiffrée",
+        "offline": "Hors ligne. Vos changements sont enregistrés sur cet appareil.",
+        "syncing": "De retour en ligne. Envoi de vos changements chiffrés…",
+        "synced": "Synchronisé. Vos autres appareils ont maintenant les nouveaux changements.",
+        "phoneOffline": "Hors ligne",
+        "phoneSyncing": "Synchro…",
+        "phoneSynced": "Synchronisé",
+        "changes": "3 changements enregistrés localement"
+      }
+    },
+    "privacy": {
+      "eyebrow": "Local-first et privé",
+      "title": "Votre navigateur est la base de données.",
+      "description": "Vos projets, tâches, pages, tableaux blancs et post-it vivent dans IndexedDB sur votre appareil. Rien ne quitte votre navigateur sauf si vous exportez vos données ou activez la synchronisation.",
+      "mockTitle": "Données locales",
+      "mockValue": "IndexedDB",
+      "mockNote": "Stockées sur cet appareil. Aucun serveur, aucun suivi.",
+      "points": {
+        "backup": {
+          "title": "Sauvegardez quand vous voulez",
+          "description": "Téléchargez tout votre espace ou un seul projet en JSON et restaurez-le plus tard."
+        },
+        "openSource": {
+          "title": "Open source",
+          "description": "Sous licence MIT. Lisez le code, dupliquez-le ou hébergez-le vous-même."
+        }
+      }
+    },
+    "faq": {
+      "eyebrow": "FAQ",
+      "title": "Questions fréquentes",
+      "description": "Quelques points à connaître avant d'ouvrir l'application.",
+      "items": {
+        "storage": {
+          "question": "Où sont stockées mes données ?",
+          "answer": "Dans la base de données IndexedDB de votre navigateur. Vos projets, tâches, pages, tableaux blancs et post-it restent sur votre appareil, sauf si vous les exportez ou activez la synchronisation."
+        },
+        "account": {
+          "question": "Ai-je besoin d'un compte ?",
+          "answer": "Non. Ouvrez l'application et commencez tout de suite. Vous vous connectez seulement si vous choisissez de relier Google Drive pour la synchronisation."
+        },
+        "offline": {
+          "question": "NanoboardX fonctionne-t-il hors ligne ?",
+          "answer": "Oui. NanoboardX est une Progressive Web App installable. Après votre première visite, elle s'ouvre et fonctionne sans connexion réseau."
+        },
+        "price": {
+          "question": "Est-ce gratuit ?",
+          "answer": "Oui. NanoboardX est open source sous licence MIT. Il n'y a pas d'offre payante ni de fonctionnalité verrouillée."
+        }
+      }
+    },
+    "cta": {
+      "title": "Organisez vos tâches en local dès maintenant.",
+      "description": "Ouvrez NanoboardX et essayez l'espace de démonstration. Aucune inscription, aucune configuration.",
+      "button": "Ouvrir NanoboardX"
+    },
+    "footer": {
+      "label": "Liens de pied de page",
+      "github": "GitHub",
+      "privacy": "Politique de confidentialité",
+      "terms": "Conditions d'utilisation",
+      "license": "Licence MIT",
+      "copyright": "© 2027 NanoboardX"
     }
   },
   "seo": {

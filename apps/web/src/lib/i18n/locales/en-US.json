@@ -72,6 +72,11 @@
       "title": "Local data",
       "warningTitle": "Back up local data"
     },
+    "syncToggle": {
+      "disable": "Turn sync off",
+      "enable": "Turn sync on",
+      "syncing": "Syncing..."
+    },
     "themeSwitch": {
       "toDark": "Switch to dark theme (currently light)",
       "toLight": "Switch to light theme (currently dark)"
@@ -1270,7 +1275,23 @@
       "languageTime": "Language & Time",
       "title": "Preferences"
     },
+    "about": {
+      "title": "About",
+      "versionLine": "Version {{version}} · Free and open source (MIT)",
+      "stackLine": "Local-first tasks, board, whiteboard, pages, and stickies. No server, your data stays on your device.",
+      "sourceCode": "Source code",
+      "reportIssue": "Report an issue",
+      "website": "Website",
+      "licenses": "Open-source licenses",
+      "licensesDialogTitle": "Open-source licenses",
+      "licensesDialogDescription": "NanoboardX is released under the MIT License:",
+      "supportTitle": "Support NanoboardX",
+      "supportDescription": "NanoboardX is free, open source, and has no ads. Your data stays in your browser. If it helps you, star the project, share it, or report a bug on GitHub.",
+      "supportButton": "Star on GitHub",
+      "footnote": "NanoboardX is open-source software under the MIT License. © 2027 Sayfullah Sayeb."
+    },
     "tabs": {
+      "about": "About",
       "data": "Data",
       "preferences": "Preferences",
       "sync": "Sync (beta)"
@@ -1337,16 +1358,6 @@
       "connectButton": "Connect Google Drive",
       "disconnectButton": "Disconnect",
       "disconnecting": "Disconnecting...",
-      "testTitle": "Encrypted Drive smoke test",
-      "testDescription": "Encrypts a small test file on this device, uploads it to NanoboardX/phase1-test in your Google Drive, downloads it back, and verifies decryption.",
-      "testButton": "Run encrypted test",
-      "testing": "Running test...",
-      "testPassed": "Passed — uploaded, downloaded, and decrypted identically.",
-      "testFailed": "Test failed: {{message}}",
-      "testFileId": "Drive file ID: {{id}}",
-      "deleteTestFile": "Delete test file",
-      "deletingTestFile": "Deleting...",
-      "testFileDeleted": "Test file removed from Google Drive.",
       "localKeyNote": "All synced data, attachments, and snapshots are end-to-end encrypted on your device before upload to Google Drive.",
       "callbackConnected": "Google Drive connected.",
       "callbackErrors": {
@@ -1537,6 +1548,211 @@
       "otherDeviceHint": "To use NanoboardX on another device, open it there and connect the same Google account.",
       "pairWithCodeButton": "Pair with a code instead",
       "pairWithCodeDescription": "Only needed if you can't sign in to the same Google account, or if you forgot your encryption password."
+    }
+  },
+  "landing": {
+    "nav": {
+      "label": "Primary navigation",
+      "views": "Views",
+      "features": "Features",
+      "sync": "Sync",
+      "privacy": "Privacy",
+      "faq": "FAQ",
+      "openApp": "Open app"
+    },
+    "head": {
+      "title": "NanoboardX — Local-First Tasks, Whiteboard & Notes",
+      "description": "Meet NanoboardX: a local-first space for your tasks, Kanban board, calendar, whiteboard, pages, and notes. Stored in your browser with no account and no server."
+    },
+    "hero": {
+      "badge": "Local-first · Open source · Offline PWA",
+      "titleLead": "Your tasks, notes, and whiteboards in",
+      "titleHighlight": "one private space.",
+      "description": "NanoboardX keeps your Kanban board, list, calendar, timeline, whiteboard, pages, and sticky notes together in your browser. No account. No server.",
+      "openApp": "Open NanoboardX",
+      "source": "View on GitHub",
+      "pointOffline": "Works offline",
+      "pointPrivate": "100% local storage",
+      "pointFree": "Free and open source"
+    },
+    "showcase": {
+      "eyebrow": "All views",
+      "title": "Every view of your work, in one place.",
+      "description": "Switch views without copying your work. Your tasks, pages, drawings, and notes all read from the same local database.",
+      "groupLabel": "Choose a view to preview",
+      "imageAlt": "NanoboardX {{view}} view"
+    },
+    "features": {
+      "items": {
+        "home": {
+          "title": "Home dashboard",
+          "description": "See today's date, the open tasks for the week, and project progress at a glance."
+        },
+        "board": {
+          "title": "Kanban board",
+          "description": "Drag tasks across columns with labels, priorities, due dates, and checklists."
+        },
+        "list": {
+          "title": "List view",
+          "description": "Scan tasks grouped by column, with priorities and due dates in one place."
+        },
+        "calendar": {
+          "title": "Calendar",
+          "description": "Plan work by date and see deadlines and overlapping tasks on a month grid."
+        },
+        "timeline": {
+          "title": "Timeline",
+          "description": "Map dated tasks on a horizontal timeline and drag bars to reschedule."
+        },
+        "table": {
+          "title": "Table view",
+          "description": "Edit tasks in a compact table with status, priority, and due date columns."
+        },
+        "whiteboard": {
+          "title": "Whiteboard",
+          "description": "Sketch diagrams on a per-project Excalidraw canvas that saves to your browser."
+        },
+        "pages": {
+          "title": "Pages",
+          "description": "Write specs and notes in a rich-text editor with checklists, tables, and images."
+        },
+        "stickies": {
+          "title": "Sticky notes",
+          "description": "Keep color-coded notes outside any project on a quick sticky board."
+        }
+      }
+    },
+    "more": {
+      "eyebrow": "Built in",
+      "title": "More than a task board.",
+      "description": "The everyday tools are already there, with no extensions and no account.",
+      "items": {
+        "tasks": {
+          "title": "Rich tasks",
+          "description": "Add descriptions, checklists, subtasks, labels, priorities, due dates, and links to every task."
+        },
+        "search": {
+          "title": "Search and filters",
+          "description": "Search tasks by key or title, and search or sort pages in the pages directory."
+        },
+        "archive": {
+          "title": "Archive and restore",
+          "description": "Archive finished tasks, browse them in Archives, and restore them when you need them."
+        },
+        "lock": {
+          "title": "Privacy mode and screen lock",
+          "description": "Hide all content with one click, or lock the workspace with a PIN."
+        },
+        "images": {
+          "title": "Local images",
+          "description": "Add images to your pages and whiteboards. They stay in your browser's database."
+        },
+        "themes": {
+          "title": "Themes",
+          "description": "Pick a light or dark look, or choose from extra color themes in Settings."
+        },
+        "languages": {
+          "title": "English and French",
+          "description": "Use the app in English or French. Switch language in Settings whenever you like."
+        }
+      }
+    },
+    "sync": {
+      "eyebrow": "Mobile, offline & sync",
+      "badge": "Beta",
+      "title": "On your phone. Offline. On all your devices.",
+      "description": "Install NanoboardX on your phone and keep working offline. When you turn on sync, your changes are encrypted on your device and sent through your own Google Drive to your other devices.",
+      "note": "Sync is in beta. It runs while NanoboardX is open; on iPhone and iPad, sync pauses when the app is closed. Features may change during the beta.",
+      "cta": "Open the app",
+      "where": "Find it in Settings → Sync.",
+      "items": {
+        "encrypted": {
+          "title": "End-to-end encryption",
+          "description": "Your data, images, and snapshots are encrypted on your device before upload. Your Google Drive only holds files created by NanoboardX."
+        },
+        "pairing": {
+          "title": "QR and code pairing",
+          "description": "Add a device by scanning a QR code or entering a code. Both devices confirm a 6-digit security code first."
+        },
+        "recovery": {
+          "title": "Recovery passphrase",
+          "description": "Save a recovery passphrase, or use an encrypted snapshot in your Drive, to restore your workspace if you lose all your devices."
+        },
+        "conflicts": {
+          "title": "Nothing gets lost",
+          "description": "When two devices edit offline, both versions are kept so you can review and resolve them."
+        }
+      },
+      "demo": {
+        "label": "Try the demo",
+        "stageLabel": "Demo of offline use and sync between a phone and a laptop",
+        "goOnline": "Go online",
+        "goOffline": "Go offline",
+        "phoneLabel": "Phone",
+        "laptopLabel": "Laptop",
+        "driveLabel": "Encrypted sync",
+        "offline": "Offline. Your changes are saved on this device.",
+        "syncing": "Back online. Sending your encrypted changes…",
+        "synced": "Synced. Your other devices now have the new changes.",
+        "phoneOffline": "Offline",
+        "phoneSyncing": "Syncing…",
+        "phoneSynced": "Synced",
+        "changes": "3 changes saved locally"
+      }
+    },
+    "privacy": {
+      "eyebrow": "Local-first and private",
+      "title": "Your browser is the database.",
+      "description": "Your projects, tasks, pages, whiteboards, and stickies live in IndexedDB on your device. Nothing leaves your browser unless you choose to export it or turn on sync.",
+      "mockTitle": "Local data",
+      "mockValue": "IndexedDB",
+      "mockNote": "Stored on this device. No server, no tracking.",
+      "points": {
+        "backup": {
+          "title": "Backup when you want",
+          "description": "Download your whole workspace or a single project as JSON and restore it later."
+        },
+        "openSource": {
+          "title": "Open source",
+          "description": "MIT licensed. Read the code, fork it, or host it yourself."
+        }
+      }
+    },
+    "faq": {
+      "eyebrow": "FAQ",
+      "title": "Frequently asked questions",
+      "description": "A few things to know before you open the app.",
+      "items": {
+        "storage": {
+          "question": "Where is my data stored?",
+          "answer": "In your browser's IndexedDB database. Your projects, tasks, pages, whiteboards, and stickies stay on your device unless you export them or turn on sync."
+        },
+        "account": {
+          "question": "Do I need an account?",
+          "answer": "No. Open the app and start working right away. You only sign in if you choose to connect Google Drive for sync."
+        },
+        "offline": {
+          "question": "Does NanoboardX work offline?",
+          "answer": "Yes. NanoboardX is an installable Progressive Web App. After your first visit, it opens and works without a network connection."
+        },
+        "price": {
+          "question": "Is it free?",
+          "answer": "Yes. NanoboardX is open source under the MIT license. There are no paid tiers or locked features."
+        }
+      }
+    },
+    "cta": {
+      "title": "Start organizing your tasks locally.",
+      "description": "Open NanoboardX and try the demo workspace. No sign-up, no setup.",
+      "button": "Open NanoboardX"
+    },
+    "footer": {
+      "label": "Footer links",
+      "github": "GitHub",
+      "privacy": "Privacy Policy",
+      "terms": "Terms of Service",
+      "license": "MIT License",
+      "copyright": "© 2027 NanoboardX"
     }
   },
   "seo": {

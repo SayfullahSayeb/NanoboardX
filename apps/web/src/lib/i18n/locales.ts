@@ -9,6 +9,7 @@ export const NAMESPACES = [
   "common",
   "navigation",
   "home",
+  "landing",
   "board",
   "list",
   "table",

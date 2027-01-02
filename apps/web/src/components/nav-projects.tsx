@@ -179,7 +179,7 @@ export function NavProjects() {
 
   function handleDeletedProject(deletedId: string) {
     if (deletedId === activeProjectId) {
-      void navigate({ to: "/" });
+      void navigate({ to: "/app" });
     }
   }
 

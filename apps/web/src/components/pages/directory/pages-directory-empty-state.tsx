@@ -31,7 +31,7 @@ export function PagesDirectoryEmptyState() {
         </EmptyDescription>
       </EmptyHeader>
       <EmptyContent className="flex-row justify-center gap-2">
-        <Button size="sm" onClick={() => void navigate({ to: "/" })}>
+        <Button size="sm" onClick={() => void navigate({ to: "/app" })}>
           <House className="size-3.5" aria-hidden="true" />
           <span>{t("directory.backToHome")}</span>
         </Button>

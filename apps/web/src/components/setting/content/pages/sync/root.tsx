@@ -9,9 +9,7 @@ import {
   KeyRound,
   Loader2,
   RefreshCw,
-  ShieldCheck,
   Smartphone,
-  Trash2,
 } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -28,19 +26,8 @@ import {
 import { db } from "@/lib/db/db";
 import type { SyncConflictRecord } from "@/lib/db/schema";
 import {
-  decryptJson,
-  encryptJson,
-  getOrCreateLocalTestKey,
-} from "@/lib/sync/crypto";
-import {
-  deleteFile,
-  downloadFile,
   type DriveAccountInfo,
-  findOrCreateFolder,
-  findOrCreateWorkspaceFolder,
-  generateFileId,
   getDriveAccountInfo,
-  uploadFile,
 } from "@/lib/sync/drive-transport";
 import {
   connectGoogleDrive,
@@ -70,18 +57,6 @@ type ConnectionStatus =
   | { kind: "not_configured" }
   | { kind: "disconnected"; notice?: string }
   | { kind: "connected"; account: DriveAccountInfo };
-
-type SmokeTestResult =
-  | { kind: "idle" }
-  | { kind: "running" }
-  | { kind: "passed"; fileId: string; deleted?: boolean }
-  | { kind: "failed"; message: string };
-
-interface Phase1TestPayload {
-  kind: "phase1-smoke-test";
-  nonce: string;
-  createdAt: string;
-}
 
 const CALLBACK_NOTICE_KEY = "nbx.sync.callbackNotice";
 
@@ -124,11 +99,7 @@ export const SyncSettings = () => {
     tone: "success" | "error";
     text: string;
   } | null>(null);
-  const [testResult, setTestResult] = useState<SmokeTestResult>({
-    kind: "idle",
-  });
   const [isDisconnecting, setDisconnecting] = useState(false);
-  const [isDeletingFile, setDeletingFile] = useState(false);
   const [deviceId, setDeviceId] = useState<string | null>(null);
   const [isOnline, setIsOnline] = useState<boolean>(() =>
     typeof navigator === "undefined" ? true : navigator.onLine !== false,
@@ -144,11 +115,7 @@ export const SyncSettings = () => {
 
   const pendingChangesCount =
     useLiveQuery(
-      () =>
-        db.syncOutbox
-          .where("status")
-          .anyOf("pending", "uploading")
-          .count(),
+      () => db.syncOutbox.where("status").anyOf("pending", "uploading").count(),
       [],
       0,
     ) ?? 0;
@@ -259,8 +226,7 @@ export const SyncSettings = () => {
       }
       setStatus({
         kind: "disconnected",
-        notice:
-          err instanceof Error ? err.message : t("sync.errors.network"),
+        notice: err instanceof Error ? err.message : t("sync.errors.network"),
       });
     }
   }, [t]);
@@ -283,7 +249,6 @@ export const SyncSettings = () => {
   const handleDisconnect = async () => {
     setDisconnecting(true);
     setBanner(null);
-    setTestResult({ kind: "idle" });
     try {
       await setSyncEnabled(false);
       await disconnectGoogleDrive();
@@ -316,72 +281,6 @@ export const SyncSettings = () => {
       status: "resolved",
       resolvedAt: Date.now(),
     });
-  };
-
-  const handleRunSmokeTest = async () => {
-    setTestResult({ kind: "running" });
-    try {
-      const accessToken = await getAccessToken();
-      const workspaceFolder = await findOrCreateWorkspaceFolder(accessToken);
-      const testFolder = await findOrCreateFolder(
-        accessToken,
-        "phase1-test",
-        workspaceFolder.id,
-      );
-      const fileId = await generateFileId(accessToken);
-      const key = await getOrCreateLocalTestKey();
-      const payload: Phase1TestPayload = {
-        kind: "phase1-smoke-test",
-        nonce: crypto.randomUUID(),
-        createdAt: new Date().toISOString(),
-      };
-      const aad = `phase1-test:${fileId}`;
-      const encrypted = await encryptJson(payload, key, aad);
-
-      const uploaded = await uploadFile(accessToken, {
-        id: fileId,
-        name: `smoke-${Date.now()}.nbx`,
-        parentId: testFolder.id,
-        mimeType: "application/octet-stream",
-        body: encrypted,
-      });
-
-      const downloaded = await downloadFile(accessToken, uploaded.id);
-      const decrypted = await decryptJson<Phase1TestPayload>(
-        downloaded,
-        key,
-        aad,
-      );
-
-      if (decrypted.nonce !== payload.nonce) {
-        throw new Error(t("sync.errors.generic", { message: "Verification mismatch" }));
-      }
-
-      setTestResult({ kind: "passed", fileId: uploaded.id });
-    } catch (err) {
-      setTestResult({
-        kind: "failed",
-        message:
-          err instanceof Error ? err.message : t("sync.errors.generic", { message: "Smoke test failed" }),
-      });
-    }
-  };
-
-  const handleDeleteTestFile = async (fileId: string) => {
-    setDeletingFile(true);
-    try {
-      const accessToken = await getAccessToken();
-      await deleteFile(accessToken, fileId);
-      setTestResult({ kind: "passed", fileId, deleted: true });
-    } catch (err) {
-      setTestResult({
-        kind: "failed",
-        message:
-          err instanceof Error ? err.message : t("sync.errors.generic", { message: "Delete failed" }),
-      });
-    } finally {
-      setDeletingFile(false);
-    }
   };
 
   const statusLine = (() => {
@@ -417,9 +316,15 @@ export const SyncSettings = () => {
           }`}
         >
           {banner.tone === "success" ? (
-            <CheckCircle2 className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+            <CheckCircle2
+              className="mt-0.5 size-4 shrink-0"
+              aria-hidden="true"
+            />
           ) : (
-            <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+            <AlertCircle
+              className="mt-0.5 size-4 shrink-0"
+              aria-hidden="true"
+            />
           )}
           <span>{banner.text}</span>
         </div>
@@ -440,7 +345,7 @@ export const SyncSettings = () => {
                         account: status.account.emailAddress,
                       })
                     : t("sync.statusConnectedUnknown")
-                  : status.notice ?? t("sync.statusDisconnected")
+                  : (status.notice ?? t("sync.statusDisconnected"))
           }
           control={
             status.kind === "checking" ? (
@@ -544,7 +449,9 @@ export const SyncSettings = () => {
                   >
                     <span
                       className={`pointer-events-none block size-3.5 rounded-full bg-white shadow-xs transition-transform duration-150 ease-out ${
-                        runtimeState.enabled ? "translate-x-3.5" : "translate-x-0"
+                        runtimeState.enabled
+                          ? "translate-x-3.5"
+                          : "translate-x-0"
                       }`}
                     />
                   </button>
@@ -697,7 +604,9 @@ export const SyncSettings = () => {
               {advancedOpen && (
                 <div className="flex flex-col gap-4 border-t border-border p-4">
                   {/* Paired Devices & Revocation */}
-                  {hasStoredKey && <DevicesPanel myDeviceId={deviceId ?? null} />}
+                  {hasStoredKey && (
+                    <DevicesPanel myDeviceId={deviceId ?? null} />
+                  )}
 
                   {/* Encrypted Snapshots & Restore */}
                   {hasStoredKey && <SnapshotsPanel />}
@@ -731,92 +640,6 @@ export const SyncSettings = () => {
                       {t("sync.restoreWithPassphraseButton")}
                     </Button>
                   </div>
-
-                  {/* Phase 1 Encrypted Smoke Test */}
-                  <section className="flex flex-col gap-3 rounded-md border border-border p-4">
-                    <div className="flex items-start justify-between gap-4">
-                      <div className="flex flex-col gap-1">
-                        <h4 className="text-sm font-medium text-primary">
-                          {t("sync.testTitle")}
-                        </h4>
-                        <p className="text-xs text-muted-foreground">
-                          {t("sync.testDescription")}
-                        </p>
-                      </div>
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        onClick={handleRunSmokeTest}
-                        disabled={testResult.kind === "running"}
-                      >
-                        {testResult.kind === "running" ? (
-                          <Loader2
-                            className="animate-spin"
-                            aria-hidden="true"
-                          />
-                        ) : (
-                          <ShieldCheck aria-hidden="true" />
-                        )}
-                        {testResult.kind === "running"
-                          ? t("sync.testing")
-                          : t("sync.testButton")}
-                      </Button>
-                    </div>
-
-                    {testResult.kind === "passed" && (
-                      <div
-                        role="status"
-                        className="flex flex-col gap-2 rounded-md border border-emerald-500/30 bg-emerald-500/10 p-3 text-xs text-emerald-700 dark:text-emerald-300"
-                      >
-                        <div className="flex items-center gap-2 font-medium">
-                          <CheckCircle2
-                            className="size-4 shrink-0"
-                            aria-hidden="true"
-                          />
-                          <span>
-                            {testResult.deleted
-                              ? t("sync.testFileDeleted")
-                              : t("sync.testPassed")}
-                          </span>
-                        </div>
-                        <p className="font-mono text-[11px] opacity-80">
-                          {t("sync.testFileId", { id: testResult.fileId })}
-                        </p>
-                        {!testResult.deleted && (
-                          <div>
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              disabled={isDeletingFile}
-                              onClick={() =>
-                                handleDeleteTestFile(testResult.fileId)
-                              }
-                            >
-                              <Trash2 aria-hidden="true" />
-                              {isDeletingFile
-                                ? t("sync.deletingTestFile")
-                                : t("sync.deleteTestFile")}
-                            </Button>
-                          </div>
-                        )}
-                      </div>
-                    )}
-
-                    {testResult.kind === "failed" && (
-                      <div
-                        role="alert"
-                        className="flex items-start gap-2 rounded-md border border-destructive/30 bg-destructive/10 p-3 text-xs text-destructive"
-                      >
-                        <AlertCircle
-                          className="mt-0.5 size-4 shrink-0"
-                          aria-hidden="true"
-                        />
-                        <span>
-                          {t("sync.testFailed", { message: testResult.message })}
-                        </span>
-                      </div>
-                    )}
-                  </section>
 
                   {/* Local Change Tracking & Technical Notes */}
                   <section className="rounded-md border border-border bg-muted/30 p-4">

@@ -20,4 +20,9 @@ export const SETTING_PAGES_MAP: Record<
       default: module.SyncSettings,
     })),
   ),
+  about: lazy(() =>
+    import("./about").then((module) => ({
+      default: module.AboutSettings,
+    })),
+  ),
 };

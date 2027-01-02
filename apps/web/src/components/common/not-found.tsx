@@ -43,7 +43,7 @@ export function NotFound() {
             {t("notFound.message")}
           </p>
         </div>
-        <Link to="/" className={buttonVariants({ variant: "secondary" })}>
+        <Link to="/app" className={buttonVariants({ variant: "secondary" })}>
           {t("notFound.goHome")}
         </Link>
       </div>

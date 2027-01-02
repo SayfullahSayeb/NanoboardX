@@ -47,7 +47,7 @@ export function GalleryEmptyState({
         <Button
           size="sm"
           variant={hasProjects ? "outline" : "default"}
-          onClick={() => void navigate({ to: "/" })}
+          onClick={() => void navigate({ to: "/app" })}
         >
           <House className="size-3.5" aria-hidden="true" />
           <span>{t("emptyState.backToHome")}</span>

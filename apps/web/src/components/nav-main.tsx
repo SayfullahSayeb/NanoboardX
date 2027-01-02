@@ -54,8 +54,8 @@ export function NavMain() {
           <SidebarMenuItem className="flex flex-col gap-0.5">
             <NavButton
               tooltip={t("home")}
-              isActive={pathname === "" || pathname === "/"}
-              onClick={() => navigate({ to: "/" })}
+              isActive={pathname === "/app"}
+              onClick={() => navigate({ to: "/app" })}
               icon={<House aria-hidden="true" />}
               label={t("home")}
             />

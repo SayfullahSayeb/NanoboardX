@@ -92,7 +92,7 @@ export function ErrorFallback({ error, info, reset }: ErrorComponentProps) {
 
       <div className="flex items-center gap-2">
         <Button onClick={() => reset()}>{t("error.tryAgain")}</Button>
-        <Link to="/" className={buttonVariants({ variant: "secondary" })}>
+        <Link to="/app" className={buttonVariants({ variant: "secondary" })}>
           {t("error.goHome")}
         </Link>
       </div>

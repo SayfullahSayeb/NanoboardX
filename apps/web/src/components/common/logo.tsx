@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 export function Logo({ className = "" }: { className?: string }) {
   return (
     <Link
-      to="/"
+      to="/app"
       className={`flex h-8 items-center px-2 font-heading text-lg font-semibold tracking-tight ${className}`}
     >
       nanoboardX

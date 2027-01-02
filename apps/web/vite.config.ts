@@ -95,22 +95,6 @@ export default defineConfig(({ mode }) => {
           maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
           runtimeCaching: [
             {
-              // Workbox serves /privacy/ and /terms/ from the precached
-              // directory index files. Map the paths without a trailing
-              // slash to those same files so they also work offline.
-              urlPattern: ({ url, sameOrigin, request }) =>
-                sameOrigin &&
-                request.mode === "navigate" &&
-                (url.pathname === "/privacy" || url.pathname === "/terms"),
-              handler: async ({ url, request }) => {
-                const page = url.pathname === "/privacy" ? "privacy" : "terms";
-                const cached = await caches.match("/" + page + "/index.html", {
-                  ignoreSearch: true,
-                });
-                return cached || fetch(request);
-              },
-            },
-            {
               // Precached URLs are served by the precache route first; this
               // only catches the size-excluded lazy chunks on first fetch.
               urlPattern: /\/(assets|excalidraw\/fonts)\/.+\.(js|css|woff2?)$/,
@@ -120,15 +104,17 @@ export default defineConfig(({ mode }) => {
               },
             },
           ],
-          navigateFallbackDenylist: [/^\/privacy/, /^\/terms/, /^\/api\//],
+          navigateFallbackDenylist: [/^\/api\//],
           cleanupOutdatedCaches: true,
         },
         manifest: {
           name: "NanoboardX",
           short_name: "NanoboardX",
           description: "A minimalist, local-first space for your tasks.",
-          id: base,
-          start_url: base,
+          // The installed app identity and launch URL both point at /app, not
+          // the public landing page at "/".
+          id: `${base}app`,
+          start_url: `${base}app`,
           scope: base,
           display: "standalone",
           theme_color: "#ffffff",

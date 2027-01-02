@@ -43,7 +43,7 @@ function RouteComponent() {
     <ProjectLayout projectId={projectId} activeView="settings">
       <ProjectGeneralSettings
         project={project}
-        onDeleted={() => void navigate({ to: "/" })}
+        onDeleted={() => void navigate({ to: "/app" })}
       />
     </ProjectLayout>
   );
